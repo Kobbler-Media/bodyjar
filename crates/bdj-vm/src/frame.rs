@@ -123,19 +123,11 @@ impl Frame {
     /// Read a local. Fails for an index out of range and for the second slot of a `long` or
     /// `double`.
     pub fn local(&self, idx: u16) -> Result<&Value, Trap> {
-        self.locals
-            .get(idx as usize)
-            .filter(|v| !matches!(v, Value::SlotHole))
-            .map_or_else(
-                || {
-                    if idx as usize >= self.locals.len() {
-                        Err(Trap::LocalIndexOutOfBounds { index: idx })
-                    } else {
-                        Err(Trap::LocalSlotHole { index: idx })
-                    }
-                },
-                Ok,
-            )
+        match self.locals.get(idx as usize) {
+            None => Err(Trap::LocalIndexOutOfBounds { index: idx }),
+            Some(Value::SlotHole) => Err(Trap::LocalSlotHole { index: idx }),
+            Some(value) => Ok(value),
+        }
     }
 
     /// Write a local; a `long` or `double` also takes the next slot.
