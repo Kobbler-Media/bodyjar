@@ -13,6 +13,7 @@ mod boxes;
 mod eye;
 mod fill;
 mod key;
+mod kinds;
 mod leave;
 mod motion;
 mod page;
@@ -24,6 +25,8 @@ mod scroll;
 mod nested;
 #[cfg(test)]
 mod sim;
+#[cfg(test)]
+mod slides;
 mod stage;
 #[cfg(test)]
 mod tests;
@@ -52,6 +55,9 @@ const REST: u64 = 4;
 const RESTLESS: u64 = 450;
 /// The same once it is known to be such a menu, after the time it usually takes to react.
 const LIVELY: u64 = 160;
+/// How long much of a page may keep moving where nothing moved by itself before: it slides in, and
+/// comes to rest.
+const SLIDES: u64 = 1500;
 /// How long to wait for what follows when a key only took the highlight away.
 const OPENS: u64 = 700;
 /// How often to begin again after learning something wrong.
@@ -209,11 +215,14 @@ impl Steering {
             let mut to = self.step(stage, here, key)?;
             // The arrow opened something in front of the tapped item.
             if self.is_in_front(to, here) {
-                if let Some((_, Some(place))) = self.leave_for(stage, to, here, at)? {
+                if let Some((_, place)) = self.leave_for(stage, to, here, at)? {
                     // As a way to anything on this page it is a dead end.
                     self.atlas.learn(here, key, Step::Stuck);
                     pages.insert(to.page);
-                    to = place;
+                    to = match place {
+                        Some(place) => place,
+                        None => self.settle(stage)?,
+                    };
                 }
             }
             if to != here {
@@ -323,7 +332,7 @@ impl Steering {
             return None;
         }
         let page = self.atlas.page_mut(last.place.page)?;
-        if page.strays(&self.eye).is_none() || page.is_replaced(Some(last.place.view), &self.eye) {
+        if page.strays(&self.eye).is_none() || page.is_replaced(last.place.view, &self.eye) {
             self.last = Some(last);
             return None;
         }
@@ -382,6 +391,7 @@ impl Steering {
         self.eye.begin();
         stage.press(key, &mut self.eye, &mut |_| true)?;
         let pressed = stage.now();
+        let is_lively = self.atlas.page(here.page).is_some_and(|p| p.lively);
         let unruly = self.atlas.page(here.page).is_some_and(|p| p.crossed || p.pulses(here.view));
         let patience = if self.is_untried(here, key) { self.pace.patience().max(OPENS) } else { self.pace.patience() };
         // What keeps moving elsewhere too leaves only the clock to tell when a key had its effect.
@@ -399,8 +409,8 @@ impl Steering {
             let now = stage.now();
             // A highlight that pulses never leaves for good.
             let is_opening = first.is_none_or(|f| now < f + OPENS) && self.only_left(here);
-            let quiet = if is_opening { OPENS.max(self.pace.quiet()) } else { self.quiet(here) };
-            let restless = RESTLESS.max(quiet * 3);
+            let quiet = if is_opening { OPENS.max(self.pace.quiet()) } else { self.quiet(here, key) };
+            let restless = if is_lively || !self.is_wide() { RESTLESS } else { SLIDES }.max(quiet * 3);
             if first.is_some() && !is_opening {
                 busy = busy.or(Some(now));
             }
@@ -455,6 +465,9 @@ impl Steering {
             self.ignored = None;
             self.pace.reacted(key, first.unwrap_or(pressed).saturating_sub(pressed));
             self.atlas.learn(here, key, Step::To(to, shift));
+            if to.page != here.page && shift.is_none() {
+                self.pace.left_page(key);
+            }
             self.atlas.note_opening(here, to.page, &self.eye);
         }
         // A page may fade in or slide in; if it really keeps moving, the next key will tell.
@@ -506,17 +519,31 @@ impl Steering {
     }
 
     /// How long painting must pause before what came of a key counts as finished.
-    fn quiet(&self, here: Place) -> u64 {
+    fn quiet(&self, here: Place, key: Key) -> u64 {
         let least = if self.is_partial(here) {
             let least = if self.lacks_usual(here) { self.slack } else { PARTIAL };
             self.pace.usual().map_or(OPENS, |t| least.max(REST * t))
-        } else if self.eye.changed().len() * 25 > self.eye.cells().len() {
+        } else if self.is_wide() || self.is_astray(here, key) {
             // Other pages are painted less swiftly than a highlight moves.
             QUIET
         } else {
             0
         };
         self.pace.quiet().max(least)
+    }
+
+    /// Whether more changed than an item or two.
+    fn is_wide(&self) -> bool {
+        self.eye.changed().len() * 25 > self.eye.cells().len()
+    }
+
+    /// Whether nothing changed where an arrow points to from the highlight, or it is not known where
+    /// that is. The highlight may have gone round, or this may be the beginning of a new page.
+    fn is_astray(&self, here: Place, key: Key) -> bool {
+        let Some(page) = self.atlas.page(here.page) else { return true };
+        let Some(region) = &page.regions()[here.view] else { return true };
+        let is_ahead = |t: u32| aim::points_at(region.rect, key.direction(), boxes::centre(boxes::tile_rect(t, self.eye.cols())));
+        !self.moved(here, page).any(is_ahead)
     }
 
     /// Whether more was taken away than drawn, as when a repaint begins by clearing the place.

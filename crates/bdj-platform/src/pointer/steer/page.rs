@@ -7,6 +7,7 @@ use crate::awt2d::geom::Rect;
 
 use super::eye::{has_edge, Cell, Eye};
 use super::key::{Key, ARROWS};
+use super::kinds::{self, Edges};
 use super::region::{self, Region};
 use super::scroll::Shift;
 
@@ -59,6 +60,7 @@ pub struct Given {
 pub struct View {
     /// The tiles that differ from the page's base.
     pub delta: Tiles<Cell>,
+    pub edges: Edges,
     /// Tiles that keep changing by themselves while this view is shown.
     pub flicker: TileSet,
     /// Those of them that never stop, as a pulsing highlight does.
@@ -74,8 +76,9 @@ pub struct View {
 }
 
 impl View {
-    fn new(delta: Tiles<Cell>) -> View {
-        View { delta, flicker: TileSet::default(), pulse: TileSet::default(), steps: [None; 4], proven: false, partial: false, given: None }
+    fn new(delta: Tiles<Cell>, eye: &Eye) -> View {
+        let edges = Edges::new(eye.cells().len(), |t| has_edge(eye.cell(t)));
+        View { delta, edges, flicker: TileSet::default(), pulse: TileSet::default(), steps: [None; 4], proven: false, partial: false, given: None }
     }
 }
 
@@ -101,6 +104,8 @@ pub struct Page {
     views: Vec<View>,
     // Changes by themselves whatever is highlighted.
     noise: TileSet,
+    // Which views show the same apart from the highlight.
+    kinds: Vec<usize>,
     regions: Vec<Option<Region>>,
     // Tiles of any region.
     marked: TileSet,
@@ -114,8 +119,9 @@ impl Page {
             crossed: false,
             cols: eye.cols(),
             base: eye.cells().to_vec(),
-            views: vec![View::new(Tiles::default())],
+            views: vec![View::new(Tiles::default(), eye)],
             noise: TileSet::default(),
+            kinds: vec![0],
             regions: vec![None],
             marked: TileSet::default(),
         }
@@ -127,6 +133,11 @@ impl Page {
 
     pub fn views(&self) -> &[View] {
         &self.views
+    }
+
+    /// For each view a number shared by those that show the same apart from the highlight.
+    pub fn kinds(&self) -> &[usize] {
+        &self.kinds
     }
 
     /// The item each view highlights, where that is certain.
@@ -141,6 +152,11 @@ impl Page {
 
     pub fn cell(&self, view: usize, tile: u32) -> Cell {
         self.views[view].delta.get(&tile).copied().unwrap_or(self.base[tile as usize])
+    }
+
+    /// The number of tiles.
+    pub fn size(&self) -> usize {
+        self.base.len()
     }
 
     pub fn has(&self, tile: u32) -> bool {
@@ -225,11 +241,11 @@ impl Page {
             .collect()
     }
 
-    /// In how many tiles the plane differs from the view most like it; `None` when this clearly is
+    /// The view most like the plane, and in how many tiles they differ; `None` when this clearly is
     /// another page.
-    pub fn distance(&self, eye: &Eye) -> Option<usize> {
+    pub fn nearest(&self, eye: &Eye) -> Option<(usize, usize)> {
         let strays = self.strays(eye)?;
-        (0..self.views.len()).map(|v| self.misfits(v, eye, &strays).len()).min()
+        (0..self.views.len()).map(|v| (v, self.misfits(v, eye, &strays).len())).min_by_key(|(_, n)| *n)
     }
 
     /// The tiles in which the plane differs from a view, if it does show that view.
@@ -287,8 +303,9 @@ impl Page {
             .filter(|(_, (a, b))| a != b)
             .map(|(t, (_, b))| (t as u32, *b))
             .collect();
-        self.views.push(View::new(delta));
+        self.views.push(View::new(delta, eye));
         self.regions.push(None);
+        self.kinds.push(self.kinds[0]);
         self.views.len() - 1
     }
 
@@ -297,7 +314,9 @@ impl Page {
         let fresh = self.add(eye);
         let new = self.views.swap_remove(fresh);
         self.regions.pop();
+        self.kinds.pop();
         self.views[view].delta = new.delta;
+        self.views[view].edges = new.edges;
         self.refresh();
     }
 
@@ -355,6 +374,9 @@ impl Page {
                 if to.page != self.id || to.view == from {
                     continue;
                 }
+                if self.kinds[from] != self.kinds[to.view] {
+                    continue;
+                }
                 if from == view {
                     out.push((to.view, key));
                 } else if to.view == view {
@@ -367,14 +389,16 @@ impl Page {
 
     /// Work out again which item each view highlights.
     pub fn refresh(&mut self) {
+        self.kinds = kinds::sort(self);
         self.regions = region::find(self);
         self.marked = self.regions.iter().flatten().flat_map(|r| r.tiles.iter().copied()).collect();
     }
 
     /// Whether the plane shows new content where other items of this page were: another page then,
     /// however alike.
-    pub fn is_replaced(&self, from: Option<usize>, eye: &Eye) -> bool {
-        self.regions.iter().enumerate().filter(|(v, _)| Some(*v) != from).any(|(v, r)| {
+    pub fn is_replaced(&self, from: usize, eye: &Eye) -> bool {
+        let alike = |v: &usize| self.kinds[*v] == self.kinds[from];
+        self.regions.iter().enumerate().filter(|(v, _)| *v != from && alike(v)).any(|(v, r)| {
             r.as_ref().is_some_and(|r| {
                 let novel = r
                     .looks()

@@ -74,15 +74,33 @@ fn ways(atlas: &Atlas, here: Place) -> Vec<Way> {
 
 /// Where the content tapped in `origin` is in each place reached from there.
 fn trace(atlas: &Atlas, origin: Place, at: (i32, i32)) -> HashMap<Place, Tap> {
-    let mut out = HashMap::from([(origin, Tap { at, hidden: false })]);
-    let mut queue = VecDeque::from([origin]);
+    let alike = (0..atlas.page(origin.page).map_or(0, |p| p.views().len())).map(|view| Place { view, ..origin });
+    let mut queue: VecDeque<Place> = alike.filter(|p| is_same(atlas, origin, *p)).collect();
+    let mut out: HashMap<Place, Tap> = queue.iter().map(|p| (*p, Tap { at, hidden: false })).collect();
+    follow(atlas, &mut out, &mut queue);
+    // The way there may have led through another page, or be unknown.
+    let is_drawn = |page: &Page| around(page, at).any(|t| has_edge(page.cell(origin.view, t)));
+    if atlas.page(origin.page).is_some_and(is_drawn) {
+        let places = atlas.pages().flat_map(|p| (0..p.views().len()).map(|view| Place { page: p.id, view }));
+        for place in places.filter(|p| is_kept(atlas, origin, *p, at)) {
+            out.entry(place).or_insert_with(|| {
+                queue.push_back(place);
+                Tap { at, hidden: false }
+            });
+        }
+        follow(atlas, &mut out, &mut queue);
+    }
+    out
+}
+
+fn follow(atlas: &Atlas, out: &mut HashMap<Place, Tap>, queue: &mut VecDeque<Place>) {
     while let Some(from) = queue.pop_front() {
         let tap = out[&from];
         for (_, to, shift) in steps(atlas, from) {
             let there = match shift {
                 Some(s) => s.follow(tap),
                 None if !tap.hidden && is_kept(atlas, from, to, tap.at) => tap,
-                None if from.page == to.page => tap,
+                None if is_same(atlas, from, to) => tap,
                 None => continue,
             };
             out.entry(to).or_insert_with(|| {
@@ -91,24 +109,32 @@ fn trace(atlas: &Atlas, origin: Place, at: (i32, i32)) -> HashMap<Place, Tap> {
             });
         }
     }
-    out
+}
+
+/// Whether two places show the same apart from the highlight.
+fn is_same(atlas: &Atlas, a: Place, b: Place) -> bool {
+    a.page == b.page && atlas.page(a.page).is_some_and(|p| p.kinds()[a.view] == p.kinds()[b.view])
 }
 
 /// Whether what is around a point stays the same between two places, if only in its outlines: the
 /// item a page was opened with often has a colour of its own.
-fn is_kept(atlas: &Atlas, from: Place, to: Place, (x, y): (i32, i32)) -> bool {
-    if from.page == to.page {
+fn is_kept(atlas: &Atlas, from: Place, to: Place, at: (i32, i32)) -> bool {
+    if is_same(atlas, from, to) {
         return true;
     }
     let (Some(a), Some(b)) = (atlas.page(from.page), atlas.page(to.page)) else { return false };
-    let cols = a.cols();
-    let (tx, ty) = (x / TILE, y / TILE);
-    let near = ((ty - 5).max(0)..=ty + 5)
-        .flat_map(|y| ((tx - 5).max(0)..=(tx + 5).min(cols - 1)).map(move |x| (y * cols + x) as u32))
-        .filter(|t| a.has(*t));
-    let looks: Vec<(Cell, Cell)> = near.map(|t| (a.cell(from.view, t), b.cell(to.view, t))).collect();
+    let looks: Vec<(Cell, Cell)> = around(a, at).map(|t| (a.cell(from.view, t), b.cell(to.view, t))).collect();
     looks.iter().all(|(a, b)| a == b)
         || looks.iter().any(|(a, _)| has_edge(*a)) && looks.iter().all(|(a, b)| has_edge(*a) == has_edge(*b))
+}
+
+/// The tiles around a point.
+fn around(page: &Page, (x, y): (i32, i32)) -> impl Iterator<Item = u32> + '_ {
+    let cols = page.cols();
+    let (tx, ty) = (x / TILE, y / TILE);
+    ((ty - 5).max(0)..=ty + 5)
+        .flat_map(move |y| ((tx - 5).max(0)..=(tx + 5).min(cols - 1)).map(move |x| (y * cols + x) as u32))
+        .filter(|t| page.has(*t))
 }
 
 /// How to get the item tapped at a point of `origin` under the highlight.
@@ -151,12 +177,16 @@ fn explore(atlas: &Atlas, ways: &[Way], taps: &HashMap<Place, Tap>, order: &[Key
     for w in ways {
         let Some(page) = atlas.page(w.place.page) else { continue };
         let Some(tap) = taps.get(&w.place) else {
-            // The key left the page the tap was on; the one against it may lead back.
+            // Keys left the page the tap was on; those against them may lead back.
             for key in ARROWS {
-                let left = page.views()[w.place.view].steps[key.index()].is_none()
-                    && steps_into(atlas, w.place, key.reverse()).any(|from| taps.contains_key(&from));
-                let cost = w.depth * PER_KEY + AWAY;
-                if left && best.is_none_or(|b| cost < b.0) {
+                if page.views()[w.place.view].steps[key.index()].is_some() {
+                    continue;
+                }
+                let mut before = steps_into(atlas, w.place, key.reverse()).peekable();
+                let came = before.peek().is_some();
+                let is_next = before.any(|from| taps.contains_key(&from));
+                let cost = (w.depth + if is_next { 0 } else { 1 }) * PER_KEY + AWAY;
+                if came && best.is_none_or(|b| cost < b.0) {
                     best = Some((cost, w.first.unwrap_or(key), w.first.is_none()));
                 }
             }

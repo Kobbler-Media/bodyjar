@@ -55,11 +55,10 @@ impl Steering {
 
     /// Whether an arrow that led from one place to another opened a page rather than closing one.
     pub(super) fn is_in_front(&self, to: Place, from: Place) -> bool {
-        let drawn = |place: Place| {
-            let page = self.atlas.page(place.page)?;
-            Some((0..self.eye.cells().len() as u32).filter(|t| has_edge(page.cell(place.view, *t))).count())
-        };
-        to.page != from.page && drawn(to) > drawn(from)
+        let (Some(front), Some(behind)) = (self.atlas.page(to.page), self.atlas.page(from.page)) else { return false };
+        let (new, gone) = front.views()[to.view].edges.came_and_went(&behind.views()[from.view].edges);
+        // Where as much went as came, the page turned to the next of its kind.
+        to.page != from.page && new > 2 * gone
     }
 
     /// Whether the item at a point is one of the page behind.

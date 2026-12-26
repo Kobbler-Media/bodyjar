@@ -1,6 +1,9 @@
+use std::sync::atomic::{AtomicUsize, Ordering};
+
 use crate::awt2d::geom::Rect;
 
 use super::nested::{Chosen, Nested};
+use super::slides::{self, Slides, EACH, SCENES, TABS};
 use super::sim::{EXPLANATION, Item, Layout, Motion, Sim, Style, HEIGHT, WIDTH};
 use super::{Cancelled, Key, Outcome, Steering};
 
@@ -22,6 +25,18 @@ impl Rng {
         self.0 = self.0.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
         (self.0 >> 8) as usize % n
     }
+}
+
+fn in_parallel<T: Send>(n: usize, job: impl Fn(usize) -> T + Sync) -> Vec<T> {
+    let next = AtomicUsize::new(0);
+    let work = || {
+        let mine = std::iter::repeat_with(|| next.fetch_add(1, Ordering::Relaxed)).take_while(|i| *i < n);
+        mine.map(&job).collect::<Vec<_>>()
+    };
+    std::thread::scope(|scope| {
+        let threads: Vec<_> = (0..4).map(|_| scope.spawn(work)).collect();
+        threads.into_iter().flat_map(|t| t.join().unwrap_or_else(|e| std::panic::resume_unwind(e))).collect()
+    })
 }
 
 fn middle(r: Rect) -> (i32, i32) {
@@ -285,6 +300,57 @@ fn two_items_are_told_apart_by_their_dead_ends_only() {
     }
 }
 
+/// Tap about on pages of scenes that take so long to slide. Returns how many taps did nothing.
+fn tap_scenes(takes: u64, start: slides::At, favourite: Option<Key>, first: usize) -> usize {
+    use slides::At::{Bar, Scene, Tab};
+    let mut sim = Slides::new(start, takes);
+    let mut steering = Steering::new(WIDTH, HEIGHT);
+    // Another page came before, where this arrow was of use.
+    for key in favourite.iter().flat_map(|k| [*k; 4]) {
+        steering.pace.reacted(key, 5);
+    }
+    let mut misses = 0;
+    for tap in 0..SCENE_TAPS {
+        let n = (first + tap * 5) % (TABS + EACH);
+        let item = match sim.at {
+            Bar(_) => Bar(2),
+            _ if n < TABS => Tab(n),
+            _ => Scene((sim.shown * EACH + n - TABS).min(SCENES - 1)),
+        };
+        let (from, at) = (sim.at, middle(sim.place(item)));
+        let outcome = steering.tap(&mut sim, at);
+        let chosen = std::mem::take(&mut sim.chosen);
+        let is_right = if matches!(outcome, Ok(Outcome::Selected(_))) { chosen == [item] } else { chosen.is_empty() };
+        assert!(is_right, "{takes} ms, {start:?} {favourite:?}: tap {tap} on {item:?} from {from:?} chose {chosen:?}: {outcome:?}");
+        misses += usize::from(chosen.is_empty());
+        sim.rest();
+    }
+    misses
+}
+
+const SCENE_TAPS: usize = 4;
+
+#[test]
+fn pictures_that_slide_on_under_tabs() {
+    use slides::At::{Bar, Scene, Tab};
+    let starts = [Bar(2), Scene(0), Scene(4), Scene(11), Tab(1)];
+    let cases: Vec<_> = [0, 300, 1100]
+        .into_iter()
+        .flat_map(|takes| starts.map(|start| (takes, start)))
+        .flat_map(|(takes, start)| [None, Some(Key::Down), Some(Key::Left)].map(|key| (takes, start, key)))
+        .flat_map(|(takes, start, key)| (0..TABS + EACH).map(move |first| (takes, start, key, first)))
+        .collect();
+    let misses: usize = in_parallel(cases.len(), |i| {
+        let (takes, start, key, first) = cases[i];
+        tap_scenes(takes, start, key, first)
+    })
+    .into_iter()
+    .sum();
+    let taps = cases.len() * SCENE_TAPS;
+    println!("{misses} of {taps} missed");
+    assert!(misses * 12 < taps, "{misses} of {taps} missed");
+}
+
 #[test]
 fn a_tap_in_the_middle_of_a_repaint_counts() {
     for (stalls, wait) in [(20, 0), (200, 0), (20, 1000)] {
@@ -314,57 +380,67 @@ fn a_cancelled_tap_selects_nothing() {
 }
 
 /// Set `STEER_SEEDS` to try more menus.
-fn seeds() -> u32 {
+fn seeds() -> usize {
     std::env::var("STEER_SEEDS").ok().and_then(|n| n.parse().ok()).unwrap_or(25)
+}
+
+/// Tap about in a random menu. Returns the taps on an item that selected it, all taps on an item,
+/// and what went wrong.
+fn tap_about(seed: u32) -> (usize, usize, Vec<String>) {
+    let (mut hits, mut tries, mut wrong) = (0, 0, Vec::new());
+    let mut rng = Rng(seed);
+    let style = STYLES[rng.below(STYLES.len())];
+    let (cols, rows) = (1 + rng.below(4) as i32, 1 + rng.below(4) as i32);
+    let size = (90 + rng.below(90) as i32, 24 + rng.below(40) as i32);
+    let space = (28 + rng.below(40) as i32, 8 + rng.below(30) as i32);
+    let mut layout = Layout::grid(cols, rows, size, space, style);
+    layout.wraps = rng.below(2) == 0;
+    layout.describes = rng.below(3) == 0;
+    layout.textured = rng.below(3) == 0;
+    layout.latency = [2, 9, 40, 120][rng.below(4)];
+    layout.gap = [0, 0, 20][rng.below(3)];
+    layout.motion = [Motion::Still, Motion::Still, Motion::Clock, Motion::Loop, Motion::Comet][rng.below(5)];
+    for i in 0..layout.items.len() {
+        layout.items[i].enabled = i == 0 || rng.below(6) != 0;
+    }
+    let describe = format!("seed {seed}: {cols}x{rows} {size:?}+{space:?} {:?}", Layout { items: Vec::new(), ..layout.clone() });
+    let mut sim = Sim::new(layout, 0);
+    let mut steering = Steering::new(WIDTH, HEIGHT);
+    for tap in 0..6 {
+        let near_item = rng.below(3) > 0;
+        let at = if near_item {
+            let Item { rect, .. } = sim.layout.items[rng.below(sim.layout.items.len())];
+            (rect.x0 + rng.below(rect.width() as usize) as i32, rect.y0 + rng.below(rect.height() as usize) as i32)
+        } else {
+            (rng.below(WIDTH as usize) as i32, rng.below(HEIGHT as usize) as i32)
+        };
+        let on = sim.item_near(at, 0);
+        let around = sim.item_near(at, 46);
+        let outcome = steering.tap(&mut sim, at);
+        for chosen in sim.activated.drain(..) {
+            let right = if on.is_empty() { around.contains(&chosen) } else { on.contains(&chosen) };
+            if !right {
+                wrong.push(format!("{describe}: tap {tap} at {at:?} on {on:?} near {around:?} selected {chosen}"));
+            }
+            hits += usize::from(!on.is_empty());
+        }
+        if let [item] = on[..] {
+            tries += usize::from(sim.layout.items[item].enabled);
+            if std::env::var_os("STEER_LOG").is_some() && sim.layout.items[item].enabled && !matches!(outcome, Ok(Outcome::Selected(_))) {
+                println!("{describe}: tap {tap} at {at:?} on {on:?}: {outcome:?}");
+            }
+        }
+        sim.rest();
+    }
+    (hits, tries, wrong)
 }
 
 #[test]
 fn random_menus_never_select_the_wrong_item() {
-    let (mut hits, mut tries) = (0, 0);
-    for seed in 0..seeds() {
-        let mut rng = Rng(seed);
-        let style = STYLES[rng.below(STYLES.len())];
-        let (cols, rows) = (1 + rng.below(4) as i32, 1 + rng.below(4) as i32);
-        let size = (90 + rng.below(90) as i32, 24 + rng.below(40) as i32);
-        let space = (28 + rng.below(40) as i32, 8 + rng.below(30) as i32);
-        let mut layout = Layout::grid(cols, rows, size, space, style);
-        layout.wraps = rng.below(2) == 0;
-        layout.describes = rng.below(3) == 0;
-        layout.textured = rng.below(3) == 0;
-        layout.latency = [2, 9, 40, 120][rng.below(4)];
-        layout.gap = [0, 0, 20][rng.below(3)];
-        layout.motion = [Motion::Still, Motion::Still, Motion::Clock, Motion::Loop, Motion::Comet][rng.below(5)];
-        for i in 0..layout.items.len() {
-            layout.items[i].enabled = i == 0 || rng.below(6) != 0;
-        }
-        let describe = format!("seed {seed}: {cols}x{rows} {size:?}+{space:?} {:?}", Layout { items: Vec::new(), ..layout.clone() });
-        let mut sim = Sim::new(layout, 0);
-        let mut steering = Steering::new(WIDTH, HEIGHT);
-        for tap in 0..6 {
-            let near_item = rng.below(3) > 0;
-            let at = if near_item {
-                let Item { rect, .. } = sim.layout.items[rng.below(sim.layout.items.len())];
-                (rect.x0 + rng.below(rect.width() as usize) as i32, rect.y0 + rng.below(rect.height() as usize) as i32)
-            } else {
-                (rng.below(WIDTH as usize) as i32, rng.below(HEIGHT as usize) as i32)
-            };
-            let on = sim.item_near(at, 0);
-            let around = sim.item_near(at, 46);
-            let outcome = steering.tap(&mut sim, at);
-            for chosen in sim.activated.drain(..) {
-                let right = if on.is_empty() { around.contains(&chosen) } else { on.contains(&chosen) };
-                assert!(right, "{describe}: tap {tap} at {at:?} on {on:?} near {around:?} selected {chosen}");
-                hits += usize::from(!on.is_empty());
-            }
-            if let [item] = on[..] {
-                tries += usize::from(sim.layout.items[item].enabled);
-                if std::env::var_os("STEER_LOG").is_some() && sim.layout.items[item].enabled && !matches!(outcome, Ok(Outcome::Selected(_))) {
-                    println!("{describe}: tap {tap} at {at:?} on {on:?}: {outcome:?}");
-                }
-            }
-            sim.rest();
-        }
-    }
+    let found = in_parallel(seeds(), |seed| tap_about(seed as u32));
+    let (hits, tries) = found.iter().fold((0, 0), |(h, t), f| (h + f.0, t + f.1));
+    let wrong: Vec<&str> = found.iter().flat_map(|f| &f.2).map(String::as_str).collect();
     println!("{hits} of {tries} selected");
+    assert!(wrong.is_empty(), "{} wrong:\n{}", wrong.len(), wrong.join("\n"));
     assert!(hits * 10 >= tries * 6, "{hits} of {tries}");
 }

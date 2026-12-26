@@ -6,6 +6,7 @@
 mod disc_image;
 #[path = "../common/screen.rs"]
 mod screen;
+mod scenes;
 mod tour;
 mod visit;
 

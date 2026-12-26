@@ -54,7 +54,7 @@ impl Atlas {
     /// Remember a look that was not reached by an arrow.
     pub fn arrive(&mut self, eye: &Eye) -> Place {
         let near = self.pages.iter().position(|p| {
-            p.distance(eye).is_some_and(|d| d * 10 <= eye.cells().len()) && !p.is_replaced(None, eye)
+            p.nearest(eye).is_some_and(|(view, d)| d * 10 <= eye.cells().len() && !p.is_replaced(view, eye))
         });
         match near {
             Some(i) => {
@@ -118,7 +118,7 @@ impl Atlas {
             .max_by_key(|g| g.tiles.len())
             .map_or(Rect::default(), |g| g.rect);
         let shift = scroll::detect(before, eye, area, key);
-        let replaced = moved.len() * 4 > eye.cells().len() || page.is_replaced(Some(from.view), eye);
+        let replaced = moved.len() * 4 > eye.cells().len() || page.is_replaced(from.view, eye);
         if shift.is_none() && !replaced {
             let view = page.add(eye);
             return (Place { page: from.page, view }, None);

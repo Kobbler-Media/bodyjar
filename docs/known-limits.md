@@ -31,10 +31,11 @@ Menus that only know the arrow keys are steered by looking at the picture. That 
 - An item that grows when highlighted and then overlaps its neighbours is sometimes not found by a tap.
 - A highlight that pulses can confuse it while the machine stalls, as a pause then looks like the end of a movement.
 - A menu of two items that never says which one is highlighted cannot be told apart. The tap is reported as unsure.
-- The first tap on a page can take seconds on a slow device, because the page is learned with it.
+- The first tap on a page can take seconds on a slow device, because the page is learned with it. It takes longest where
+  a list turns to its next page, slowly, when an arrow leaves the row.
 
 In all these cases it is meant to select nothing rather than the wrong item. It is not certain: over 4,000
-random simulated menus about one tap in 700 chose a wrong item, mostly where a decoration flew across them.
+random simulated menus about one tap in 850 chose a wrong item, mostly where a decoration flew across them.
 
 ## Java
 

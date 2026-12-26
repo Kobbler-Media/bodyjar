@@ -20,6 +20,8 @@ pub struct Pace {
     surprises: u32,
     moves: [u32; 4],
     dead_ends: [u32; 4],
+    // Arrows that led to another page, which takes longer than anything else they may do.
+    leaves: [bool; 4],
 }
 
 impl Pace {
@@ -60,6 +62,10 @@ impl Pace {
         self.dead_ends[key.index()] += 1;
     }
 
+    pub fn left_page(&mut self, key: Key) {
+        self.leaves[key.index()] = true;
+    }
+
     /// The longest a reaction took so far.
     pub fn usual(&self) -> Option<u64> {
         self.slowest
@@ -75,7 +81,7 @@ impl Pace {
         let mut order = ARROWS;
         order.sort_by_key(|k| {
             let i = k.index();
-            i64::from(self.dead_ends[i]) - i64::from(self.moves[i])
+            (self.leaves[i], i64::from(self.dead_ends[i]) - i64::from(self.moves[i]))
         });
         order
     }

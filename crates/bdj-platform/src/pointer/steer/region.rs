@@ -62,10 +62,15 @@ type Votes = Tiles<Vec<(Cell, u16)>>;
 /// The highlighted item of each view, where the evidence allows only one answer.
 pub fn find(page: &Page) -> Vec<Option<Region>> {
     let n = page.views().len();
-    let votes = votes(page);
-    let groups: Vec<Vec<Group>> =
-        (0..n).map(|v| group(own_tiles(page, &votes, v), page.cols(), (JOIN, JOIN))).collect();
-    let groups = without_details(page, &votes, groups);
+    let mut groups: Vec<Vec<Group>> = vec![Vec::new(); n];
+    for kind in 0..page.kinds().iter().max().map_or(0, |k| k + 1) {
+        let views: Vec<usize> = (0..n).filter(|v| page.kinds()[*v] == kind).collect();
+        let votes = votes(page, &views);
+        let own = views.iter().map(|v| group(own_tiles(page, &votes, &views, *v), page.cols(), (JOIN, JOIN))).collect();
+        for (v, g) in views.iter().zip(without_details(page, &votes, views.len(), own)) {
+            groups[*v] = g;
+        }
+    }
     let mut found: Vec<Option<Region>> =
         (0..n).map(|v| single_out(page, &groups, v).and_then(|(g, o)| Region::new(page, v, o, g))).collect();
     for (found, view) in found.iter_mut().zip(page.views()) {
@@ -76,7 +81,7 @@ pub fn find(page: &Page) -> Vec<Option<Region>> {
     for v in 0..n {
         for key in ARROWS {
             let Some(Step::To(to, None)) = page.views()[v].steps[key.index()] else { continue };
-            if to.page != page.id || to.view == v {
+            if to.page != page.id || to.view == v || page.kinds()[v] != page.kinds()[to.view] {
                 continue;
             }
             match (&found[v], &found[to.view]) {
@@ -97,11 +102,11 @@ pub fn find(page: &Page) -> Vec<Option<Region>> {
 
 /// Drop what describes the highlighted item instead of being it: an item looks one of two ways,
 /// a description different for every item.
-fn without_details(page: &Page, votes: &Votes, groups: Vec<Vec<Group>>) -> Vec<Vec<Group>> {
+fn without_details(page: &Page, votes: &Votes, views: usize, groups: Vec<Vec<Group>>) -> Vec<Vec<Group>> {
     let area = |r: Rect| i64::from(r.width()) * i64::from(r.height());
     let varied = votes.iter().filter(|(_, listed)| {
         let in_delta: usize = listed.iter().map(|(_, n)| usize::from(*n)).sum();
-        listed.len() + usize::from(in_delta < page.views().len()) > 2
+        listed.len() + usize::from(in_delta < views) > 2
     });
     let details = group(varied.map(|(t, _)| *t).collect(), page.cols(), (JOIN, TILE));
     let is_detail = |g: &Group| {
@@ -114,11 +119,11 @@ fn without_details(page: &Page, votes: &Votes, groups: Vec<Vec<Group>>) -> Vec<V
     groups.into_iter().map(keep).collect()
 }
 
-fn votes(page: &Page) -> Votes {
+fn votes(page: &Page, views: &[usize]) -> Votes {
     let mut votes = Votes::default();
-    for (v, view) in page.views().iter().enumerate() {
-        for (t, c) in &view.delta {
-            if page.is_restless(v, *t) {
+    for v in views {
+        for (t, c) in &page.views()[*v].delta {
+            if page.is_restless(*v, *t) {
                 continue;
             }
             let of = votes.entry(*t).or_default();
@@ -132,11 +137,10 @@ fn votes(page: &Page) -> Votes {
 }
 
 /// The tiles only this view shows this way, while its neighbours show what most views do.
-fn own_tiles(page: &Page, votes: &Votes, view: usize) -> Vec<u32> {
+fn own_tiles(page: &Page, votes: &Votes, views: &[usize], view: usize) -> Vec<u32> {
     let neighbours = page.neighbours(view);
     let Some((first, _)) = neighbours.first() else { return Vec::new() };
-    let all = page.views().len();
-    if all < 3 {
+    if views.len() < 3 {
         return Vec::new();
     }
     let pulse = &page.views()[view].pulse;
@@ -156,7 +160,7 @@ fn own_tiles(page: &Page, votes: &Votes, view: usize) -> Vec<u32> {
         }
         let none = Vec::new();
         let listed = votes.get(t).unwrap_or(&none);
-        let resting = (0..all).filter(|v| !page.is_restless(*v, *t)).count();
+        let resting = views.iter().filter(|v| !page.is_restless(**v, *t)).count();
         let in_delta: usize = listed.iter().map(|(_, n)| usize::from(*n)).sum();
         let count = |c: Cell| {
             let own = listed.iter().find(|(cell, _)| *cell == c).map_or(0, |(_, n)| usize::from(*n));
@@ -193,7 +197,7 @@ fn single_out<'a>(page: &Page, groups: &'a [Vec<Group>], view: usize) -> Option<
     let swallows = groups.iter().enumerate().any(|(v, g)| {
         let [one] = &g[..] else { return false };
         let (x, y) = centre(one.rect);
-        v != view && chosen.rect.contains(Rect::xywh(x, y, 1, 1))
+        v != view && page.kinds()[v] == page.kinds()[view] && chosen.rect.contains(Rect::xywh(x, y, 1, 1))
     });
     (supported && !swallows).then_some((chosen, neighbours[0].0))
 }
@@ -268,7 +272,8 @@ pub fn guess(page: &Page, view: usize) -> Option<(Rect, Option<Key>)> {
 
 /// The item of view `b`, when that of view `a` next to it is known.
 fn the_other(page: &Page, a: usize, known: Rect, b: usize) -> Option<Region> {
-    if page.views().len() > 2 {
+    let kind = page.kinds()[a];
+    if page.kinds().iter().filter(|k| **k == kind).count() > 2 {
         return None;
     }
     let mut changed = group(page.diff(a, b), page.cols(), (0, 0));

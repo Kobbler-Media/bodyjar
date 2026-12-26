@@ -17,7 +17,7 @@ const FILM: u32 = 800;
 const MENU: u32 = 20;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Page {
+pub enum Page {
     Bar,
     Settings,
     Scenes,
@@ -25,7 +25,7 @@ enum Page {
 }
 
 #[derive(Clone, Copy, Debug)]
-enum Item {
+pub enum Item {
     Play,
     Open(Page),
     Audio(u32),
@@ -45,13 +45,15 @@ impl Rng {
     }
 }
 
-struct Tour {
-    visit: Visit,
+pub struct Tour {
+    pub visit: Visit,
     rng: Rng,
-    tab: u32,
+    pub tab: u32,
     extras: HashMap<u32, u32>,
-    taps: u32,
-    misses: u32,
+    /// What the first scene of each tab looks like.
+    pub scenes: HashMap<u32, Vec<u8>>,
+    pub taps: u32,
+    pub misses: u32,
 }
 
 fn subtitle_at(n: u32) -> (u32, u32) {
@@ -79,11 +81,21 @@ fn place(item: Item) -> (u32, u32) {
 }
 
 impl Tour {
+    pub fn new(visit: Visit, scenes: HashMap<u32, Vec<u8>>) -> Tour {
+        Tour { visit, rng: Rng(1), tab: 0, extras: HashMap::new(), scenes, taps: 0, misses: 0 }
+    }
+
+    /// The picture of the first scene shown.
+    pub fn first_scene(&self) -> Vec<u8> {
+        let picture = self.visit.host.screen.picture();
+        (690..790).step_by(6).flat_map(|y| (200..460).step_by(6).map(move |x| ((y * WIDTH + x) * 4) as usize)).map(|at| picture[at]).collect()
+    }
+
     fn is_painted(&self, x: u32, y: u32) -> bool {
         self.visit.host.screen.picture()[((y * WIDTH + x) * 4 + 3) as usize] != 0
     }
 
-    fn page(&self) -> Page {
+    pub fn page(&self) -> Page {
         if self.is_painted(300, 400) {
             Page::Settings
         } else if self.is_painted(300, 700) {
@@ -102,7 +114,7 @@ impl Tour {
         (y - 14..y + 14).flat_map(|y| (left..left + 24).map(move |x| (x, y))).filter(|(x, y)| white(*x, *y)).count() > 40
     }
 
-    fn rest(&mut self) {
+    pub fn rest(&mut self) {
         self.visit.settle(Duration::from_millis(700));
     }
 
@@ -127,10 +139,14 @@ impl Tour {
         }
     }
 
-    /// Tap an item and see to it that the disc did that and nothing else.
     fn tap(&mut self) {
+        let item = self.choose(self.page());
+        self.tap_on(item);
+    }
+
+    /// Tap an item and see to it that the disc did that and nothing else.
+    pub fn tap_on(&mut self, item: Item) {
         let page = self.page();
-        let item = self.choose(page);
         let (x, y) = place(item);
         self.visit.host.take_events();
         self.taps += 1;
@@ -179,6 +195,9 @@ impl Tour {
             Item::Tab(n) => {
                 self.rest();
                 assert_eq!(self.page(), Page::Scenes, "{about}");
+                let shown = self.first_scene();
+                assert_eq!(*self.scenes.entry(n).or_insert_with(|| shown.clone()), shown, "{about}");
+                assert_eq!(self.scenes.values().filter(|s| **s == shown).count(), 1, "{about}");
                 self.tab = n;
             }
             Item::Audio(n) => {
@@ -265,8 +284,7 @@ impl Rect16 {
 #[test]
 #[ignore = "needs a real disc in BODYJAR_DISC_ISO; takes minutes"]
 fn random_taps_never_select_the_wrong_item() {
-    let mut tour =
-        Tour { visit: menu(), rng: Rng(1), tab: 0, extras: HashMap::new(), taps: 0, misses: 0 };
+    let mut tour = Tour::new(menu(), HashMap::new());
     while tour.taps < TAPS {
         tour.tap();
     }
