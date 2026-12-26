@@ -1,0 +1,25 @@
+[package]
+name = "bodyjar-wasm-host"
+version = "0.1.0"
+edition = "2021"
+license = "MIT-0"
+description = "Runs bodyjar as WebAssembly under node"
+
+[workspace]
+
+[lib]
+name = "bodyjar_wasm_host"
+
+# Plays a disc under node.
+[[bin]]
+name = "play-disc"
+path = "src/bin/play_disc.rs"
+
+# Writes a small disc image for it.
+[[bin]]
+name = "make-disc"
+path = "src/bin/make_disc.rs"
+
+[dependencies]
+bdj-disc = { path = "../../crates/bdj-disc" }
+bdj-platform = { path = "../../crates/bdj-platform" }

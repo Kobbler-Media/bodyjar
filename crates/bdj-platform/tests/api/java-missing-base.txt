@@ -1,0 +1,55 @@
+# What java.lang, java.util and java.io offer and bodyjar leaves out. The api test fails when this list is wrong.
+
+# Preset zlib dictionaries: no jar or disc format uses one.
+java/util/zip/Inflater m setDictionary ([B)V
+java/util/zip/Inflater m setDictionary ([BII)V
+java/util/zip/Deflater m setDictionary ([B)V
+java/util/zip/Deflater m setDictionary ([BII)V
+
+# The pipe's own ring, which only a subclass sees; the readers and writers share another.
+java/io/PipedInputStream f buffer [B
+java/io/PipedInputStream f in I
+java/io/PipedInputStream f out I
+
+# Superclasses and interfaces that the wanted API itself does not list.
+java/lang/StringBuffer is not a java/lang/AbstractStringBuilder
+java/lang/StringBuilder is not a java/lang/AbstractStringBuilder
+java/util/LinkedList is not a java/util/Deque
+
+# Added in Java 5 or 6.
+java/io/File m canExecute ()Z
+java/io/File m getFreeSpace ()J
+java/io/File m getTotalSpace ()J
+java/io/File m getUsableSpace ()J
+java/io/File m setExecutable (Z)Z
+java/io/File m setExecutable (ZZ)Z
+java/io/File m setWritable (Z)Z
+java/io/File m setWritable (ZZ)Z
+java/lang/String m format (Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+java/lang/String m format (Ljava/util/Locale;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+java/lang/System m console ()Ljava/io/Console;
+java/lang/System m getenv ()Ljava/util/Map;
+java/lang/Thread m getAllStackTraces ()Ljava/util/Map;
+java/lang/Thread m getStackTrace ()[Ljava/lang/StackTraceElement;
+java/lang/Thread m getState ()Ljava/lang/Thread$State;
+java/util/Calendar f ALL_STYLES I
+java/util/Calendar f LONG I
+java/util/Calendar f SHORT I
+java/util/Calendar m getDisplayName (IILjava/util/Locale;)Ljava/lang/String;
+java/util/Calendar m getDisplayNames (IILjava/util/Locale;)Ljava/util/Map;
+java/util/Collections m checkedCollection (Ljava/util/Collection;Ljava/lang/Class;)Ljava/util/Collection;
+java/util/Collections m checkedList (Ljava/util/List;Ljava/lang/Class;)Ljava/util/List;
+java/util/Collections m checkedMap (Ljava/util/Map;Ljava/lang/Class;Ljava/lang/Class;)Ljava/util/Map;
+java/util/Collections m checkedSet (Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Set;
+java/util/Collections m checkedSortedMap (Ljava/util/SortedMap;Ljava/lang/Class;Ljava/lang/Class;)Ljava/util/SortedMap;
+java/util/Collections m checkedSortedSet (Ljava/util/SortedSet;Ljava/lang/Class;)Ljava/util/SortedSet;
+java/util/Collections m newSetFromMap (Ljava/util/Map;)Ljava/util/Set;
+java/util/LinkedList m descendingIterator ()Ljava/util/Iterator;
+java/util/Properties m loadFromXML (Ljava/io/InputStream;)V
+java/util/Properties m storeToXML (Ljava/io/OutputStream;Ljava/lang/String;)V
+java/util/Properties m storeToXML (Ljava/io/OutputStream;Ljava/lang/String;Ljava/lang/String;)V
+java/util/ResourceBundle m clearCache ()V
+java/util/ResourceBundle m clearCache (Ljava/lang/ClassLoader;)V
+java/util/ResourceBundle m getBundle (Ljava/lang/String;Ljava/util/Locale;Ljava/lang/ClassLoader;Ljava/util/ResourceBundle$Control;)Ljava/util/ResourceBundle;
+java/util/ResourceBundle m getBundle (Ljava/lang/String;Ljava/util/Locale;Ljava/util/ResourceBundle$Control;)Ljava/util/ResourceBundle;
+java/util/ResourceBundle m getBundle (Ljava/lang/String;Ljava/util/ResourceBundle$Control;)Ljava/util/ResourceBundle;

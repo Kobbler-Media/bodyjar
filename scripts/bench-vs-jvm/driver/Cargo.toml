@@ -1,0 +1,20 @@
+[workspace]
+
+[package]
+name = "bench-vs-jvm-driver"
+version = "0.1.0"
+edition = "2021"
+license = "MIT-0"
+publish = false
+
+[dependencies]
+bdj-platform = { path = "../../../crates/bdj-platform" }
+bdj-vm = { path = "../../../crates/bdj-vm" }
+libc = "0.2"
+
+[profile.release]
+
+# For BODYJAR_PPROF, with RUSTFLAGS="-Cforce-frame-pointers=yes". Not for figures.
+[profile.profiling]
+inherits = "release"
+debug = 1

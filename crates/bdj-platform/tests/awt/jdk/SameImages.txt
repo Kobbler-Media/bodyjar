@@ -1,0 +1,251 @@
+default 32 43 3truefalse3 true
+ 68b5b568 68b5b568 181,181,104,104 b5 b5 68 68 68b5b568 true 710 710 408 408
+ 92b5bb98 92b5bb98 181,187,152,146 b5 bb 98 92 92b5bb98 true 710 733 596 573
+ 3110adce 3110adce 16,173,206,49 10 ad ce 31 3110adce true 63 678 808 192
+ 10015f6e 10015f6e 1,95,110,16 1 5f 6e 10 10015f6e true 4 373 431 63
+rgb 24 33 1falsefalse3 false
+ d593f1 ffd593f1 213,147,241,255 d5 93 f1 d593f1 true 835 576 945
+ 73f903 ff73f903 115,249,3,255 73 f9 3 73f903 true 451 976 12
+ 691b23 ff691b23 105,27,35,255 69 1b 23 691b23 true 412 106 137
+565 16 33 1falsefalse1 false
+ f9e7 ffff3d3a 255,61,58,255 1f f 7 f9e7 true 1000 238 226
+ aaa5 ffad5529 173,85,41,255 15 15 5 aaa5 true 677 333 161
+ c22 ff088610 8,134,16,255 1 21 2 c22 true 32 524 65
+ 3082 ff311010 49,16,16,255 6 4 2 3082 true 194 63 65
+ 429a ff4251d6 66,81,214,255 8 14 1a 429a true 258 317 839
+ 6d70 ff6bae84 107,174,132,255 d 2b 10 6d70 true 419 683 516
+bit 16 43 2truefalse1 false
+ 3770 6bde84 107,222,132,0 d 1b 10 0 3770 true 419 871 516 0
+ 6eb4 deada5 222,173,165,0 1b 15 14 0 6eb4 true 871 677 645 0
+ 7f63 ffde19 255,222,25,0 1f 1b 3 0 7f63 true 1000 871 97 0
+ a2fe ff42bdf7 66,189,247,255 8 17 1e 1 a2fe true 258 742 968 1000
+ 7c2b ff085a 255,8,90,0 1f 1 b 0 7c2b true 1000 32 355 0
+ cd48 ff9c5242 156,82,66,255 13 a 8 1 cd48 true 613 323 258 1000
+DirectColorModel: rmask=f800 gmask=7e0 bmask=1f amask=0-16777216
+index 2 33 1falsefalse0 false
+ 0 ff000000 0,0,0,255 0 0 0 0 true 0 0 0
+ 1 ff0a645a 10,100,90,255 a 64 5a 1 true 39 392 353
+ 2 ff14c821 20,200,33,255 14 c8 21 2 true 78 784 129
+ 3 ffffffff 255,255,255,255 ff ff ff 3 true 1000 1000 1000
+clear 2 43 2truefalse0 false
+ 0 ff000000 0,0,0,255 0 0 0 ff 0 true 0 0 0 1000
+ 1 a645a 10,100,90,0 a 64 5a 0 1 true 39 392 353 0
+ 2 ff14c821 20,200,33,255 14 c8 21 ff 2 true 78 784 129 1000
+ 3 ffffffff 255,255,255,255 ff ff ff ff 3 true 1000 1000 1000 1000
+alpha 8 43 3truefalse0 false
+ 0 ff000000 0,0,0,255 0 0 0 ff 0 true 0 0 0 1000
+ 1 a645a 10,100,90,0 a 64 5a 0 1 true 39 392 353 0
+ 2 6414c821 20,200,33,100 14 c8 21 64 2 true 78 784 129 392
+ 3 ffffffff 255,255,255,255 ff ff ff ff 3 true 1000 1000 1000 1000
+packed 8 33 1falsefalse0 false
+ 0 ff010203 1,2,3,255 1 2 3 0 true 4 8 12
+ 1 ff040506 4,5,6,255 4 5 6 1 true 16 20 24
+ints 8 43 2truefalse0 false
+ 0 ff112233 17,34,51,255 11 22 33 ff 0 true 67 133 200 1000
+ 1 445566 68,85,102,0 44 55 66 0 1 true 267 333 400 0
+ff000000 ff0a645a 14c821 ffffffff 42truefalsetrue
+nearest 313233310233
+own ff7f7f00ff050500803
+unsupported
+Number of bits must be between 1 and 16.
+dimensions 3x2
+properties nullnull
+model 8
+hints 30
+bytes 0,0,3,2 0 1 2 2 1 0
+complete 3
+complete 1
+dimensions 3x9
+properties java.awt.Rectangle[x=1,y=1,width=3,height=9]null
+model 32
+hints 30
+ints 0,0,3,3 33df7dd2 15bf2279 99705881 96a5dccd 7fcc3ef2 3330171a bf9d3759 fc6052ee 1894bc4
+complete 3
+complete 1
+dimensions 3x2
+properties java.awt.Rectangle[x=-1,y=1,width=3,height=2]null
+model 8
+hints 30
+bytes 1,0,2,1 2 1
+complete 3
+complete 1
+dimensions 5x4
+properties nullnull
+model 32
+hints 30
+ints 0,0,5,1 a1d0f6c7 8f806675 e13939e3 4b8ea25f af291fa5
+ints 0,1,5,1 882f54ad 33d27ddf 157922bf 99815873 b36a4794
+ints 0,2,5,1 b0ffdc8d 96cddca5 7ff23ece 331a1733 a83b0774
+ints 0,3,5,1 562bd6 bf59379d fcee5262 1c44b8b f49f378c
+complete 3
+complete 1
+dimensions 3x2
+properties nullnull
+model 32
+hints 30
+ints 0,0,3,1 ffff0000 ff0000ff ff00ff02
+ints 0,1,3,1 ff00ff00 ff0000ff ffff0002
+complete 3
+complete 1
+dimensions 3x2
+properties nullnull
+model 8
+hints 30
+bytes 0,0,3,2 0 1 2 2 1 0
+complete 3
+complete 1
+dimensions 3x2
+properties nullnull
+model 32
+hints 1
+ints 0,0,3,2 1 2 3 4 5 6
+complete 2
+consumer true
+ints 1,1,2,1 5 6
+complete 2
+ints 0,0,1,1 1
+complete 2
+hints 6
+ints 0,0,3,2 1 2 3 4 5 6
+complete 2
+bytes 0,0,3,2 0 1 2 2 1 0
+complete 2
+complete 3
+complete 1
+consumer false
+dimensions 3x2
+properties null3x2
+model 32
+hints 30
+ints 0,0,3,1 614c1328 6062bdbb 9b5cbffe
+ints 0,1,3,1 63a50dcc 82bcf4ba 217145f6
+complete 3
+complete 1
+average true 3x2 43 32 789e9c63 7e816aa0 787d7094 888b8ca9 59ab9770 5fb4aca3
+dimensions 14x5
+properties null14x5
+model 32
+hints 30
+ints 0,0,14,1 ac00651 ac00651 aafea551 aafea551 f9f28d94 f9f28d94 d62a4af6 d62a4af6 958e3138 958e3138 c156036e c156036e 5a40567 5a40567
+ints 0,1,14,1 f05dd365 f05dd365 614c1328 614c1328 1f889b32 1f889b32 6062bdbb 6062bdbb b8935b8 b8935b8 9b5cbffe 9b5cbffe 79ac7b48 79ac7b48
+ints 0,2,14,1 6361c8ca 6361c8ca 21fe597d 21fe597d 91d79b55 91d79b55 2107041e 2107041e c5774391 c5774391 6555eefe 6555eefe addbb98b addbb98b
+ints 0,3,14,1 64930cde 64930cde 63a50dcc 63a50dcc b5ef8248 b5ef8248 82bcf4ba 82bcf4ba 5cbdd675 5cbdd675 217145f6 217145f6 4a664327 4a664327
+ints 0,4,14,1 d6e6cfbf d6e6cfbf e306b38f e306b38f e4a884c e4a884c 1b869227 1b869227 39110d35 39110d35 fed7497 fed7497 d6f3e7ca d6f3e7ca
+complete 3
+complete 1
+average true 14x5 43 32 ac00651 ac00651 aafea551 aafea551 f9f28d94 f9f28d94 d62a4af6 d62a4af6 958e3138 958e3138 c156036e c156036e 5a40567 5a40567 f05dd365 f05dd365 614c1328 614c1328 1f889b32 1f889b32 6062bdbb 6062bdbb b8935b8 b8935b8 9b5cbffe 9b5cbffe 79ac7b48 79ac7b48 6361c8ca 6361c8ca 21fe597d 21fe597d 91d79b55 91d79b55 2107041e 2107041e c5774391 c5774391 6555eefe 6555eefe addbb98b addbb98b 64930cde 64930cde 63a50dcc 63a50dcc b5ef8248 b5ef8248 82bcf4ba 82bcf4ba 5cbdd675 5cbdd675 217145f6 217145f6 4a664327 4a664327 d6e6cfbf d6e6cfbf e306b38f e306b38f e4a884c e4a884c 1b869227 1b869227 39110d35 39110d35 fed7497 fed7497 d6f3e7ca d6f3e7ca
+dimensions 4x11
+properties null4x11
+model 32
+hints 30
+ints 0,0,4,1 ac00651 f9f28d94 958e3138 5a40567
+ints 0,1,4,1 ac00651 f9f28d94 958e3138 5a40567
+ints 0,2,4,1 f05dd365 1f889b32 b8935b8 79ac7b48
+ints 0,3,4,1 f05dd365 1f889b32 b8935b8 79ac7b48
+ints 0,4,4,1 6361c8ca 91d79b55 c5774391 addbb98b
+ints 0,5,4,1 6361c8ca 91d79b55 c5774391 addbb98b
+ints 0,6,4,1 6361c8ca 91d79b55 c5774391 addbb98b
+ints 0,7,4,1 64930cde b5ef8248 5cbdd675 4a664327
+ints 0,8,4,1 64930cde b5ef8248 5cbdd675 4a664327
+ints 0,9,4,1 d6e6cfbf e4a884c 39110d35 d6f3e7ca
+ints 0,10,4,1 d6e6cfbf e4a884c 39110d35 d6f3e7ca
+complete 3
+complete 1
+average true 4x11 43 32 4ff99951 e4be7ea7 ae623283 5659036e 4ff99951 e4be7ea7 ae623283 5659036e 9f69a556 5d92848b 4f6378b1 7e7f879a b359a657 3b688b6f 3864aed5 88859ca1 7268ab7c 52aa8a5a 686a65a2 8ca1b8a9 4780b2bb 61c58952 886c5195 8eb2c9ae 528d62c8 78d18e61 78847c95 6ca3ad9d 649b0cd6 9bdc936f 5eb9db97 3869445b 7c924dc6 85cf9470 54abc98d 479b7d82 dc83c3aa 3026a773 2a312a37 81f3e1c7 dc83c3aa 3026a773 2a312a37 81f3e1c7
+dimensions 4x3
+properties null4x3
+model 32
+hints 30
+ints 0,0,4,1 ac00651 f9f28d94 958e3138 5a40567
+ints 0,1,4,1 6361c8ca 91d79b55 c5774391 addbb98b
+ints 0,2,4,1 d6e6cfbf e4a884c 39110d35 d6f3e7ca
+complete 3
+complete 1
+average true 4x3 43 32 7799a155 a0b1809f 7f624892 6a6f5288 62778c9c 65c18c5e 7078719b 7ca2b3a4 ac8898b4 5ba29971 3f829470 64d4beaf
+dimensions 5x3
+properties null5x3
+model 32
+hints 30
+ints 0,0,5,1 ac00651 f9f28d94 d62a4af6 958e3138 5a40567
+ints 0,1,5,1 6361c8ca 91d79b55 2107041e c5774391 addbb98b
+ints 0,2,5,1 d6e6cfbf e4a884c 1b869227 39110d35 d6f3e7ca
+complete 3
+complete 1
+average true 5x3 43 32 7189ad59 99de8771 9c5966cc 826e3d78 587b597c 6c719aa0 63cd795b 5588897f 797382b5 82afad93 aba19bba 7a6e897d 46adbf81 3275706d 77d6c2ad
+dimensions 7x5
+properties null7x5
+model 32
+hints 30
+ints 0,0,7,1 ac00651 aafea551 f9f28d94 d62a4af6 958e3138 c156036e 5a40567
+ints 0,1,7,1 f05dd365 614c1328 1f889b32 6062bdbb b8935b8 9b5cbffe 79ac7b48
+ints 0,2,7,1 6361c8ca 21fe597d 91d79b55 2107041e c5774391 6555eefe addbb98b
+ints 0,3,7,1 64930cde 63a50dcc b5ef8248 82bcf4ba 5cbdd675 217145f6 4a664327
+ints 0,4,7,1 d6e6cfbf e306b38f e4a884c 1b869227 39110d35 fed7497 d6f3e7ca
+complete 3
+complete 1
+average true 7x5 43 32 ac00651 aafea551 f9f28d94 d62a4af6 958e3138 c156036e 5a40567 f05dd365 614c1328 1f889b32 6062bdbb b8935b8 9b5cbffe 79ac7b48 6361c8ca 21fe597d 91d79b55 2107041e c5774391 6555eefe addbb98b 64930cde 63a50dcc b5ef8248 82bcf4ba 5cbdd675 217145f6 4a664327 d6e6cfbf e306b38f e4a884c 1b869227 39110d35 fed7497 d6f3e7ca
+dimensions 1x1
+properties null1x1
+model 32
+hints 30
+ints 0,0,1,1 2107041e
+complete 3
+complete 1
+average true 1x1 43 32 7294898f
+dimensions 2x3
+properties null2x3
+model 8
+hints 30
+bytes 0,0,2,1 0 2
+bytes 0,1,2,1 2 0
+bytes 0,2,2,1 2 0
+complete 3
+complete 1
+scaled 1 4x3 ac00651 f9f28d94 958e3138 5a40567 6361c8ca 91d79b55 c5774391 addbb98b d6e6cfbf e4a884c 39110d35 d6f3e7ca
+scaled 2 4x3 ac00651 f9f28d94 958e3138 5a40567 6361c8ca 91d79b55 c5774391 addbb98b d6e6cfbf e4a884c 39110d35 d6f3e7ca
+scaled 4 4x3 7799a155 a0b1809f 7f624892 6a6f5288 62778c9c 65c18c5e 7078719b 7ca2b3a4 ac8898b4 5ba29971 3f829470 64d4beaf
+scaled 8 4x3 ac00651 f9f28d94 958e3138 5a40567 6361c8ca 91d79b55 c5774391 addbb98b d6e6cfbf e4a884c 39110d35 d6f3e7ca
+scaled 16 4x3 7799a155 a0b1809f 7f624892 6a6f5288 62778c9c 65c18c5e 7078719b 7ca2b3a4 ac8898b4 5ba29971 3f829470 64d4beaf
+Width (0) and height (4) must be non-zero
+part true 3x2 43 32 0 0 ffff0000 ff00ff00 0 0 ffff0000 ff0000ff 0 0 0 0
+before -10null
+rgb true 3x2 43 32 ff0000ff ffff0000 ff00ff00 ff00ff00 ffff0000 ff0000ff
+error false -1x-1 192 32
+aborted 192
+type 1 ff000000 ffff8000 ff22107a ff5b96ba ffb4ab2c ff51d678 ffdaf2a8 ff742ce4 ffc7c8ee 1false00nullnulltrue
+ drawn ffc86432 ffc86432 ff5b96ba ffb4ab2c
+type 2 0 ff8000 8c22107a 7f5b96ba 35b4ab2c f451d678 90daf2a8 2b742ce4 edc7c8ee 3false00nullnulltrue
+ drawn ffc86432 ffc86432 7f5b96ba 35b4ab2c
+type 3 0  3true00nullnulltrue
+type 4 ff000000 ffff8000 ff22107a ff5b96ba ffb4ab2c ff51d678 ffdaf2a8 ff742ce4 ffc7c8ee 1false00nullnulltrue
+ drawn ffc86432 ffc86432 ff5b96ba ffb4ab2c
+type 5 ff000000 ffff8000 ff22107a ff5b96ba ffb4ab2c ff51d678 ffdaf2a8 ff742ce4 ffc7c8ee 1false00nullnulltrue
+ drawn ffc86432 ffc86432 ff5b96ba ffb4ab2c
+type 6 0 ff8000 8c22107a 7f5b96ba 35b4ab2c f451d678 90daf2a8 2b742ce4 edc7c8ee 3false00nullnulltrue
+ drawn ffc86432 ffc86432 7f5b96ba 35b4ab2c
+type 7 0  3true00nullnulltrue
+type 8 ff000000 ffff8200 ff21107b ff5a96bd ffb5aa29 ff52d77b ffdef3a5 ff732de6 ffc5c6ef 1false00nullnulltrue
+ drawn ffce6531 ffce6531 ff5a96bd ffb5aa29
+type 9 ff000000 ffff8400 ff21107b ff5a94bd ffb5ad29 ff52d67b ffdeefa5 ff7329e6 ffc5c5ef 1false00nullnulltrue
+ drawn ffce6331 ffce6331 ff5a94bd ffb5ad29
+type 10 ff000000  1false00nullnulltrue
+type 11 ff000000  1false00nullnulltrue
+type 12 ff000000 ffffffff ff000000 ffffffff ffffffff ffffffff ffffffff ff000000 ffffffff 1false00nullnulltrue
+ drawn ff000000 ff000000 ffffffff ffffffff
+type 13 ff000000 ffff9900 ff330066 ff6699cc ffcc9933 ff66cc66 ffccff99 ff6633cc ffccccff 1false00nullnulltrue
+ drawn ffcc6633 ffcc6633 ff6699cc ffcc9933
+palette ffff0000 0 ff000000 ff000000 true2120.5
+no palette
+Unknown image type 99
+bytes false all 3x2
+bytes true nothing
+flushed false all 3x2
+flushed true nothing
+broken false error
+broken false error
+made true all 3x2
+made true nothing
+scaled true all 6x4
+scaled true nothing
+buffer true nothing
+buffer true nothing

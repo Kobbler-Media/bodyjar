@@ -1,0 +1,15 @@
+# Third-party sources, fetched at build time and never committed.
+# A git commit id is a content hash, so fetching by full id is the integrity check.
+
+[tsmuxer]
+url = "https://github.com/justdan96/tsMuxer"
+commit = "c6b1186209e42c877052e762c9185f3226ef8ea2"
+licence = "Apache-2.0"
+use = "M2TS muxing, CLPI files, one complete BDMV tree and one UDF 2.50 image"
+
+[hdcookbook]
+url = "https://github.com/enteractive-dev/hdcookbook"
+commit = "a4cae89bb99da366be98b1455cf712969a321d0d"
+licence = "BSD-3-Clause"
+licence_file = "release-notes/LICENSE.html"
+use = "BD-J xlets: hello world, Gun Bunny, GRIN samples and the HD Cookbook menu disc"

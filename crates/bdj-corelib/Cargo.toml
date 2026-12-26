@@ -1,0 +1,27 @@
+[package]
+name = "bdj-corelib"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+
+[features]
+# Lets the variable BDJ_NO_CONSTRUCT turn off new threads. For debugging only.
+diagnostic-hooks = []
+
+[dependencies]
+bdj-classfile = { path = "../bdj-classfile" }
+bdj-vm = { path = "../bdj-vm" }
+libm = "0.2.16"
+crc32fast = { version = "1", default-features = false }
+# Only the pure-Rust backend: no C may enter the mobile builds.
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+md-5 = { version = "0.11", default-features = false, features = ["alloc"] }
+sha1 = { version = "0.11", default-features = false, features = ["alloc"] }
+sha2 = { version = "0.11", default-features = false, features = ["alloc"] }
+num-bigint = { version = "0.5.1", default-features = false }
+num-traits = { version = "0.2.19", default-features = false }
+getrandom = "0.4.4"
+num-integer = { version = "0.1.47", default-features = false }
+
+[dev-dependencies]
+bdj-classfile = { path = "../bdj-classfile" }

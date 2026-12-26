@@ -1,0 +1,1186 @@
+jdk/fault#charAt = StringIndexOutOfBoundsException: Index 5 out of bounds for length 2
+jdk/fault#charAtNeg = StringIndexOutOfBoundsException: Index -1 out of bounds for length 2
+jdk/fault#charAtEmpty = StringIndexOutOfBoundsException: Index 0 out of bounds for length 0
+jdk/fault#substring1Far = StringIndexOutOfBoundsException: Range [3, 2) out of bounds for length 2
+jdk/fault#substring1Neg = StringIndexOutOfBoundsException: Range [-1, 2) out of bounds for length 2
+jdk/fault#substringRev = StringIndexOutOfBoundsException: Range [2, 1) out of bounds for length 2
+jdk/fault#substringNegBegin = StringIndexOutOfBoundsException: Range [-1, 2) out of bounds for length 2
+jdk/fault#substringLongEnd = StringIndexOutOfBoundsException: Range [0, 3) out of bounds for length 2
+jdk/fault#substringRevFar = StringIndexOutOfBoundsException: Range [5, 2) out of bounds for length 2
+jdk/fault#substringBothBad = StringIndexOutOfBoundsException: Range [9, 1) out of bounds for length 2
+jdk/fault#indexOfFromFar = -1
+jdk/fault#indexOfFromNeg = <no fault>
+jdk/fault#startsWithNegOff = <no fault>
+jdk/fault#startsWithOffFar = <no fault>
+jdk/fault#endsWithLonger = false
+jdk/fault#startsWithEmptyOff = true
+jdk/fault#concatNull = NullPointerException: Cannot invoke "String.isEmpty()" because "str" is null
+jdk/fault#nullReceiver = NullPointerException: Cannot invoke "String.length()" because "<parameter1>" is null
+jdk/fault#divZero = ArithmeticException: / by zero
+jdk/fault#remZero = ArithmeticException: / by zero
+jdk/fault#divZeroLong = ArithmeticException: / by zero
+jdk/fault#remMinModNeg1 = <no fault>
+jdk/fault#divByZeroLit = ArithmeticException: / by zero
+jdk/fault#floatDivZero = Infinity
+jdk/fault#floatZeroDivZero = NaN
+jdk/fault#doubleDivZero = Infinity
+jdk/fault#doubleModZero = NaN
+jdk/fault#divMinNeg1 = -2147483648
+jdk/fault#aioobe = ArrayIndexOutOfBoundsException: Index 7 out of bounds for length 5
+jdk/fault#aioobeNeg = ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 5
+jdk/fault#aioobeEmpty = ArrayIndexOutOfBoundsException: Index 0 out of bounds for length 0
+jdk/fault#aastore = ArrayStoreException: java.lang.Integer
+jdk/fault#negArray = NegativeArraySizeException: -3
+jdk/fault#negArrayMin = NegativeArraySizeException: -2147483648
+jdk/fault#multianewNeg = NegativeArraySizeException: -1
+jdk/fault#cce = ClassCastException: class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')
+jdk/fault#cceArray = ClassCastException: class [I cannot be cast to class [Ljava.lang.String; ([I and [Ljava.lang.String; are in module java.base of loader 'bootstrap')
+jdk/fault#stackOverflow = StackOverflowError: null
+jdk/throwable#rtToStringMsg = java.lang.RuntimeException: boom
+jdk/throwable#rtToStringNoMsg = java.lang.RuntimeException
+jdk/throwable#rtGetMessage = boom
+jdk/throwable#rtGetMessageNull = null
+jdk/throwable#exToStringMsg = java.lang.Exception: e1
+jdk/throwable#aeToStringMsg = java.lang.ArithmeticException: / by zero
+jdk/throwable#ioToStringMsg = java.io.IOException: io
+jdk/throwable#subToString = Throwables$MyRt: m
+jdk/throwable#iooobeAbstract = false
+jdk/throwable#vmErrorAbstract = true
+jdk/throwable#iooobeSuper = java.lang.RuntimeException
+jdk/throwable#sioobeSuper = java.lang.IndexOutOfBoundsException
+jdk/throwable#aioobeSuper = java.lang.IndexOutOfBoundsException
+jdk/throwable#nfeSuper = java.lang.IllegalArgumentException
+jdk/throwable#iaeSuper = java.lang.RuntimeException
+jdk/throwable#iseSuper = java.lang.RuntimeException
+jdk/throwable#uoeSuper = java.lang.RuntimeException
+jdk/throwable#npeSuper = java.lang.RuntimeException
+jdk/throwable#ceSuper = java.lang.RuntimeException
+jdk/throwable#aeSuper = java.lang.RuntimeException
+jdk/throwable#aseSuper = java.lang.RuntimeException
+jdk/throwable#naseSuper = java.lang.RuntimeException
+jdk/throwable#ieSuper = java.lang.Exception
+jdk/throwable#seSuper = java.lang.RuntimeException
+jdk/throwable#cnfeSuper = java.lang.ReflectiveOperationException
+jdk/throwable#ioSuper = java.lang.Exception
+jdk/throwable#fnfeSuper = java.io.IOException
+jdk/throwable#iiiSuper = java.io.IOException
+jdk/throwable#errorSuper = java.lang.Throwable
+jdk/throwable#vmeSuper = java.lang.Error
+jdk/throwable#soeSuper = java.lang.VirtualMachineError
+jdk/throwable#oomSuper = java.lang.VirtualMachineError
+jdk/throwable#linkageSuper = java.lang.Error
+jdk/throwable#rtSuper = java.lang.Exception
+jdk/throwable#exSuper = java.lang.Throwable
+jdk/throwable#throwableSuper = java.lang.Object
+jdk/throwable#throwableIface = java.io.Serializable
+jdk/throwable#catchRtAe = RuntimeException
+jdk/throwable#catchExError = Throwable
+jdk/throwable#catchExAe = RuntimeException
+jdk/throwable#catchIoEx = Exception
+jdk/throwable#causeCtorGetMessage = java.lang.Exception: c
+jdk/throwable#causeCtorGetCause = true
+jdk/throwable#initCauseNoArg = ok:c
+jdk/throwable#initCauseMsgCtor = ok:c
+jdk/throwable#initCauseTwice = IllegalStateException: Can't overwrite cause with java.lang.Exception: c2
+jdk/throwable#initCauseSelf = IllegalArgumentException: Self-causation not permitted
+jdk/throwable#nullMsgCtor = null
+jdk/class#ldcIdentity = true
+jdk/class#getNameString = java.lang.String
+jdk/class#getNameNested = Classy$Nested
+jdk/class#getNameArray = [I
+jdk/class#getNameRefArray = [Ljava.lang.String;
+jdk/class#getNamePrim = int
+jdk/class#getNameVoid = void
+jdk/class#toStringString = class java.lang.String
+jdk/class#toStringArray = class [I
+jdk/class#toStringPrim = int
+jdk/class#getClassString = class java.lang.String
+jdk/class#getClassEqualsLdc = true
+jdk/class#getClassObject = class java.lang.Object
+jdk/class#getClassArray = true
+jdk/class#getClassArrayName = [I
+jdk/class#getClassRefArrayName = [Ljava.lang.String;
+jdk/class#getClassSubName = Classy$Nested
+jdk/class#isArrayInt = true
+jdk/class#isArrayString = false
+jdk/class#isInterfaceRunnable = true
+jdk/class#isInterfaceString = false
+jdk/class#isPrimitiveInt = true
+jdk/class#isPrimitiveString = false
+jdk/class#forName = true
+jdk/class#forNameArray = true
+jdk/class#classIsClass = true
+jdk/case#upperasciiUpper = 0041:0041 0042:0042 0043:0043 0044:0044 0045:0045 0046:0046 0047:0047 0048:0048 0049:0049 004A:004A 004B:004B 004C:004C 004D:004D 004E:004E 004F:004F 0050:0050 0051:0051 0052:0052 0053:0053 0054:0054 0055:0055 0056:0056 0057:0057 0058:0058 0059:0059 005A:005A
+jdk/case#lowerasciiUpper = 0041:0061 0042:0062 0043:0063 0044:0064 0045:0065 0046:0066 0047:0067 0048:0068 0049:0069 004A:006A 004B:006B 004C:006C 004D:006D 004E:006E 004F:006F 0050:0070 0051:0071 0052:0072 0053:0073 0054:0074 0055:0075 0056:0076 0057:0077 0058:0078 0059:0079 005A:007A
+jdk/case#upperasciiLower = 0061:0041 0062:0042 0063:0043 0064:0044 0065:0045 0066:0046 0067:0047 0068:0048 0069:0049 006A:004A 006B:004B 006C:004C 006D:004D 006E:004E 006F:004F 0070:0050 0071:0051 0072:0052 0073:0053 0074:0054 0075:0055 0076:0056 0077:0057 0078:0058 0079:0059 007A:005A
+jdk/case#lowerasciiLower = 0061:0061 0062:0062 0063:0063 0064:0064 0065:0065 0066:0066 0067:0067 0068:0068 0069:0069 006A:006A 006B:006B 006C:006C 006D:006D 006E:006E 006F:006F 0070:0070 0071:0071 0072:0072 0073:0073 0074:0074 0075:0075 0076:0076 0077:0077 0078:0078 0079:0079 007A:007A
+jdk/case#upperlatin1 = 00C0:00C0 00C1:00C1 00C2:00C2 00C3:00C3 00C4:00C4 00C5:00C5 00C6:00C6 00C7:00C7 00C8:00C8 00C9:00C9 00CA:00CA 00CB:00CB 00CC:00CC 00CD:00CD 00CE:00CE 00CF:00CF 00D0:00D0 00D1:00D1 00D2:00D2 00D3:00D3 00D4:00D4 00D5:00D5 00D6:00D6 00D7:00D7 00D8:00D8 00D9:00D9 00DA:00DA 00DB:00DB 00DC:00DC 00DD:00DD 00DE:00DE 00DF:00DF 00E0:00C0 00E1:00C1 00E2:00C2 00E3:00C3 00E4:00C4 00E5:00C5 00E6:00C6 00E7:00C7 00E8:00C8 00E9:00C9 00EA:00CA 00EB:00CB 00EC:00CC 00ED:00CD 00EE:00CE 00EF:00CF 00F0:00D0 00F1:00D1 00F2:00D2 00F3:00D3 00F4:00D4 00F5:00D5 00F6:00D6 00F7:00F7 00F8:00D8 00F9:00D9 00FA:00DA 00FB:00DB 00FC:00DC 00FD:00DD 00FE:00DE 00FF:0178
+jdk/case#lowerlatin1 = 00C0:00E0 00C1:00E1 00C2:00E2 00C3:00E3 00C4:00E4 00C5:00E5 00C6:00E6 00C7:00E7 00C8:00E8 00C9:00E9 00CA:00EA 00CB:00EB 00CC:00EC 00CD:00ED 00CE:00EE 00CF:00EF 00D0:00F0 00D1:00F1 00D2:00F2 00D3:00F3 00D4:00F4 00D5:00F5 00D6:00F6 00D7:00D7 00D8:00F8 00D9:00F9 00DA:00FA 00DB:00FB 00DC:00FC 00DD:00FD 00DE:00FE 00DF:00DF 00E0:00E0 00E1:00E1 00E2:00E2 00E3:00E3 00E4:00E4 00E5:00E5 00E6:00E6 00E7:00E7 00E8:00E8 00E9:00E9 00EA:00EA 00EB:00EB 00EC:00EC 00ED:00ED 00EE:00EE 00EF:00EF 00F0:00F0 00F1:00F1 00F2:00F2 00F3:00F3 00F4:00F4 00F5:00F5 00F6:00F6 00F7:00F7 00F8:00F8 00F9:00F9 00FA:00FA 00FB:00FB 00FC:00FC 00FD:00FD 00FE:00FE 00FF:00FF
+jdk/case#upperlatinExtA = 0100:0100 0101:0100 0102:0102 0103:0102 0104:0104 0105:0104 0106:0106 0107:0106 0108:0108 0109:0108 010A:010A 010B:010A 010C:010C 010D:010C 010E:010E 010F:010E 0110:0110 0111:0110 0112:0112 0113:0112 0114:0114 0115:0114 0116:0116 0117:0116 0118:0118 0119:0118 011A:011A 011B:011A 011C:011C 011D:011C 011E:011E 011F:011E 0120:0120 0121:0120 0122:0122 0123:0122 0124:0124 0125:0124 0126:0126 0127:0126 0128:0128 0129:0128 012A:012A 012B:012A 012C:012C 012D:012C 012E:012E 012F:012E 0130:0130 0131:0049 0132:0132 0133:0132 0134:0134 0135:0134 0136:0136 0137:0136 0138:0138 0139:0139 013A:0139 013B:013B 013C:013B 013D:013D 013E:013D 013F:013F 0140:013F 0141:0141 0142:0141 0143:0143 0144:0143 0145:0145 0146:0145 0147:0147 0148:0147 0149:0149 014A:014A 014B:014A 014C:014C 014D:014C 014E:014E 014F:014E 0150:0150 0151:0150 0152:0152 0153:0152 0154:0154 0155:0154 0156:0156 0157:0156 0158:0158 0159:0158 015A:015A 015B:015A 015C:015C 015D:015C 015E:015E 015F:015E 0160:0160 0161:0160 0162:0162 0163:0162 0164:0164 0165:0164 0166:0166 0167:0166 0168:0168 0169:0168 016A:016A 016B:016A 016C:016C 016D:016C 016E:016E 016F:016E 0170:0170 0171:0170 0172:0172 0173:0172 0174:0174 0175:0174 0176:0176 0177:0176 0178:0178 0179:0179 017A:0179 017B:017B 017C:017B 017D:017D 017E:017D 017F:0053
+jdk/case#lowerlatinExtA = 0100:0101 0101:0101 0102:0103 0103:0103 0104:0105 0105:0105 0106:0107 0107:0107 0108:0109 0109:0109 010A:010B 010B:010B 010C:010D 010D:010D 010E:010F 010F:010F 0110:0111 0111:0111 0112:0113 0113:0113 0114:0115 0115:0115 0116:0117 0117:0117 0118:0119 0119:0119 011A:011B 011B:011B 011C:011D 011D:011D 011E:011F 011F:011F 0120:0121 0121:0121 0122:0123 0123:0123 0124:0125 0125:0125 0126:0127 0127:0127 0128:0129 0129:0129 012A:012B 012B:012B 012C:012D 012D:012D 012E:012F 012F:012F 0130:0069 0131:0131 0132:0133 0133:0133 0134:0135 0135:0135 0136:0137 0137:0137 0138:0138 0139:013A 013A:013A 013B:013C 013C:013C 013D:013E 013E:013E 013F:0140 0140:0140 0141:0142 0142:0142 0143:0144 0144:0144 0145:0146 0146:0146 0147:0148 0148:0148 0149:0149 014A:014B 014B:014B 014C:014D 014D:014D 014E:014F 014F:014F 0150:0151 0151:0151 0152:0153 0153:0153 0154:0155 0155:0155 0156:0157 0157:0157 0158:0159 0159:0159 015A:015B 015B:015B 015C:015D 015D:015D 015E:015F 015F:015F 0160:0161 0161:0161 0162:0163 0163:0163 0164:0165 0165:0165 0166:0167 0167:0167 0168:0169 0169:0169 016A:016B 016B:016B 016C:016D 016D:016D 016E:016F 016F:016F 0170:0171 0171:0171 0172:0173 0173:0173 0174:0175 0175:0175 0176:0177 0177:0177 0178:00FF 0179:017A 017A:017A 017B:017C 017C:017C 017D:017E 017E:017E 017F:017F
+jdk/case#uppergreek = 0386:0386 0387:0387 0388:0388 0389:0389 038A:038A 038B:038B 038C:038C 038D:038D 038E:038E 038F:038F 0390:0390 0391:0391 0392:0392 0393:0393 0394:0394 0395:0395 0396:0396 0397:0397 0398:0398 0399:0399 039A:039A 039B:039B 039C:039C 039D:039D 039E:039E 039F:039F 03A0:03A0 03A1:03A1 03A2:03A2 03A3:03A3 03A4:03A4 03A5:03A5 03A6:03A6 03A7:03A7 03A8:03A8 03A9:03A9 03AA:03AA 03AB:03AB 03AC:0386 03AD:0388 03AE:0389 03AF:038A 03B0:03B0 03B1:0391 03B2:0392 03B3:0393 03B4:0394 03B5:0395 03B6:0396 03B7:0397 03B8:0398 03B9:0399 03BA:039A 03BB:039B 03BC:039C 03BD:039D 03BE:039E 03BF:039F 03C0:03A0 03C1:03A1 03C2:03A3 03C3:03A3 03C4:03A4 03C5:03A5 03C6:03A6 03C7:03A7 03C8:03A8 03C9:03A9 03CA:03AA 03CB:03AB 03CC:038C 03CD:038E 03CE:038F
+jdk/case#lowergreek = 0386:03AC 0387:0387 0388:03AD 0389:03AE 038A:03AF 038B:038B 038C:03CC 038D:038D 038E:03CD 038F:03CE 0390:0390 0391:03B1 0392:03B2 0393:03B3 0394:03B4 0395:03B5 0396:03B6 0397:03B7 0398:03B8 0399:03B9 039A:03BA 039B:03BB 039C:03BC 039D:03BD 039E:03BE 039F:03BF 03A0:03C0 03A1:03C1 03A2:03A2 03A3:03C3 03A4:03C4 03A5:03C5 03A6:03C6 03A7:03C7 03A8:03C8 03A9:03C9 03AA:03CA 03AB:03CB 03AC:03AC 03AD:03AD 03AE:03AE 03AF:03AF 03B0:03B0 03B1:03B1 03B2:03B2 03B3:03B3 03B4:03B4 03B5:03B5 03B6:03B6 03B7:03B7 03B8:03B8 03B9:03B9 03BA:03BA 03BB:03BB 03BC:03BC 03BD:03BD 03BE:03BE 03BF:03BF 03C0:03C0 03C1:03C1 03C2:03C2 03C3:03C3 03C4:03C4 03C5:03C5 03C6:03C6 03C7:03C7 03C8:03C8 03C9:03C9 03CA:03CA 03CB:03CB 03CC:03CC 03CD:03CD 03CE:03CE
+jdk/case#uppercyrillicA = 0400:0400 0401:0401 0402:0402 0403:0403 0404:0404 0405:0405 0406:0406 0407:0407 0408:0408 0409:0409 040A:040A 040B:040B 040C:040C 040D:040D 040E:040E 040F:040F
+jdk/case#lowercyrillicA = 0400:0450 0401:0451 0402:0452 0403:0453 0404:0454 0405:0455 0406:0456 0407:0457 0408:0458 0409:0459 040A:045A 040B:045B 040C:045C 040D:045D 040E:045E 040F:045F
+jdk/case#uppercyrillicB = 0410:0410 0411:0411 0412:0412 0413:0413 0414:0414 0415:0415 0416:0416 0417:0417 0418:0418 0419:0419 041A:041A 041B:041B 041C:041C 041D:041D 041E:041E 041F:041F 0420:0420 0421:0421 0422:0422 0423:0423 0424:0424 0425:0425 0426:0426 0427:0427 0428:0428 0429:0429 042A:042A 042B:042B 042C:042C 042D:042D 042E:042E 042F:042F
+jdk/case#lowercyrillicB = 0410:0430 0411:0431 0412:0432 0413:0433 0414:0434 0415:0435 0416:0436 0417:0437 0418:0438 0419:0439 041A:043A 041B:043B 041C:043C 041D:043D 041E:043E 041F:043F 0420:0440 0421:0441 0422:0442 0423:0443 0424:0444 0425:0445 0426:0446 0427:0447 0428:0448 0429:0449 042A:044A 042B:044B 042C:044C 042D:044D 042E:044E 042F:044F
+jdk/case#uppercyrillicC = 0430:0410 0431:0411 0432:0412 0433:0413 0434:0414 0435:0415 0436:0416 0437:0417 0438:0418 0439:0419 043A:041A 043B:041B 043C:041C 043D:041D 043E:041E 043F:041F 0440:0420 0441:0421 0442:0422 0443:0423 0444:0424 0445:0425 0446:0426 0447:0427 0448:0428 0449:0429 044A:042A 044B:042B 044C:042C 044D:042D 044E:042E 044F:042F
+jdk/case#lowercyrillicC = 0430:0430 0431:0431 0432:0432 0433:0433 0434:0434 0435:0435 0436:0436 0437:0437 0438:0438 0439:0439 043A:043A 043B:043B 043C:043C 043D:043D 043E:043E 043F:043F 0440:0440 0441:0441 0442:0442 0443:0443 0444:0444 0445:0445 0446:0446 0447:0447 0448:0448 0449:0449 044A:044A 044B:044B 044C:044C 044D:044D 044E:044E 044F:044F
+jdk/case#uppercyrillicD = 0450:0400 0451:0401 0452:0402 0453:0403 0454:0404 0455:0405 0456:0406 0457:0407 0458:0408 0459:0409 045A:040A 045B:040B 045C:040C 045D:040D 045E:040E 045F:040F
+jdk/case#lowercyrillicD = 0450:0450 0451:0451 0452:0452 0453:0453 0454:0454 0455:0455 0456:0456 0457:0457 0458:0458 0459:0459 045A:045A 045B:045B 045C:045C 045D:045D 045E:045E 045F:045F
+jdk/case#upperSpecials = 00D7:00D7 00F7:00F7 00DF:00DF 00FF:0178 0130:0130 0131:0049 0138:0138 013F:013F 0140:013F 0145:0145 0149:0149 0178:0178 0179:0179 017F:0053 03C2:03A3 03A3:03A3 212B:212B
+jdk/case#lowerSpecials = 00D7:00D7 00F7:00F7 00DF:00DF 00FF:00FF 0130:0069 0131:0131 0138:0138 013F:0140 0140:0140 0145:0146 0149:0149 0178:00FF 0179:017A 017F:017F 03C2:03C2 03A3:03C3 212B:00E5
+jdk/case#upperLatin1 = ÀÉÎÕÜSS
+jdk/case#lowerLatin1 = àéîõü
+jdk/case#upperGreek = ΑΒΣΣΣ
+jdk/case#lowerGreekCtx = αβς
+jdk/case#lowerGreekSimple = σς
+jdk/case#upperCyrillic = АБГД
+jdk/case#lowerCyrillic = абгд
+jdk/case#upperExtA = ĀĂĄĆĈĊĎĐŇŌŪŽ
+jdk/case#lowerExtA = āăąćĉċďņōūž
+jdk/case#upperLigature = FI
+jdk/case#upperDotlessI = I
+jdk/case#lowerIdot = i̇
+jdk/case#upperSharpS = SS
+jdk/case#locale = en_AU
+jdk/case#trUpperI = İ
+jdk/case#oovArmenian = Ա Ա
+jdk/case#oovExtB = ƁḂṠ
+Compiled from "Jav.java"
+public class Jav {
+  public Jav();
+    Code:
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+
+  void m(java.lang.Object, int[], java.lang.String[]);
+    Code:
+         0: ldc           #7                  // class java/lang/String
+         2: astore        4
+         4: ldc           #9                  // class "[I"
+         6: astore        5
+         8: aload_3
+         9: invokevirtual #11                 // Method java/lang/Object.getClass:()Ljava/lang/Class;
+        12: astore        6
+        14: aload_1
+        15: invokevirtual #11                 // Method java/lang/Object.getClass:()Ljava/lang/Class;
+        18: astore        7
+        20: aload         4
+        22: invokevirtual #15                 // Method java/lang/Class.getName:()Ljava/lang/String;
+        25: astore        8
+        27: return
+}
+jdk/initcause#nullUnsetRetSelf = true
+jdk/initcause#nullUnsetCause = null
+jdk/initcause#nullAfterSet = IllegalStateException: Can't overwrite cause with a null
+jdk/initcause#nullCauseCtorThenSet = IllegalStateException: Can't overwrite cause with java.lang.RuntimeException: x
+jdk/initcause#nullCauseCtorMsg = null
+jdk/initcause#pstFirstLine = java.lang.IllegalStateException: boom
+jdk/ctor#charRangeBad = StringIndexOutOfBoundsException: Range [1, 1 + 5) out of bounds for length 2
+jdk/ctor#charRangeNeg = StringIndexOutOfBoundsException: Range [-1, -1 + 2) out of bounds for length 2
+jdk/ctor#charCountNeg = StringIndexOutOfBoundsException: Range [0, 0 + -1) out of bounds for length 2
+jdk/ctor#charRangeOverflow = StringIndexOutOfBoundsException: Range [2147483646, 2147483646 + 5) out of bounds for length 2
+jdk/ctor#charAtEnd = 
+jdk/ctor#charFull = ab
+jdk/overflow#ctorBothMax = StringIndexOutOfBoundsException: Range [2147483647, 2147483647 + 2147483647) out of bounds for length 2
+jdk/overflow#ctorOffsetNearMax = StringIndexOutOfBoundsException: Range [2147483646, 2147483646 + 2147483647) out of bounds for length 2
+jdk/overflow#substringOverEnd = StringIndexOutOfBoundsException: Range [2147483646, 2147483647) out of bounds for length 2
+jdk/overflow#substringBothMax = StringIndexOutOfBoundsException: Range [2147483647, 2147483647) out of bounds for length 2
+jdk/mat#npeGetCauseUnset = null
+jdk/mat#npeInitCause = java.lang.RuntimeException: x
+jdk/mat#npeInitCauseNullOk = null
+jdk/mat#npeInitCauseTwice = Can't overwrite cause with a null
+jdk/wrap#intCacheNegBound = true
+jdk/wrap#intCacheMin = true
+jdk/wrap#intCacheZero = true
+jdk/wrap#intCachePos = true
+jdk/wrap#intCachePosBound = true
+jdk/wrap#longCacheNegBound = true
+jdk/wrap#longCacheMin = true
+jdk/wrap#longCacheMax = true
+jdk/wrap#longCachePosBound = true
+jdk/wrap#longCacheBig = true
+jdk/wrap#byteCacheAll = true
+jdk/wrap#byteCachePos = true
+jdk/wrap#byteCacheNeg = true
+jdk/wrap#shortCacheOne = true
+jdk/wrap#shortCacheMax = false
+jdk/wrap#charCacheLo = true
+jdk/wrap#charCacheHi = true
+jdk/wrap#charCacheBound = true
+jdk/wrap#boolTrue = true
+jdk/wrap#boolFalse = true
+jdk/wrap#boolValueOf = true
+jdk/wrap#floatValueOf = true
+jdk/wrap#doubleValueOf = true
+jdk/wrap#boxedNonNull = true
+jdk/wrap#parseLeadSpace = NumberFormatException: For input string: " 1"
+jdk/wrap#parseTrailSpace = NumberFormatException: For input string: "1 "
+jdk/wrap#parsePlus = 123
+jdk/wrap#parseNeg = -123
+jdk/wrap#parseZeroPad = 7
+jdk/wrap#parseMax = 2147483647
+jdk/wrap#parseMin = -2147483648
+jdk/wrap#parseRadixHex = 255
+jdk/wrap#parseRadixUpper = 255
+jdk/wrap#parseRadix36 = 1295
+jdk/wrap#parseRadix2 = -5
+jdk/wrap#parseLongMin = -9223372036854775808
+jdk/wrap#parseByteMax = 127
+jdk/wrap#parseShortMax = 32767
+jdk/wrap#parseDouble = 1.5
+jdk/wrap#parseDoubleNaN = NaN
+jdk/wrap#parseDoubleNegInf = -Infinity
+jdk/wrap#parseDoubleInf = Infinity
+jdk/wrap#parseFloatNaN = NaN
+jdk/wrap#parseDoubleHex = 8.0
+jdk/wrap#nfeAlpha = NumberFormatException: For input string: "abc"
+jdk/wrap#nfeEmpty = NumberFormatException: For input string: ""
+jdk/wrap#nfeOverflow = NumberFormatException: For input string: "2147483648"
+jdk/wrap#nfeUnderflow = NumberFormatException: For input string: "-2147483649"
+jdk/wrap#nfeLongOverflow = NumberFormatException: For input string: "9223372036854775808"
+jdk/wrap#nfeByteOverflow = NumberFormatException: Value out of range. Value:"128" Radix:10
+jdk/wrap#nfeShortOverflow = NumberFormatException: Value out of range. Value:"32768" Radix:10
+jdk/wrap#nfeRadixBad = NumberFormatException: For input string: "gg" under radix 16
+jdk/wrap#nfeRadixLow = NumberFormatException: radix 1 less than Character.MIN_RADIX
+jdk/wrap#nfeRadixHigh = NumberFormatException: radix 37 greater than Character.MAX_RADIX
+jdk/wrap#nfeRadixNeg = NumberFormatException: radix -2 less than Character.MIN_RADIX
+jdk/wrap#nfeValueOfStr = NumberFormatException: For input string: "xyz"
+jdk/wrap#nfeNull = NumberFormatException: Cannot parse null string
+jdk/wrap#toStringMin = -2147483648
+jdk/wrap#toStringHex = ff
+jdk/wrap#toStringNegHex = -ff
+jdk/wrap#toStringRadix7 = -513
+jdk/wrap#toStringRadix36 = -73
+jdk/wrap#toStringRadix1 = <no fault>
+jdk/wrap#toStringRadix37 = <no fault>
+jdk/wrap#toStringRadix1Val = 5
+jdk/wrap#toStringRadix37Val = 5
+jdk/wrap#toStringRadix0Val = 5
+jdk/wrap#toStringMinHex = -80000000
+jdk/wrap#toStringLongMin = -9223372036854775808
+jdk/wrap#toStringBool = true
+jdk/wrap#toStringChar = A
+jdk/wrap#valueOfInt = 42
+jdk/wrap#valueOfByte = -5
+jdk/wrap#valueOfShort = -5
+jdk/wrap#valueOfLong = -5
+jdk/wrap#valueOfFloat = 0.5
+jdk/wrap#valueOfDouble = -0.25
+jdk/wrap#cmpInt = -1
+jdk/wrap#cmpIntEq = 0
+jdk/wrap#cmpLong = -1
+jdk/wrap#cmpDouble0 = 1
+jdk/wrap#cmpDoubleNaN = 0
+jdk/wrap#cmpFloat = -1
+jdk/wrap#cmpTo = -1
+jdk/wrap#cmpChar = 31
+jdk/wrap#hashInt = -5
+jdk/wrap#hashLong = 7
+jdk/wrap#hashBool = 1231
+jdk/wrap#hashChar = 120
+jdk/wrap#eqInt = true
+jdk/wrap#eqIntLong = false
+jdk/wrap#eqNull = false
+jdk/wrap#eqCacheShape = true
+jdk/wrap#maxValue = 2147483647
+jdk/wrap#minValue = -2147483648
+jdk/wrap#sizeBytes = 44
+jdk/wrap#unbox = 20
+jdk/wrap#unboxFloat = true
+jdk/wrap#ctorShape = 7
+jdk/wrap#numberSuper = true
+jdk/wrap#valueOfStrRound = -42
+jdk/wrap#shortCacheNegBound = true
+jdk/wrap#shortCacheMin = true
+jdk/wrap#shortCachePosBound = true
+jdk/wrap#parseBoolTrue = true
+jdk/wrap#parseBoolUpper = true
+jdk/wrap#parseBoolMixed = true
+jdk/wrap#parseBoolSpace = false
+jdk/wrap#parseBoolT = false
+jdk/wrap#parseBoolTruex = false
+jdk/wrap#parseBoolEmpty = false
+jdk/wrap#parseBoolNull = false
+jdk/wrap#unboxIntAll = 25
+jdk/wrap#unboxLongAll = 35
+jdk/wrap#unboxFloatInt = 2.5
+jdk/wrap#unboxDoubleInt = 0
+jdk/wrap#unboxByteShort = 10
+jdk/wrap#cmpToDouble = -1
+jdk/wrap#cmpToFloat = -1
+jdk/wrap#cmpToBool = 1
+jdk/wrap#parseRadixPlus = 255
+jdk/wrap#parseRadixNegZero = 0
+jdk/wrap#valueOfLongStr = -42
+jdk/wrap#valueOfByteStr = 12
+jdk/wrap#valueOfShortStr = 12
+jdk/wrap#longToStringRadix1 = 5
+jdk/wrap#longToStringRadix37 = 5
+jdk/wrap#longToStringRadix16 = -ff
+jdk/wrap#toStringMinHexLong = -8000000000000000
+jdk/wrap#pdOneDot = 1.0
+jdk/wrap#pdDotFive = <no fault>
+jdk/wrap#pdExp999 = Infinity
+jdk/wrap#pdExpNeg999 = 0.0
+jdk/wrap#pdNegZero = -0.0
+jdk/wrap#pdPlus = 1.5
+jdk/wrap#pdSuffixF = <no fault>
+jdk/wrap#pdSuffixD = <no fault>
+jdk/wrap#pdInfLower = NumberFormatException: For input string: "infinity"
+jdk/wrap#pdInfUpper = NumberFormatException: For input string: "INF"
+jdk/wrap#pdInfShort = NumberFormatException: For input string: "inf"
+jdk/wrap#pdNaNLower = NumberFormatException: For input string: "nan"
+jdk/wrap#pdNaNUpper = NumberFormatException: For input string: "NAN"
+jdk/wrap#pdNaNx = NumberFormatException: For input string: "NaNx"
+jdk/wrap#pdHexFrac = 3.0
+jdk/wrap#pdHexNoP = NumberFormatException: For input string: "0x10"
+jdk/wrap#pdZeroExp = 0.0
+jdk/wrap#pdNegExp = -100.0
+jdk/wrap#pdOnlyPlus = NumberFormatException: For input string: "+"
+jdk/wrap#pdOnlyMinus = NumberFormatException: For input string: "-"
+jdk/wrap#pdSpace = NumberFormatException: empty String
+jdk/wrap#pdTwoDots = NumberFormatException: multiple points
+jdk/wrap#pdUnderscore = NumberFormatException: For input string: "1_000.5"
+jdk/wrap#pdAlpha = 100000.0
+jdk/wrap#pfOneDot = 1.0
+jdk/wrap#pfHex = 8.0
+jdk/wrap#pfInf = Infinity
+jdk/wrap#pfNaNx = NumberFormatException: For input string: "nanx"
+jdk/wrap#pfExp999 = Infinity
+jdk/wrap#pdValueOfNeg = -2.5
+jdk/wrap#pdAlpha2 = NumberFormatException: multiple points
+jdk/wrap#pdPlusInf = Infinity
+jdk/wrap#pdNegNaN = NaN
+jdk/wrap#pdExpTrail = NumberFormatException: For input string: "1e"
+jdk/wrap#pdDotExp = NumberFormatException: For input string: "1.2e"
+jdk/wrap#pdOnlyHex = NumberFormatException: For input string: "0x"
+jdk/wrap#pdHexP = NumberFormatException: For input string: "0x1p"
+jdk/wrap#pdHexBadDigit = NumberFormatException: For input string: "0x1g0p0"
+jdk/wrap#pdSuffixUpperF = 1.5
+jdk/wrap#pdSpaceIn = NumberFormatException: For input string: "1 2"
+jdk/wrap#pdTabLead = 1.0
+jdk/wrap#pdSpaceLead = 1.0
+jdk/wrap#pdSpaceTrail = 1.0
+jdk/wrap#pdNewlineLead = 1.0
+jdk/wrap#pdOnlyDot = NumberFormatException: For input string: "."
+jdk/wrap#pdSignDot = 0.5
+jdk/wrap#pdHexUpperXP = 8.0
+jdk/wrap#pdSuffixOnly = NumberFormatException: For input string: "f"
+jdk/wrap#pdNaNTrailSpace = NaN
+jdk/wrap#pdInfTrailSpace = Infinity
+jdk/wrap#pfEmpty = NumberFormatException: empty String
+jdk/wrap#pfDotFive = 0.5
+jdk/wrap#pfSuffix = 1.5
+jdk/wrap#pfInfUpper = NumberFormatException: For input string: "INF"
+jdk/wrap#intRadixOv16 = NumberFormatException: For input string: "ffffffffffff" under radix 16
+jdk/wrap#longRadixOv16 = NumberFormatException: For input string: "7fffffffffffffff0" under radix 16
+jdk/wrap#byteRadixOv16 = NumberFormatException: Value out of range. Value:"8888" Radix:16
+jdk/wrap#byteRadix16Bad = NumberFormatException: For input string: "zz" under radix 16
+jdk/wrap#byteRadix10Bad = NumberFormatException: For input string: "1x"
+jdk/wrap#shortRadixOv10 = NumberFormatException: Value out of range. Value:"99999" Radix:10
+jdk/wrap#longRadix16Ok = 26
+jdk/wrap#longRadix1 = NumberFormatException: radix 1 less than Character.MIN_RADIX
+jdk/wrap#intRadix0 = NumberFormatException: radix 0 less than Character.MIN_RADIX
+jdk/wrap#intPlusOnly16 = NumberFormatException: For input string: "+" under radix 16
+jdk/wrap#intRadix10Bad16mix = NumberFormatException: For input string: "-+1"
+jdk/wrap#intRadix2Bad = NumberFormatException: For input string: "102" under radix 2
+jdk/wrap#intRadix36Z = 35
+jdk/char#isDigit = truefalsefalse
+jdk/char#isLetter = truetruefalse
+jdk/char#isLetterOrDigit = truetruefalse
+jdk/char#isUpper = truefalse
+jdk/char#isLower = truefalse
+jdk/char#isWhitespace = truetruetruetrue
+jdk/char#isSpaceChar = truefalse
+jdk/char#isISOControl = truetruefalse
+jdk/char#isSurrogatePair = truetruefalse
+jdk/char#upperA = 65
+jdk/char#upperA1 = 65
+jdk/char#lowerZ = 122
+jdk/char#upperDigit = 55
+jdk/char#lowerEacute = 233
+jdk/char#numericDigit = 7
+jdk/char#numericLowerHex = 15
+jdk/char#numericUpperHex = 14
+jdk/char#numericOther = 33
+jdk/char#digitOf = 10
+jdk/char#digitOfNeg = -1
+jdk/char#digitNotInRadix = -1
+jdk/char#digitBadRadixVal = -1
+jdk/char#digitRadixHighVal = -1
+jdk/char#digitRadixZeroVal = -1
+jdk/char#digitZero = 0
+jdk/char#digitNine = 9
+jdk/char#digitZ36 = 35
+jdk/char#forDigitOf = 97
+jdk/char#forDigitUpper = 98
+jdk/char#forDigitBadVal = 0
+jdk/char#forDigitNegVal = 0
+jdk/char#forDigitRadixVal = 0
+jdk/char#forDigitNine = 9
+jdk/char#forDigitZ = z
+jdk/char#minRadix = 2
+jdk/char#maxRadix = 36
+jdk/char#toStringChar = x
+jdk/char#toStringInstance = y
+jdk/char#cmpCharInst = 31
+jdk/char#maxValue = 65535
+jdk/char#minValue = 0
+jdk/char#hashChar = 120
+jdk/char#equalsChar = true
+jdk/char#equalsObject = false
+jdk/char#boolValue = x
+jdk/char#cacheIdentity = true
+jdk/char#noCacheIdentity = true
+jdk/char#upperDotless = 73
+jdk/char#lowerIota = 953
+jdk/char#isWhitespaceFF = true
+jdk/char#isWhitespaceCtl = true
+jdk/char#isWhitespaceNel = false
+jdk/char#isSpaceCharTab = false
+jdk/char#cmpCharObj = 31
+jdk/char#charValueRound = z
+jdk/math#absMinInt = -2147483648
+jdk/math#absMinLong = -9223372036854775808
+jdk/math#absNeg = -9223372036854775804
+jdk/math#absFloat = 1069547520
+jdk/math#absDouble = 4612811918334230528
+jdk/math#signumI = -1.01.0
+jdk/math#signumD = -4616189618054758400/0/9221120237041090560
+jdk/math#signumF = -1082130432
+jdk/math#signumL = -1.0
+jdk/math#maxNaN1 = 9221120237041090560
+jdk/math#maxNaN2 = 9221120237041090560
+jdk/math#maxZero = 0
+jdk/math#minZero = -9223372036854775808
+jdk/math#maxInf = 9218868437227405312
+jdk/math#minInf = -4503599627370496
+jdk/math#maxInt = 5/-5
+jdk/math#maxFloat = 2143289344
+jdk/math#minFloat = 2143289344
+jdk/math#floor = -4616189618054758400/4611686018427387904/-9223372036854775808
+jdk/math#ceil = 4607182418800017408/-4611686018427387904/0
+jdk/math#roundHalf = 0/3/-2
+jdk/math#roundEdges = 0/9223372036854775807/-1
+jdk/math#roundF = 0/3/0
+jdk/math#floorDiv = -3/-3/2
+jdk/math#floorDivMin = -2147483648/-715827883
+jdk/math#floorMod = 1/-1/-2
+jdk/math#floorModMin = 0/5
+jdk/math#floorDivLong = -9223372036854775808/0
+jdk/math#addExactInt = ArithmeticException: integer overflow
+jdk/math#subExactInt = <no fault>
+jdk/math#mulExactInt = ArithmeticException: integer overflow
+jdk/math#addExactLong = ArithmeticException: long overflow
+jdk/math#subExactLong = <no fault>
+jdk/math#mulExactLong = ArithmeticException: long overflow
+jdk/math#toIntExact = ArithmeticException: integer overflow
+jdk/math#exactOk = 5/2/20
+jdk/math#ieeeRem = -4616189618054758400
+jdk/math#ieeeRemPi = -4617464971298649184
+jdk/math#ieeeRemNeg = 4607182418800017408
+jdk/math#ieeeRemTie = 4607182418800017408
+jdk/math#hypot = 4617315517961601024
+jdk/math#hypotInf = 9218868437227405312
+jdk/math#hypotNaN = 9221120237041090560
+jdk/math#sqrt = 4611686018427387904/-2251799813685248/9221120237041090560
+jdk/math#powTwo = 4652218415073722368
+jdk/math#powNeg = -4602678819172646912
+jdk/math#powZero = 4607182418800017408
+jdk/math#powOverflow = 9218868437227405312
+jdk/math#trigSin_0.5 = 4602308182625945072
+jdk/math#trigCos_0.5 = 4606079780542709072
+jdk/math#trigTan_0.5 = 4603095874924660554
+jdk/math#exp_0.5 = 4610103999673009820
+jdk/math#log_0.5 = -4618953502541334033
+jdk/math#log10_0.5 = -4624277542631671297
+jdk/math#cbrt_0.5 = 4605324238331407933
+jdk/math#sqrt_0.5 = 4604544271217802189
+jdk/math#pow_0.5 = 4595537071963061197
+jdk/math#trigSin_1.0 = 4605754516372524270
+jdk/math#trigCos_1.0 = 4603041830072026764
+jdk/math#trigTan_1.0 = 4609692760021066662
+jdk/math#exp_1.0 = 4613303445314885481
+jdk/math#log_1.0 = 0
+jdk/math#log10_1.0 = 0
+jdk/math#cbrt_1.0 = 4607182418800017408
+jdk/math#sqrt_1.0 = 4607182418800017408
+jdk/math#pow_1.0 = 4607182418800017408
+jdk/math#trigSin_2.0 = 4606365442650518598
+jdk/math#trigCos_2.0 = -4622203781984849403
+jdk/math#trigTan_2.0 = -4611269345697771272
+jdk/math#exp_2.0 = 4620005356000828846
+jdk/math#log_2.0 = 4604418534313441775
+jdk/math#log10_2.0 = 4599094494223104511
+jdk/math#cbrt_2.0 = 4608352999143469707
+jdk/math#sqrt_2.0 = 4609047870845172685
+jdk/math#pow_2.0 = 4618055070099913677
+jdk/math#trigSin_0.25 = 4598081687320204663
+jdk/math#trigCos_0.25 = 4606902406788017825
+jdk/math#trigTan_0.25 = 4598271451042958422
+jdk/math#exp_0.25 = 4608461555560776070
+jdk/math#log_0.25 = -4614449902913963537
+jdk/math#log10_0.25 = -4619773943004300801
+jdk/math#cbrt_0.25 = 4603849399516099211
+jdk/math#sqrt_0.25 = 4602678819172646912
+jdk/math#pow_0.25 = 4584664420663164928
+jdk/math#trigSin_3.0 = 4594252404416238939
+jdk/math#trigCos_3.0 = -4616279757631920686
+jdk/math#trigTan_3.0 = -4629068236098062225
+jdk/math#exp_3.0 = 4626346793719804166
+jdk/math#log_3.0 = 4607626529066517259
+jdk/math#log10_3.0 = 4602266672337769981
+jdk/math#cbrt_3.0 = 4609174133800058614
+jdk/math#sqrt_3.0 = 4610479282544200874
+jdk/math#pow_3.0 = 4624965139347756608
+jdk/math#trigSin_10.0 = -4620296710764933294
+jdk/math#trigCos_10.0 = -4617639132858127585
+jdk/math#trigTan_10.0 = 4604015134707169154
+jdk/math#exp_10.0 = 4671783802770883936
+jdk/math#log_10.0 = 4612367379483415830
+jdk/math#log10_10.0 = 4607182418800017408
+jdk/math#cbrt_10.0 = 4612033774433628239
+jdk/math#sqrt_10.0 = 4614303235046005587
+jdk/math#pow_10.0 = 4644270753883789145
+jdk/math#trigSin_0.1 = 4591858176471321388
+jdk/math#trigCos_0.1 = 4607137420321232833
+jdk/math#trigTan_0.1 = 4591894295732226944
+jdk/math#exp_0.1 = 4607656066507473108
+jdk/math#log_0.1 = -4611004657371359979
+jdk/math#log10_0.1 = -4616189618054758400
+jdk/math#cbrt_0.1 = 4602033163014492147
+jdk/math#sqrt_0.1 = 4599368272914696463
+jdk/math#pow_0.1 = 4569438138362204344
+jdk/math#trigSin_1.5 = 4607159855645224331
+jdk/math#trigCos_1.5 = 4589761573224315303
+jdk/math#trigTan_1.5 = 4624128011757193079
+jdk/math#exp_1.5 = 4616731951734179137
+jdk/math#log_1.5 = 4600975829957056588
+jdk/math#log10_1.5 = 4595512376519866364
+jdk/math#cbrt_1.5 = 4607834153808855797
+jdk/math#sqrt_1.5 = 4608194579719069998
+jdk/math#pow_1.5 = 4613387649414743380
+jdk/math#trigSin_7.0 = 4604092828747631112
+jdk/math#trigCos_7.0 = 4604965767368744983
+jdk/math#trigTan_7.0 = 4606024525165816441
+jdk/math#exp_7.0 = 4652537859082739114
+jdk/math#log_7.0 = 4611442419394828887
+jdk/math#log10_7.0 = 4605787185981475903
+jdk/math#cbrt_7.0 = 4611293895334566046
+jdk/math#sqrt_7.0 = 4613140121109330154
+jdk/math#pow_7.0 = 4638765382394807955
+jdk/math#trigSin_100.0 = -4620635881084269128
+jdk/math#trigCos_100.0 = 4605942297449095135
+jdk/math#trigTan_100.0 = -4619907664570524360
+jdk/math#exp_100.0 = 5256625774849891317
+jdk/math#log_100.0 = 4616870979110786326
+jdk/math#log10_100.0 = 4611686018427387904
+jdk/math#cbrt_100.0 = 4616911982862754296
+jdk/math#sqrt_100.0 = 4621819117588971520
+jdk/math#pow_100.0 = 4681608360884174848
+jdk/math#trigSin_0.001 = 4562254508148755042
+jdk/math#trigCos_0.001 = 4607182414296418156
+jdk/math#trigTan_0.001 = 4562254510454598628
+jdk/math#exp_0.001 = 4607186924652195380
+jdk/math#log_0.001 = -4603908577402290272
+jdk/math#log10_0.001 = -4609434218613702656
+jdk/math#cbrt_0.001 = 4591870180066957722
+jdk/math#sqrt_0.001 = 4584718143433226866
+jdk/math#pow_0.001 = 4494867527378594624
+jdk/math#trigSin_1000000.0 = -4623395494513026969
+jdk/math#trigCos_1000000.0 = 4606612732610269996
+jdk/math#trigTan_1000000.0 = -4622969797129849664
+jdk/math#exp_1000000.0 = 9218868437227405312
+jdk/math#log_1000000.0 = 4623967059079856032
+jdk/math#log10_1000000.0 = 4618441417868443648
+jdk/math#cbrt_1000000.0 = 4636737291354636288
+jdk/math#sqrt_1000000.0 = 4652007308841189376
+jdk/math#pow_1000000.0 = 4831355200913801216
+jdk/math#trigSin_2.718281828459045 = 4601071597785264607
+jdk/math#trigCos_2.718281828459045 = -4616984648271708153
+jdk/math#trigTan_2.718281828459045 = -4621584038081874942
+jdk/math#exp_2.718281828459045 = 4624720709277733498
+jdk/math#log_2.718281828459045 = 4607182418800017408
+jdk/math#log10_2.718281828459045 = 4601495173785380110
+jdk/math#cbrt_2.718281828459045 = 4608964098770218259
+jdk/math#sqrt_2.718281828459045 = 4610103999673009820
+jdk/math#pow_2.718281828459045 = 4623047752462491834
+jdk/math#trigSin_3.141592653589793 = 4368955796522032135
+jdk/math#trigCos_3.141592653589793 = -4616189618054758400
+jdk/math#trigTan_3.141592653589793 = -4854416240332743673
+jdk/math#exp_3.141592653589793 = 4627206743602008889
+jdk/math#log_3.141592653589793 = 4607834224259998141
+jdk/math#log10_3.141592653589793 = 4602627475843556283
+jdk/math#cbrt_3.141592653589793 = 4609274754651718839
+jdk/math#sqrt_3.141592653589793 = 4610661241675116394
+jdk/math#pow_3.141592653589793 = 4625617177198486867
+jdk/math#asin_-1.0 = -4613618979930100456
+jdk/math#acos_-1.0 = 4614256656552045848
+jdk/math#atan_-1.0 = -4618122579557470952
+jdk/math#atan2_-1.0 = -4621348084140360881
+jdk/math#asin_-0.5 = -4620480658808147098
+jdk/math#acos_-0.5 = 4611898577301369702
+jdk/math#atan_-0.5 = -4621348084140360881
+jdk/math#atan2_-0.5 = -4625377730036465443
+jdk/math#asin_0.0 = 0
+jdk/math#acos_0.0 = 4609753056924675352
+jdk/math#atan_0.0 = 0
+jdk/math#atan2_0.0 = 0
+jdk/math#asin_0.5 = 4602891378046628710
+jdk/math#acos_0.5 = 4607394977673999206
+jdk/math#atan_0.5 = 4602023952714414927
+jdk/math#atan2_0.5 = 4597994306818310365
+jdk/math#asin_1.0 = 4609753056924675352
+jdk/math#acos_1.0 = 0
+jdk/math#atan_1.0 = 4605249457297304856
+jdk/math#atan2_1.0 = 4602023952714414927
+jdk/math#asin_2.0 = -2251799813685248
+jdk/math#acos_2.0 = -2251799813685248
+jdk/math#atan_2.0 = 4607664973725548100
+jdk/math#atan2_2.0 = 4605249457297304856
+jdk/math#randomRange = true
+jdk/math#subExactIntOv = ArithmeticException: integer overflow
+jdk/math#subExactLongOv = ArithmeticException: long overflow
+jdk/math#addExactIntNeg = ArithmeticException: integer overflow
+jdk/math#addExactLongNeg = ArithmeticException: long overflow
+jdk/math#mulExactIntOv = ArithmeticException: integer overflow
+jdk/math#mulExactLongOv = ArithmeticException: long overflow
+jdk/math#ieeeRem25 = 4602678819172646912
+jdk/math#ieeeRemNeg25 = -4620693217682128896
+jdk/math#ieeeRemHalf = 4602678819172646912
+jdk/math#ieeeRemExact = 0
+jdk/math#hypotBig = 7601389629357644631
+jdk/math#hypotSmall = 1617163860496020496
+jdk/math#hypot12 = 4612217596255138984
+jdk/math#hypotZero = 0
+jdk/math#hypotNeg = 4617315517961601024
+jdk/math#hypotOverflow = 9216947043162673653
+jdk/math#powNegFrac = -2251799813685248
+jdk/math#powZeroNeg = 9218868437227405312
+jdk/math#powNegZero = 0
+jdk/math#powNegInf = -4503599627370496
+jdk/math#powNaN = 4607182418800017408
+jdk/math#expInf = 9218868437227405312
+jdk/math#expNegInf = 0
+jdk/math#logZero = -4503599627370496
+jdk/math#logNeg = -2251799813685248
+jdk/math#log10Zero = -4503599627370496
+jdk/math#tanInf = -2251799813685248
+jdk/math#sinNaN = 9221120237041090560
+jdk/math#cosZero = 4607182418800017408
+jdk/math#tanZero = 0
+jdk/math#cbrtNeg = -4611686018427387904
+jdk/math#cbrtNaN = 9221120237041090560
+jdk/math#cbrtInf = 9218868437227405312
+jdk/math#floorInf = 9218868437227405312
+jdk/math#ceilNegInf = -4503599627370496
+jdk/math#floorNaN = 9221120237041090560
+jdk/math#roundInf = 9223372036854775807
+jdk/math#roundNegInf = -9223372036854775808
+jdk/math#sqrtZero = 0
+jdk/math#sqrtInf = 9218868437227405312
+jdk/math#signumNegZero = -9223372036854775808
+jdk/math#absNegZero = 0
+jdk/math#absNegZeroF = 0
+jdk/math#floorDiv2 = -4/-1
+jdk/math#ieeeRemBigQ = 4607182418800017408
+jdk/math#ieeeRemBigQ2 = 4607182418800017408
+jdk/math#floorDiv3 = -4/1
+jdk/math#floorDivLong2 = -4/-1
+jdk/sys#basic = [0,1,2,3,0]
+jdk/sys#overlapFwd = [1,2,1,2,3]
+jdk/sys#overlapBack = [3,4,5,4,5]
+jdk/sys#zeroLen = [1,2,3]
+jdk/sys#zeroLenEdge = <ok>
+jdk/sys#selfCopy = [1,2,3]
+jdk/sys#primTypeMismatch = ArrayStoreException: arraycopy: type mismatch: can not copy int[] into long[]
+jdk/sys#srcShort = ArrayIndexOutOfBoundsException: arraycopy: last source index 3 out of bounds for int[2]
+jdk/sys#dstShort = ArrayIndexOutOfBoundsException: arraycopy: last destination index 3 out of bounds for int[2]
+jdk/sys#negSrcPos = ArrayIndexOutOfBoundsException: arraycopy: source index -1 out of bounds for int[5]
+jdk/sys#negDstPos = ArrayIndexOutOfBoundsException: arraycopy: destination index -1 out of bounds for int[5]
+jdk/sys#negLen = ArrayIndexOutOfBoundsException: arraycopy: length -1 is negative
+jdk/sys#srcPosOverflow = ArrayIndexOutOfBoundsException: arraycopy: last source index 2147483650 out of bounds for int[5]
+jdk/sys#dstPosOverflow = ArrayIndexOutOfBoundsException: arraycopy: last destination index 2147483650 out of bounds for int[5]
+jdk/sys#lenOverflow = ArrayIndexOutOfBoundsException: arraycopy: length -2147483648 is negative
+jdk/sys#nullSrc = NullPointerException: null
+jdk/sys#nullDst = NullPointerException: null
+jdk/sys#nullSrcZero = NullPointerException: null
+jdk/sys#nullDstZero = NullPointerException: null
+jdk/sys#nullBoth = NullPointerException: null
+jdk/sys#objCopy = [a,b]
+jdk/sys#nullElemCopy = [null,null]
+jdk/sys#objStoreMismatch = ArrayStoreException: arraycopy: element type mismatch: can not cast one of the elements of java.lang.Object[] to the type of the destination array, java.lang.String
+jdk/sys#objStoreMismatchNullDestElem = <no fault>
+jdk/sys#identityStable = true
+jdk/sys#identityNull = 0
+jdk/sys#identityDistinct = true
+jdk/sys#identityUnchanged = true
+jdk/sys#identityArray = true
+jdk/sys#lineSeparator = true
+jdk/sys#lineSeparatorMethod = true
+jdk/sys#fileSeparator = true
+jdk/sys#pathSeparator = true
+jdk/sys#unsetProperty = true
+jdk/sys#setProperty = true
+jdk/sys#overrideProperty = true
+jdk/sys#javaVersionShape = true
+jdk/sys#currentTimeMonotonic = true
+jdk/sys#nanoTimeMonotonic = true
+jdk/sys#currentTimePlausible = true
+jdk/sys#nanoSpan = true
+jdk/sys#negSrcNegLen = ArrayIndexOutOfBoundsException: arraycopy: source index -1 out of bounds for int[5]
+jdk/sys#negBothPos = ArrayIndexOutOfBoundsException: arraycopy: source index -1 out of bounds for int[5]
+jdk/sys#nullSrcNegLen = NullPointerException: null
+jdk/sys#nullSrcPosBad = NullPointerException: null
+jdk/sys#typeMismatchShort = ArrayStoreException: arraycopy: type mismatch: can not copy int[] into long[]
+jdk/sys#typeMismatchNegLen = ArrayStoreException: arraycopy: type mismatch: can not copy int[] into long[]
+jdk/sys#strAsSrc = ArrayStoreException: arraycopy: source type java.lang.String is not an array
+jdk/sys#strAsDst = ArrayStoreException: arraycopy: destination type java.lang.String is not an array
+jdk/sys#primToRef = ArrayStoreException: arraycopy: type mismatch: can not copy int[] into object array[]
+jdk/sys#refToPrim = ArrayStoreException: arraycopy: type mismatch: can not copy object array[] into int[]
+jdk/sys#asePartial = [a,null]
+jdk/sys#elemMismatchIface = <no fault>
+jdk/sys#srcPosPastEndZero = ArrayIndexOutOfBoundsException: arraycopy: last source index 7 out of bounds for int[5]
+jdk/sys#dstPosPastEndZero = ArrayIndexOutOfBoundsException: arraycopy: last destination index 7 out of bounds for int[5]
+jdk/sys#boundaryFit = [2,3,0]
+jdk/sys#charCopy = [97,98]
+jdk/sys#byteCopy = 1/2
+jdk/sys#osNameShape = true
+jdk/sys#javaHomeShape = true
+jdk/sys#tmpdirShape = true
+jdk/sys#getenvShape = true
+Compiled from "Jav2.java"
+public class Jav2 {
+  public Jav2();
+    Code:
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+
+  static int wrapperShapes(int, long, double, float);
+    Code:
+         0: iload_0
+         1: invokestatic  #7                  // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+         4: astore        6
+         6: iload_0
+         7: invokestatic  #7                  // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+        10: astore        7
+        12: aload         6
+        14: invokevirtual #13                 // Method java/lang/Integer.intValue:()I
+        17: istore        8
+        19: lload_1
+        20: invokestatic  #17                 // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+        23: invokevirtual #22                 // Method java/lang/Long.longValue:()J
+        26: lstore        9
+        28: dload_3
+        29: invokestatic  #26                 // Method java/lang/Double.valueOf:(D)Ljava/lang/Double;
+        32: invokevirtual #31                 // Method java/lang/Double.doubleValue:()D
+        35: dstore        11
+        37: fload         5
+        39: invokestatic  #35                 // Method java/lang/Float.valueOf:(F)Ljava/lang/Float;
+        42: invokevirtual #40                 // Method java/lang/Float.floatValue:()F
+        45: fstore        13
+        47: iload_0
+        48: i2b
+        49: invokestatic  #44                 // Method java/lang/Byte.valueOf:(B)Ljava/lang/Byte;
+        52: invokevirtual #49                 // Method java/lang/Byte.byteValue:()B
+        55: istore        14
+        57: iload_0
+        58: i2s
+        59: invokestatic  #53                 // Method java/lang/Short.valueOf:(S)Ljava/lang/Short;
+        62: invokevirtual #58                 // Method java/lang/Short.shortValue:()S
+        65: istore        15
+        67: ldc           #62                 // String 12
+        69: invokestatic  #64                 // Method java/lang/Integer.parseInt:(Ljava/lang/String;)I
+        72: invokestatic  #7                  // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+        75: astore        16
+        77: ldc           #62                 // String 12
+        79: invokestatic  #68                 // Method java/lang/Long.valueOf:(Ljava/lang/String;)Ljava/lang/Long;
+        82: astore        17
+        84: aload         6
+        86: invokevirtual #71                 // Method java/lang/Integer.toString:()Ljava/lang/String;
+        89: astore        18
+        91: iload_0
+        92: bipush        16
+        94: invokestatic  #75                 // Method java/lang/Integer.toString:(II)Ljava/lang/String;
+        97: astore        19
+        99: aload         6
+       101: aload         7
+       103: invokevirtual #78                 // Method java/lang/Integer.compareTo:(Ljava/lang/Integer;)I
+       106: istore        20
+       108: iload_0
+       109: iconst_1
+       110: invokestatic  #82                 // Method java/lang/Integer.compare:(II)I
+       113: istore        21
+       115: aload         6
+       117: aload         7
+       119: invokevirtual #86                 // Method java/lang/Integer.equals:(Ljava/lang/Object;)Z
+       122: istore        22
+       124: aload         6
+       126: invokevirtual #90                 // Method java/lang/Integer.hashCode:()I
+       129: istore        23
+       131: ldc           #93                 // int 2147483647
+       133: istore        24
+       135: iload         8
+       137: lload         9
+       139: l2i
+       140: iadd
+       141: dload         11
+       143: d2i
+       144: iadd
+       145: fload         13
+       147: f2i
+       148: iadd
+       149: iload         14
+       151: iadd
+       152: iload         15
+       154: iadd
+       155: aload         16
+       157: invokevirtual #13                 // Method java/lang/Integer.intValue:()I
+       160: iadd
+       161: aload         17
+       163: invokevirtual #94                 // Method java/lang/Long.intValue:()I
+       166: iadd
+       167: aload         18
+       169: invokevirtual #95                 // Method java/lang/String.length:()I
+       172: iadd
+       173: aload         19
+       175: invokevirtual #95                 // Method java/lang/String.length:()I
+       178: iadd
+       179: iload         20
+       181: iadd
+       182: iload         21
+       184: iadd
+       185: iload         22
+       187: ifeq          194
+       190: iconst_1
+       191: goto          195
+       194: iconst_0
+       195: iadd
+       196: iload         23
+       198: iadd
+       199: iload         24
+       201: iadd
+       202: ireturn
+
+  static java.lang.String concatShapes(int);
+    Code:
+         0: iload_0
+         1: invokedynamic #100,  0            // InvokeDynamic #0:makeConcatWithConstants:(I)Ljava/lang/String;
+         6: areturn
+
+  static boolean boolShapes(boolean);
+    Code:
+         0: iload_0
+         1: invokestatic  #104                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+         4: astore_1
+         5: aload_1
+         6: invokevirtual #109                // Method java/lang/Boolean.booleanValue:()Z
+         9: istore_2
+        10: ldc           #113                // String true
+        12: invokestatic  #115                // Method java/lang/Boolean.parseBoolean:(Ljava/lang/String;)Z
+        15: istore_3
+        16: aload_1
+        17: invokevirtual #119                // Method java/lang/Boolean.toString:()Ljava/lang/String;
+        20: astore        4
+        22: getstatic     #120                // Field java/lang/Boolean.TRUE:Ljava/lang/Boolean;
+        25: aload_1
+        26: if_acmpne     33
+        29: iconst_1
+        30: goto          34
+        33: iconst_0
+        34: istore        5
+        36: iload_2
+        37: ifeq          63
+        40: iload_3
+        41: ifeq          63
+        44: aload         4
+        46: ldc           #113                // String true
+        48: invokevirtual #124                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+        51: ifeq          63
+        54: iload         5
+        56: ifeq          63
+        59: iconst_1
+        60: goto          64
+        63: iconst_0
+        64: ireturn
+
+  static int charShapes(char);
+    Code:
+         0: iload_0
+         1: invokestatic  #125                // Method java/lang/Character.valueOf:(C)Ljava/lang/Character;
+         4: astore_1
+         5: iload_0
+         6: invokestatic  #130                // Method java/lang/Character.toUpperCase:(C)C
+         9: istore_2
+        10: iload_0
+        11: invokestatic  #134                // Method java/lang/Character.getNumericValue:(C)I
+        14: istore_3
+        15: aload_1
+        16: invokevirtual #138                // Method java/lang/Character.toString:()Ljava/lang/String;
+        19: astore        4
+        21: aload_1
+        22: iload_0
+        23: invokestatic  #125                // Method java/lang/Character.valueOf:(C)Ljava/lang/Character;
+        26: invokevirtual #139                // Method java/lang/Character.equals:(Ljava/lang/Object;)Z
+        29: istore        5
+        31: iload_2
+        32: iload_3
+        33: iadd
+        34: aload         4
+        36: invokevirtual #95                 // Method java/lang/String.length:()I
+        39: iadd
+        40: iload         5
+        42: ifeq          49
+        45: iconst_1
+        46: goto          50
+        49: iconst_0
+        50: iadd
+        51: ireturn
+
+  static double mathShapes(double);
+    Code:
+         0: dload_0
+         1: invokestatic  #140                // Method java/lang/Math.abs:(D)D
+         4: dload_0
+         5: dconst_1
+         6: invokestatic  #146                // Method java/lang/Math.max:(DD)D
+         9: dadd
+        10: dload_0
+        11: invokestatic  #150                // Method java/lang/Math.sqrt:(D)D
+        14: dadd
+        15: dload_0
+        16: invokestatic  #153                // Method java/lang/Math.floor:(D)D
+        19: dadd
+        20: dload_0
+        21: invokestatic  #156                // Method java/lang/Math.round:(D)J
+        24: l2d
+        25: dadd
+        26: dload_0
+        27: ldc2_w        #160                // double 2.0d
+        30: invokestatic  #162                // Method java/lang/Math.pow:(DD)D
+        33: dadd
+        34: dload_0
+        35: ldc2_w        #160                // double 2.0d
+        38: invokestatic  #165                // Method java/lang/Math.IEEEremainder:(DD)D
+        41: dadd
+        42: dload_0
+        43: dconst_1
+        44: invokestatic  #168                // Method java/lang/Math.hypot:(DD)D
+        47: dadd
+        48: invokestatic  #171                // Method java/lang/Math.random:()D
+        51: dconst_0
+        52: dmul
+        53: dadd
+        54: dreturn
+
+  static long systemShapes(int[]);
+    Code:
+         0: invokestatic  #174                // Method java/lang/System.currentTimeMillis:()J
+         3: lstore_1
+         4: invokestatic  #179                // Method java/lang/System.nanoTime:()J
+         7: lstore_3
+         8: aload_0
+         9: invokestatic  #182                // Method java/lang/System.identityHashCode:(Ljava/lang/Object;)I
+        12: istore        5
+        14: aload_0
+        15: iconst_0
+        16: aload_0
+        17: iconst_0
+        18: iconst_0
+        19: invokestatic  #186                // Method java/lang/System.arraycopy:(Ljava/lang/Object;ILjava/lang/Object;II)V
+        22: invokestatic  #190                // Method java/lang/System.lineSeparator:()Ljava/lang/String;
+        25: astore        6
+        27: ldc           #193                // String java.version
+        29: invokestatic  #195                // Method java/lang/System.getProperty:(Ljava/lang/String;)Ljava/lang/String;
+        32: astore        7
+        34: lload_1
+        35: lload_3
+        36: ladd
+        37: iload         5
+        39: i2l
+        40: ladd
+        41: aload         6
+        43: invokevirtual #95                 // Method java/lang/String.length:()I
+        46: i2l
+        47: ladd
+        48: aload         7
+        50: ifnonnull     57
+        53: iconst_0
+        54: goto          62
+        57: aload         7
+        59: invokevirtual #95                 // Method java/lang/String.length:()I
+        62: i2l
+        63: ladd
+        64: lreturn
+}
+Compiled from "Jav3.java"
+public class Jav3 {
+  public Jav3();
+    Code:
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+
+  static java.lang.String concatShapes(int, long, double, float, char, boolean);
+    Code:
+         0: new           #7                  // class java/lang/StringBuilder
+         3: dup
+         4: invokespecial #9                  // Method java/lang/StringBuilder."<init>":()V
+         7: ldc           #10                 // String i=
+         9: invokevirtual #12                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        12: iload_0
+        13: invokevirtual #16                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+        16: ldc           #19                 // String  l=
+        18: invokevirtual #12                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        21: lload_1
+        22: invokevirtual #21                 // Method java/lang/StringBuilder.append:(J)Ljava/lang/StringBuilder;
+        25: ldc           #24                 // String  d=
+        27: invokevirtual #12                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        30: dload_3
+        31: invokevirtual #26                 // Method java/lang/StringBuilder.append:(D)Ljava/lang/StringBuilder;
+        34: ldc           #29                 // String  f=
+        36: invokevirtual #12                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        39: fload         5
+        41: invokevirtual #31                 // Method java/lang/StringBuilder.append:(F)Ljava/lang/StringBuilder;
+        44: ldc           #34                 // String  c=
+        46: invokevirtual #12                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        49: iload         6
+        51: invokevirtual #36                 // Method java/lang/StringBuilder.append:(C)Ljava/lang/StringBuilder;
+        54: ldc           #39                 // String  b=
+        56: invokevirtual #12                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        59: iload         7
+        61: invokevirtual #41                 // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+        64: invokevirtual #44                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+        67: areturn
+
+  static java.lang.String boxed(java.lang.String);
+    Code:
+         0: new           #7                  // class java/lang/StringBuilder
+         3: dup
+         4: invokespecial #9                  // Method java/lang/StringBuilder."<init>":()V
+         7: aload_0
+         8: invokevirtual #12                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        11: iconst_5
+        12: invokestatic  #48                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+        15: invokevirtual #54                 // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+        18: ldc2_w        #57                 // long 6l
+        21: invokestatic  #59                 // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+        24: invokevirtual #54                 // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+        27: getstatic     #64                 // Field java/lang/Boolean.TRUE:Ljava/lang/Boolean;
+        30: invokevirtual #54                 // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+        33: invokevirtual #44                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+        36: areturn
+
+  static int autoBox(int);
+    Code:
+         0: iload_0
+         1: invokestatic  #48                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+         4: astore_1
+         5: aload_1
+         6: invokevirtual #70                 // Method java/lang/Integer.intValue:()I
+         9: istore_2
+        10: ldc2_w        #74                 // long 7l
+        13: invokestatic  #59                 // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+        16: astore_3
+        17: iload_2
+        18: aload_3
+        19: invokevirtual #76                 // Method java/lang/Long.intValue:()I
+        22: iadd
+        23: iload_0
+        24: iconst_1
+        25: invokestatic  #77                 // Method java/lang/Integer.compare:(II)I
+        28: iadd
+        29: ireturn
+
+  public static void main(java.lang.String[]);
+    Code:
+         0: getstatic     #81                 // Field java/lang/System.out:Ljava/io/PrintStream;
+         3: iconst_1
+         4: ldc2_w        #87                 // long 2l
+         7: ldc2_w        #89                 // double 3.0d
+        10: ldc           #91                 // float 4.0f
+        12: bipush        53
+        14: iconst_1
+        15: invokestatic  #92                 // Method concatShapes:(IJDFCZ)Ljava/lang/String;
+        18: invokevirtual #98                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+        21: getstatic     #81                 // Field java/lang/System.out:Ljava/io/PrintStream;
+        24: ldc           #104                // String x
+        26: invokestatic  #106                // Method boxed:(Ljava/lang/String;)Ljava/lang/String;
+        29: invokevirtual #98                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+        32: getstatic     #81                 // Field java/lang/System.out:Ljava/io/PrintStream;
+        35: iconst_3
+        36: invokestatic  #110                // Method autoBox:(I)I
+        39: invokevirtual #114                // Method java/io/PrintStream.println:(I)V
+        42: return
+}
+jdk/fix#maxNegNegZero = 8000000000000000
+jdk/fix#maxZeroNegZero = 0
+jdk/fix#maxNegZeroZero = 0
+jdk/fix#maxZeroZero = 0
+jdk/fix#minNegNegZero = 8000000000000000
+jdk/fix#minZeroNegZero = 8000000000000000
+jdk/fix#minNegZeroZero = 8000000000000000
+jdk/fix#maxFNegNegZero = 80000000
+jdk/fix#maxFZeroNegZero = 0
+jdk/fix#minFNegNegZero = 80000000
+jdk/fix#minFZeroNegZero = 80000000
+jdk/fix#roundTie = 0
+jdk/fix#roundTieDown = 0
+jdk/fix#roundTieUp = 1
+jdk/fix#roundTieFormula = 1.0
+jdk/fix#roundHalf = 1/0
+jdk/fix#roundBigTie = 4503599627370496/-4503599627370495
+jdk/fix#roundIntExact = -3/3
+jdk/fix#roundF = 0/0
+jdk/fix#roundFTie = 1/0/3/-2
+jdk/fix#powOneNaN = 7ff8000000000000
+jdk/fix#powNegOneNaN = 7ff8000000000000
+jdk/fix#powNaNNilZero = 3ff0000000000000
+jdk/fix#powNaNTwo = 7ff8000000000000
+jdk/fix#powNaNNaN = 7ff8000000000000
+jdk/fix#powTwoNaN = 7ff8000000000000
+jdk/fix#powInfNaN = 7ff8000000000000
+jdk/fix#powNegInfNaN = 7ff8000000000000
+jdk/fix#powZeroNaN = 7ff8000000000000
+jdk/fix#powNegZeroNaN = 7ff8000000000000
+jdk/fix#powZeroZero = 3ff0000000000000
+jdk/fix#powNegOneZero = 3ff0000000000000
+jdk/fix#powNegOneHalf = fff8000000000000
+jdk/fix#powOnePosInf = 7ff8000000000000
+jdk/fix#powOneNegInf = 7ff8000000000000
+jdk/fix#powNegOnePosInf = 7ff8000000000000
+jdk/fix#powNegOneNegInf = 7ff8000000000000
+jdk/fix#powNegBaseFrac = fff8000000000000
+jdk/fix#powNegZeroFrac = 0
+jdk/fix#pdHexSub1 = 1
+jdk/fix#pdHexSub1Long = 1
+jdk/fix#pdHexSubInexact = 1
+jdk/fix#pdHexSub2 = 2
+jdk/fix#pdHexHalfUlp = 1
+jdk/fix#pdHexZero = 0
+jdk/fix#pdHexNegZero = 8000000000000000
+jdk/fix#pdHexMinNorm = 10000000000000
+jdk/fix#pdHexSubMid = 8000000000000
+jdk/fix#pdHexNormBig = 4028000000000000
+jdk/fix#pdHexOverflow = 7ff0000000000000
+jdk/fix#pdDecSub1 = 1
+jdk/fix#pdDecSub2 = 2
+jdk/fix#pdDecSubMid = 5
+jdk/fix#pdDecUnder = 0
+jdk/fix#pdDecMinNorm = 10000000000000
+jdk/fix#pfHexSub1 = 1
+jdk/fix#pfHexMinNorm = 800000
+jdk/fix#pfHexZero = 0
+jdk/fix#pfHexNegZero = 80000000
+jdk/fix#pfDecSub1 = 1
+jdk/fix#pfDecSubMid = 5
+jdk/fix#pfDecUnder = 1
+jdk/fix#parseFullwidth = 42
+jdk/fix#parseLongFullwidth = 123
+jdk/fix#parseArabic = 12
+jdk/fix#parseMixedAscii = 12
+jdk/fix#digitFullwidth = 4

@@ -1,0 +1,978 @@
+# Every test disc: what it covers, its licence, the scripted input and what must be observed.
+# The step and expectation vocabulary is described in docs/test-discs.md.
+
+[[disc]]
+id = "hdmv-pages"
+kind = "hdmv"
+title = "Always-on menu with pages"
+recipe = "hdmv/pages.py"
+licence = "MIT-0"
+covers = [
+    "always-on IG",
+    "page change",
+    "in and out effects",
+    "animated buttons",
+    "overlap groups",
+    "numeric select",
+    "auto-action button",
+    "menu loop",
+    "chapter play from a menu",
+    "click sounds",
+    "menu call",
+]
+input = [
+    "play",
+    "until PLAYLIST 0",
+    "until PLAYLIST 1 10",
+    "run 2",
+    "shot main",
+    "key down",
+    "run 0.2",
+    "frames 0",
+    "run 1",
+    "frames 3",
+    "key enter",
+    "run 1",
+    "shot scenes",
+    "key right",
+    "run 0.3",
+    "shot scene2",
+    "key down",
+    "key down",
+    "run 0.3",
+    "key enter",
+    "run 1.5",
+    "shot main_again",
+    "key down",
+    "key enter",
+    "run 1",
+    "shot setup",
+    "key enter",
+    "until AUDIO_STREAM 2 3",
+    "run 0.5",
+    "shot french",
+    "key down",
+    "key enter",
+    "run 1",
+    "key down",
+    "key enter",
+    "run 1",
+    "shot returned",
+    "key enter",
+    "run 1",
+    "key up",
+    "key enter",
+    "run 1",
+    "key 3",
+    "run 0.3",
+    "key enter",
+    "until TITLE 2 5",
+    "until PLAYLIST 2 5",
+    "until CHAPTER 3 5",
+    "run 0.5",
+    "menu",
+    "until PLAYLIST 1 5",
+    "run 1.5",
+    "shot after_menu_call",
+]
+expect_events = [
+    "PLAYLIST 0",
+    "PLAYLIST 1",
+    "MENU 1",
+    "SOUND_EFFECT 0",
+    "frames >=3 yes",
+    "SOUND_EFFECT 1",
+    "AUDIO_STREAM 2",
+    "TITLE 2",
+    "PLAYLIST 2",
+    "CHAPTER 3",
+    "menu 1",
+    "TITLE 0",
+    "PLAYLIST 1",
+]
+unstable_frames = ["main_again"]
+
+[[disc]]
+id = "hdmv-popup"
+kind = "hdmv"
+title = "Popup menu over a film"
+recipe = "hdmv/popup.py"
+licence = "MIT-0"
+covers = [
+    "popup IG",
+    "PG subtitles",
+    "audio and subtitle selection",
+    "LinkMark",
+    "PopUpOff",
+    "user timeout",
+    "menu call",
+    "resume",
+]
+input = [
+    "play",
+    "until PLAYLIST 0",
+    "run 1.5",
+    "key popup",
+    "run 0.5",
+    "shot popup",
+    "key right",
+    "run 0.3",
+    "key enter",
+    "until PG_TEXTST 1 3",
+    "run 0.5",
+    "shot closed",
+    "key popup",
+    "run 0.5",
+    "key right",
+    "key right",
+    "run 0.3",
+    "key enter",
+    "until AUDIO_STREAM 2 3",
+    "run 0.5",
+    "shot audio2",
+    "run 5",
+    "shot timed_out",
+    "key popup",
+    "run 0.5",
+    "key enter",
+    "until SEEK -1 3",
+    "run 2.5",
+    "shot chapter3",
+    "menu",
+    "until PLAYLIST 1 5",
+    "run 1.5",
+    "shot top",
+    "key enter",
+    "until PLAYLIST 0 5",
+    "until SEEK -1 5",
+    "run 0.5",
+]
+expect_events = [
+    "PLAYLIST 0",
+    "POPUP 1",
+    "MENU 1",
+    "PG_TEXTST 1",
+    "PG_TEXTST_STREAM 2",
+    "MENU 0",
+    "MENU 1",
+    "AUDIO_STREAM 2",
+    "MENU 0",
+    "CHAPTER 3",
+    "menu 1",
+    "TITLE 0",
+    "PLAYLIST 1",
+    "MENU 1",
+    "PLAYLIST 0",
+]
+expect_pixels = [["closed", 960, 970, "00000000"]]
+
+[[disc]]
+id = "hdmv-stills"
+kind = "hdmv"
+title = "Timed and infinite stills"
+recipe = "hdmv/stills.py"
+licence = "MIT-0"
+covers = [
+    "timed still",
+    "infinite still",
+    "menu on a still",
+    "LinkPI",
+    "several play items",
+]
+input = [
+    "play",
+    "until PLAYLIST 1",
+    "until STILL_TIME 0 5",
+    "run 0.5",
+    "shot first",
+    "key enter",
+    "until PLAYITEM 1 5",
+    "until STILL_TIME 0 5",
+    "run 0.5",
+    "shot second",
+    "key enter",
+    "until PLAYLIST 0 5",
+    "until PLAYLIST 1 15",
+    "until STILL_TIME 0 5",
+]
+expect_events = [
+    "PLAYLIST 1",
+    "MENU 1",
+    "STILL_TIME 0",
+    "PLAYITEM 1",
+    "STILL_TIME 0",
+    "TITLE 1",
+    "PLAYLIST 0",
+    "STILL_TIME 1",
+    "PLAYITEM 1",
+    "STILL_TIME 1",
+    "PLAYITEM 2",
+    "STILL_TIME 1",
+    "PLAYLIST 1",
+    "STILL_TIME 0",
+]
+
+[[disc]]
+id = "hdmv-angles"
+kind = "hdmv"
+title = "Three angles"
+recipe = "hdmv/angles.py"
+licence = "MIT-0"
+covers = ["multi-angle play item", "SetStream angle", "numeric select"]
+input = [
+    "play",
+    "until PLAYLIST 0",
+    "run 1.5",
+    "shot menu",
+    "key down",
+    "key enter",
+    "until ANGLE 2 5",
+    "run 1",
+    "shot angle2",
+    "key 3",
+    "run 0.5",
+    "key enter",
+    "until ANGLE 3 5",
+    "run 1",
+    "shot angle3",
+]
+expect_events = [
+    "PLAYLIST 0",
+    "MENU 1",
+    "ANGLE 2",
+    "ANGLE 3",
+]
+
+[[disc]]
+id = "hdmv-subpath"
+kind = "hdmv"
+title = "Menu preloaded through a sub-path"
+recipe = "hdmv/subpath.py"
+licence = "MIT-0"
+covers = [
+    "sub-path IG (type 3)",
+    "preloaded stream model",
+    "menu kept across play items",
+    "LinkPI",
+]
+input = [
+    "play",
+    "until PLAYLIST 0",
+    "run 1.5",
+    "shot first",
+    "key right",
+    "key enter",
+    "until PLAYITEM 1 5",
+    "run 1",
+    "shot second_item",
+    "key right",
+    "key enter",
+    "run 0.5",
+    "shot page1",
+    "key enter",
+    "run 0.5",
+    "shot back",
+]
+expect_events = [
+    "PLAYLIST 0",
+    "MENU 1",
+    "PLAYITEM 1",
+    "CHAPTER 2",
+]
+
+[[disc]]
+id = "hdmv-logic"
+kind = "hdmv"
+title = "Movie-object self check"
+recipe = "hdmv/logic.py"
+licence = "MIT-0"
+covers = [
+    "register arithmetic and saturation",
+    "compare and skip",
+    "CallObject and Resume",
+    "JumpTitle",
+    "PSR reads",
+    "user operation masks",
+]
+input = [
+    "play",
+    "until PLAYLIST 0",
+    "menu",
+    "until PLAYLIST -1 10",
+    "run 1",
+]
+expect_events = [
+    "PLAYLIST 0",
+    "menu 0",
+    "TITLE 1",
+    "PLAYLIST 1",
+]
+
+[[disc]]
+id = "hdmv-formats"
+kind = "hdmv"
+title = "Every HD picture format"
+recipe = "hdmv/formats.py"
+licence = "MIT-0"
+covers = [
+    "1080p24 AVC",
+    "1080i50 AVC (25p in an interlaced stream)",
+    "1080i60 MPEG-2, truly interlaced",
+    "720p50",
+    "720p60",
+    "title chaining",
+    "chapters",
+]
+input = [
+    "play",
+    "until PLAYLIST 0",
+    "until PLAYLIST 1 10",
+    "until PLAYLIST 2 10",
+    "until PLAYLIST 3 10",
+    "until PLAYLIST 4 10",
+    "run 2",
+]
+expect_events = [
+    "PLAYLIST 0",
+    "TITLE 2",
+    "PLAYLIST 1",
+    "TITLE 3",
+    "PLAYLIST 2",
+    "TITLE 4",
+    "PLAYLIST 3",
+    "TITLE 5",
+    "PLAYLIST 4",
+]
+
+[[disc]]
+id = "hdmv-uhd"
+kind = "hdmv"
+title = "2160p HEVC HDR10"
+recipe = "hdmv/uhd.py"
+licence = "MIT-0"
+covers = ["UHD index and playlist 0300", "HEVC Main10", "HDR10 metadata"]
+input = ["play", "until PLAYLIST 0", "run 2"]
+expect_events = ["PLAYLIST 0"]
+
+[[disc]]
+id = "hdmv-pip"
+kind = "hdmv"
+title = "Secondary video"
+recipe = "hdmv/pip.py"
+licence = "MIT-0"
+covers = ["in-mux secondary video", "picture-in-picture metadata", "SetSecondaryStream"]
+input = [
+    "play",
+    "until PLAYLIST 0",
+    "run 1.5",
+    "shot menu",
+    "key enter",
+    "until SECONDARY_VIDEO 1 5",
+    "key down",
+    "key enter",
+    "until SECONDARY_VIDEO 0 5",
+    "key down",
+    "key enter",
+    "until SECONDARY_VIDEO_SIZE 15 5",
+    "run 0.5",
+    "shot full",
+]
+expect_events = ["PLAYLIST 0", "SECONDARY_VIDEO 1", "SECONDARY_VIDEO_STREAM 1", "SECONDARY_VIDEO 0", "SECONDARY_VIDEO 1", "SECONDARY_VIDEO_SIZE 15"]
+note = "libbluray does not composite video, so where the window lands (top right, 80 pixels in, 60 down, half of 1280x720) is authored and must be checked by the player."
+
+[[disc]]
+id = "hdmv-muxed"
+kind = "hdmv"
+title = "Authored entirely by tsMuxer"
+recipe = "hdmv/muxed.py"
+licence = "MIT-0"
+covers = ["independent index, movie object, playlist and clip files", "independent UDF 2.50 image", "two audio tracks"]
+input = ["play", "until PLAYLIST 0", "run 3"]
+expect_events = ["PLAYLIST 0", "AUDIO_STREAM 1"]
+
+[[disc]]
+id = "cookbook-hello"
+kind = "bdj"
+title = "HD Cookbook hello world"
+recipe = "bdj/cookbook.py"
+licence = "BSD-3-Clause (HD Cookbook, Sun Microsystems); video clips ours, MIT-0"
+covers = ["HScene with one AWT container", "system font", "no playlist at all"]
+input = ["play", "run 5", "shot hello"]
+authored_pixels = [
+    ["hello", 10, 10, "00000000"],
+    ["hello", 100, 100, "0a0a0aff"],
+    ["hello", 1890, 1050, "0a0a0aff"],
+    ["hello", 1910, 1070, "00000000"],
+]
+note = "libbluray 1.5.1 creates scenes already visible, so the first setVisible(true) never paints and its frame stays empty. The authored pixels follow from the source: a near-black panel 20 pixels inside the screen, with white text centred on it."
+
+[[disc]]
+id = "cookbook-cube"
+kind = "bdj"
+title = "GRIN SimpleGame"
+recipe = "bdj/cookbook.py"
+licence = "BSD-3-Clause (HD Cookbook, Sun Microsystems); video clips ours, MIT-0"
+covers = [
+    "GRIN compiled show",
+    "direct draw animation",
+    "image decode",
+    "arrow keys",
+    "xlet parameters",
+]
+input = [
+    "play",
+    "run 6",
+    "shot centre",
+    "key right",
+    "key right",
+    "key right",
+    "run 5",
+    "shot right",
+    "key up",
+    "run 5",
+    "shot up",
+]
+expect_events = ["TITLE 1", "MENU 1"]
+
+[[disc]]
+id = "cookbook-menu"
+kind = "bdj"
+title = "HD Cookbook menu disc"
+recipe = "bdj/cookbook.py"
+licence = "BSD-3-Clause (HD Cookbook, Sun Microsystems); video clips ours, MIT-0"
+covers = [
+    "three xlets",
+    "GRIN menu with mosaics",
+    "IXC between monitor and menu",
+    "signed JARs with permission files",
+    "JAR assets through a locator",
+    "disc font",
+    "HSound",
+    "game launched from the menu",
+    "playlist changes",
+]
+input = [
+    "play",
+    "run 18",
+    "shot start",
+    "key right",
+    "run 4",
+    "shot right",
+    "key down",
+    "run 4",
+    "shot down",
+    "key enter",
+    "run 8",
+    "shot enter",
+]
+expect_events = ["TITLE 1", "MENU 1", "PLAYLIST 0"]
+own_frames = ["enter"]
+note = "libbluray cuts the upper corners of a rounded rectangle differently from the lower ones, so single pixels differ."
+
+[[disc]]
+id = "cookbook-bunny"
+kind = "bdj"
+title = "Gun Bunny"
+recipe = "bdj/cookbook.py"
+licence = "BSD-3-Clause (HD Cookbook, Sun Microsystems); video clips ours, MIT-0"
+covers = [
+    "direct draw game loop",
+    "sprites with alpha",
+    "HSound",
+    "video behind graphics",
+    "disc font fallback",
+]
+input = [
+    "play",
+    "run 7",
+    "shot title",
+    "key enter",
+    "run 1",
+    "frames 0",
+    "key right",
+    "run 1",
+    "frames 5",
+    "shot playing",
+]
+expect_events = ["TITLE 1", "PLAYLIST 3", "frames >=5 yes"]
+unstable_frames = ["playing"]
+own_frames = ["title"]
+note = "libbluray misses the first paint of a scene that is only made visible, here the blue frame. It also draws SansSerif with Times New Roman."
+
+[[disc]]
+id = "bdj-havi"
+kind = "bdj"
+title = "HAVi widget menu"
+recipe = "bdj/authored.py"
+licence = "MIT-0"
+covers = [
+    "HTextButton",
+    "HGraphicButton",
+    "HToggleButton and HToggleGroup",
+    "HStaticText",
+    "focus traversal",
+    "HActionListener",
+]
+input = [
+    "play",
+    "run 5",
+    "shot start",
+    "key down",
+    "run 0.5",
+    "key down",
+    "run 0.5",
+    "shot graphic",
+    "key enter",
+    "run 0.5",
+    "key up",
+    "run 0.5",
+    "key right",
+    "run 0.5",
+    "key enter",
+    "run 0.5",
+    "shot toggled",
+]
+expect_xlet = [
+    "focus text0",
+    "focus text1",
+    "focus picture",
+    "action picture",
+    "focus text1",
+    "focus toggle1",
+    "action toggle1",
+]
+frame_tolerance = 0.01
+own_frames = ["toggled"]
+note = "libbluray never toggles an HToggleButton. HAVi's HSwitchable: such components \"toggle\" on and off and maintain the chosen state; actioned states persist until a further HActionEvent is received. It also draws logical sans-serif fonts with Times New Roman."
+
+[[disc]]
+id = "bdj-awt"
+kind = "bdj"
+title = "Double-buffered AWT component"
+recipe = "bdj/authored.py"
+licence = "MIT-0"
+covers = ["createImage double buffering", "KeyListener", "clip, line, rectangle and oval drawing"]
+input = [
+    "play",
+    "run 5",
+    "shot start",
+    "key right",
+    "run 0.3",
+    "key right",
+    "run 0.3",
+    "key down",
+    "run 0.5",
+    "shot moved",
+    "key left",
+    "key enter",
+    "run 0.5",
+    "key up",
+    "key up",
+    "run 0.5",
+    "shot wrapped",
+]
+expect_xlet = [
+    "ready",
+    "tile 1,0",
+    "tile 2,0",
+    "tile 2,1",
+    "tile 1,1",
+    "enter 1,1",
+    "tile 1,0",
+    "tile 1,3",
+]
+own_frames = ["moved", "start", "wrapped"]
+note = "libbluray's arc is up to a pixel narrower in most rows than a JDK's, which ours follows."
+
+[[disc]]
+id = "bdj-blend"
+kind = "bdj"
+title = "Composite rules and a fade"
+recipe = "bdj/authored.py"
+licence = "MIT-0"
+covers = [
+    "DVBBufferedImage",
+    "DVBAlphaComposite rules",
+    "AlphaComposite SRC with extra alpha",
+    "repaint animation",
+]
+input = ["play", "run 7", "shot final"]
+expect_xlet = ["faded", "ready"]
+authored_xlet = [
+    "rule DST OVER ok",
+    "rule SRC IN ok",
+    "rule DST IN ok",
+    "rule SRC OUT ok",
+    "rule DST OUT ok",
+]
+note = "The DVB API lets a player refuse the rules after SRC_OVER, and libbluray does; one that accepts them must print the authored lines."
+
+[[disc]]
+id = "bdj-fonts"
+kind = "bdj"
+title = "Fonts from the disc"
+recipe = "bdj/authored.py"
+licence = "MIT-0"
+covers = [
+    "dvb.fontindex",
+    "FontFactory from AUXDATA and from a URL",
+    "FontMetrics",
+    "FontNotAvailableException",
+]
+input = ["play", "run 6", "shot fonts"]
+expect_xlet = [
+    "sans 72 width 544 ascent 66",
+    "bold 72 width 592 ascent 66",
+    "serif 96 width 673 ascent 86",
+    "missing font org.dvb.ui.FontNotAvailableException",
+    "ready",
+]
+frame_tolerance = 0.01
+note = "Glyph edges depend on the rasteriser."
+
+[[disc]]
+id = "bdj-media"
+kind = "bdj"
+title = "JMF playback control"
+recipe = "bdj/authored.py"
+licence = "MIT-0"
+covers = [
+    "Player start, stop and close",
+    "setMediaTime",
+    "PlaybackControl marks",
+    "PlayListChangeControl",
+    "EndOfMediaEvent",
+]
+input = ["play", "run 14", "shot trace"]
+expect_xlet = [
+    "duration 12",
+    "running true",
+    "seeked true",
+    "marked true",
+    "held true",
+    "playlist 1",
+    "ended true",
+    "ready",
+]
+expect_events = ["PLAYLIST 0", "PLAYLIST 1", "END_OF_TITLE 0"]
+
+[[disc]]
+id = "bdj-scaled"
+kind = "bdj"
+title = "Scaled video window"
+recipe = "bdj/authored.py"
+licence = "MIT-0"
+covers = ["AWTVideoSizeControl", "a cleared hole in opaque graphics"]
+input = ["play", "run 7", "shot window"]
+expect_xlet = [
+    "control true",
+    "source 1920X1080",
+    "allowed 1200,120 640X360",
+    "set true",
+    "size 1200,120 640X360",
+    "ready",
+]
+
+[[disc]]
+id = "bdj-background"
+kind = "bdj"
+title = "Still background around a film"
+recipe = "bdj/authored.py"
+licence = "MIT-0"
+covers = [
+    "HBackgroundDevice",
+    "HStillImageBackgroundConfiguration",
+    "a background smaller than the screen",
+    "graphics over background and film",
+]
+input = [
+    "play",
+    "run 3",
+    "shot menu",
+    "key right",
+    "until PLAYLIST 0",
+    "run 1.5",
+    "shot shrunk",
+    "key right",
+    "run 1",
+    "shot full",
+    "key right",
+    "run 1.5",
+    "shot again",
+]
+expect_events = ["TITLE 1", "MENU 1", "PLAYLIST 0"]
+expect_xlet = ["background true", "shrunk", "full", "closed", "ready"]
+expect_pixels = [["full", 1000, 500, "00000000"], ["full", 1800, 1060, "00000080"]]
+authored_pixels = [
+    ["menu", 1000, 500, "8573a0ff"],
+    ["menu", 1830, 1040, "69572cff"],
+    ["shrunk", 1000, 500, "8573a0ff"],
+    ["shrunk", 1190, 300, "975d5aff"],
+    ["shrunk", 1500, 300, "00000000"],
+    ["shrunk", 1830, 1040, "69572cff"],
+    ["again", 1500, 300, "b45da0ff"],
+]
+own_frames = ["menu", "shrunk", "again"]
+note = "libbluray ignores the background. The player shows it on the overlay, outside the film's window."
+
+[[disc]]
+id = "bdj-popup"
+kind = "bdj"
+title = "BD-J popup over video"
+recipe = "bdj/authored.py"
+licence = "MIT-0"
+covers = [
+    "popup key",
+    "UserEvent repository",
+    "translucent overlay",
+    "seek from a menu",
+]
+input = [
+    "play",
+    "run 5",
+    "shot hidden",
+    "key popup",
+    "run 0.5",
+    "shot open",
+    "key right",
+    "run 0.5",
+    "shot chapter",
+    "key enter",
+    "run 1",
+    "shot closed",
+]
+expect_pixels = [["hidden", 960, 970, "00000000"], ["closed", 960, 970, "00000000"]]
+expect_xlet = [
+    "ready",
+    "open",
+    "item 1",
+    "chose CHAPTER 2",
+    "closed",
+]
+expect_events = ["PLAYLIST 0", "SEEK 262720"]
+
+[[disc]]
+id = "bdj-keys"
+kind = "bdj"
+title = "Keys by three routes"
+recipe = "bdj/authored.py"
+licence = "MIT-0"
+covers = [
+    "KeyListener",
+    "shared UserEventRepository",
+    "exclusive UserEventRepository",
+    "colour and number keys",
+]
+input = [
+    "play",
+    "run 5",
+    "key up",
+    "run 0.3",
+    "key 5",
+    "run 0.3",
+    "key enter",
+    "run 0.3",
+    "key red",
+    "run 0.3",
+    "key blue",
+    "run 1.5",
+    "shot trace",
+]
+expect_xlet = [
+    "exclusive granted true",
+    "shared 38 53",
+    "awt 38 53 10",
+    "exclusive 403 406",
+    "ready",
+]
+
+[[disc]]
+id = "bdj-mouse"
+kind = "bdj"
+title = "Pointer input"
+recipe = "bdj/authored.py"
+licence = "MIT-0"
+covers = ["MouseListener", "MouseMotionListener", "enter and exit between components"]
+input = [
+    "play",
+    "run 5",
+    "shot start",
+    "mouse 300 500",
+    "run 0.5",
+    "shot over",
+    "click 900 500",
+    "run 0.5",
+    "click 910 510",
+    "run 0.5",
+    "mouse 1900 1000",
+    "run 0.5",
+    "shot after",
+]
+expect_xlet = [
+    "ready",
+    "over 0",
+    "over 1",
+    "click 900,500 tile 1",
+    "click 910,510 tile 1",
+    "over -1",
+]
+authored_xlet = [
+    "component 0 entered",
+    "component 0 exited",
+    "component 1 entered",
+    "component 1 clicked 160,100",
+    "component 1 clicked 170,110",
+    "component 1 exited",
+]
+note = "libbluray hands every mouse event to the focused component, so listeners on other components never fire there."
+
+[[disc]]
+id = "bdj-storage"
+kind = "bdj"
+title = "Persistent storage and binding unit"
+recipe = "bdj/authored.py"
+licence = "MIT-0"
+covers = [
+    "signed JAR",
+    "permission request file",
+    "dvb.persistent.root",
+    "bluray.bindingunit.root",
+    "FileAttributes",
+]
+input = ["play", "run 6", "shot trace"]
+expect_xlet = [
+    "application 7fff0001/4000",
+    "persistent read high score 4711",
+    "persistent length 16 listed 1",
+    "persistent attributes set",
+    "persistent renamed true deleted true",
+    "binding unit read high score 4711",
+    "binding unit length 16 listed 1",
+    "binding unit renamed true deleted true",
+    "ready",
+]
+
+[[disc]]
+id = "bdj-ixc"
+kind = "bdj"
+title = "Two xlets talking"
+recipe = "bdj/authored.py"
+licence = "MIT-0"
+covers = ["IxcRegistry bind and lookup", "remote calls and exceptions", "two applications in one title"]
+input = ["play", "run 7", "shot trace"]
+expect_xlet = [
+    "found true",
+    "hello client",
+    "sum 42",
+    "refuse threw IllegalStateException",
+    "names 1",
+]
+
+[[disc]]
+id = "bdj-titles"
+kind = "bdj"
+title = "Title jumps"
+recipe = "bdj/authored.py"
+licence = "MIT-0"
+covers = [
+    "TitleContext",
+    "ServiceContext",
+    "top menu title",
+    "registers kept across titles",
+    "xlet teardown and restart",
+]
+input = [
+    "play",
+    "run 5",
+    "key right",
+    "run 4",
+    "key right",
+    "run 4",
+    "shot third",
+    "key left",
+    "run 4",
+    "shot top",
+]
+expect_xlet = [
+    "title 1 visit 1",
+    "go 2",
+    "destroy",
+    "title 2 visit 2",
+    "go 3",
+    "destroy",
+    "title 3 visit 3",
+    "go 0",
+    "destroy",
+    "title 0 visit 4",
+]
+expect_events = [
+    "TITLE 1",
+    "TITLE 2",
+    "TITLE 3",
+    "TITLE 0",
+]
+
+[[disc]]
+id = "bdj-registers"
+kind = "bdj"
+title = "Register access"
+recipe = "bdj/authored.py"
+licence = "MIT-0"
+covers = ["RegisterAccess GPR and PSR", "language registers", "presentation time"]
+input = ["play", "run 8", "shot trace"]
+expect_xlet = [
+    "gpr 1234 ffffffff",
+    "gpr 4096 refused",
+    "psr 128 refused",
+    "title 1",
+    "audio eng",
+    "menu eng",
+    "playlist 1",
+    "item 0",
+    "angle 1",
+    "time moves true",
+    "ready",
+]
+
+[[disc]]
+id = "bdj-threads"
+kind = "bdj"
+title = "Threads and timers"
+recipe = "bdj/authored.py"
+licence = "MIT-0"
+covers = [
+    "yield loop",
+    "wait and notify",
+    "join and interrupt",
+    "java.util.Timer",
+    "TVTimer",
+]
+input = ["play", "run 7", "shot trace"]
+expect_xlet = [
+    "yield loop left, alive false",
+    "order 012012012",
+    "interrupted true",
+    "java timer true",
+    "tv timer true",
+    "ready",
+]
+
+[[disc]]
+id = "bdj-lifecycle"
+kind = "bdj"
+title = "Xlets that throw"
+recipe = "bdj/authored.py"
+licence = "MIT-0"
+covers = ["exceptions from initXlet, startXlet and destroyXlet", "AppsDatabase and AppProxy", "application parameters"]
+input = ["play", "run 16", "shot trace"]
+expect_xlet = [
+    "init running false",
+    "init unchecked running false",
+    "start running false",
+    "start unchecked running false",
+    "destroy running true",
+    "destroy stopped true",
+    "none running true",
+    "none stopped true",
+    "ready",
+]

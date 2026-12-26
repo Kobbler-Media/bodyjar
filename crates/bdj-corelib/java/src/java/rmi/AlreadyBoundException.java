@@ -1,0 +1,9 @@
+package java.rmi;
+
+public class AlreadyBoundException extends Exception {
+    public AlreadyBoundException() {}
+
+    public AlreadyBoundException(String message) {
+        super(message);
+    }
+}

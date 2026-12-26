@@ -1,0 +1,14 @@
+[package]
+name = "bodyjar-bluray"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+
+[lib]
+name = "bluray"
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+bdj-disc = { path = "../bdj-disc" }
+bodyjar = { path = "../bodyjar" }
+libc = "0.2"

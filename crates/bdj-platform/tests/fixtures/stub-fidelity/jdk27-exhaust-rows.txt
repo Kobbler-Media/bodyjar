@@ -1,0 +1,6 @@
+exhausted hasMore=false count=0
+next<NoSuchElementException>
+nextElement=[a] hasMoreTokens=true
+nextToken=[b] hasMoreElements=false
+nextElement<NoSuchElementException>
+next-without-hm=[a]

@@ -1,0 +1,1416 @@
+interface org/havi/ui/HActionInputPreferred java/lang/Object
+  public processHActionEvent (Lorg/havi/ui/event/HActionEvent;)V
+  public getActionCommand ()Ljava/lang/String;
+interface org/havi/ui/HActionable java/lang/Object org/havi/ui/HNavigable org/havi/ui/HActionInputPreferred
+  public addHActionListener (Lorg/havi/ui/event/HActionListener;)V
+  public removeHActionListener (Lorg/havi/ui/event/HActionListener;)V
+  public setActionCommand (Ljava/lang/String;)V
+  public setActionSound (Lorg/havi/ui/HSound;)V
+  public getActionSound ()Lorg/havi/ui/HSound;
+class org/havi/ui/HActionableHelper java/lang/Object
+  public <init> (Lorg/havi/ui/HVisible;)V
+  public addHActionListener (Lorg/havi/ui/event/HActionListener;)V
+  public removeHActionListener (Lorg/havi/ui/event/HActionListener;)V
+  public setActionCommand (Ljava/lang/String;)V
+  public getActionCommand ()Ljava/lang/String;
+  public setActionSound (Lorg/havi/ui/HSound;)V
+  public getActionSound ()Lorg/havi/ui/HSound;
+  public processHActionEvent (Lorg/havi/ui/event/HActionEvent;)V
+  public processKeyEvent (Ljava/awt/event/KeyEvent;)Z
+interface org/havi/ui/HAdjustableLook java/lang/Object org/havi/ui/HLook
+  public hitTest (Lorg/havi/ui/HOrientable;Ljava/awt/Point;)I
+  public getValue (Lorg/havi/ui/HOrientable;Ljava/awt/Point;)Ljava/lang/Integer;
+  public static ADJUST_NONE I = -1
+  public static ADJUST_BUTTON_LESS I = -2
+  public static ADJUST_BUTTON_MORE I = -3
+  public static ADJUST_PAGE_LESS I = -4
+  public static ADJUST_PAGE_MORE I = -5
+  public static ADJUST_THUMB I = -6
+interface org/havi/ui/HAdjustmentInputPreferred java/lang/Object org/havi/ui/HOrientable
+  public getAdjustMode ()Z
+  public setAdjustMode (Z)V
+  public processHAdjustmentEvent (Lorg/havi/ui/event/HAdjustmentEvent;)V
+interface org/havi/ui/HAdjustmentValue java/lang/Object org/havi/ui/HNavigable org/havi/ui/HAdjustmentInputPreferred
+  public setUnitIncrement (I)V
+  public getUnitIncrement ()I
+  public setBlockIncrement (I)V
+  public getBlockIncrement ()I
+  public addAdjustmentListener (Lorg/havi/ui/event/HAdjustmentListener;)V
+  public removeAdjustmentListener (Lorg/havi/ui/event/HAdjustmentListener;)V
+  public setAdjustmentSound (Lorg/havi/ui/HSound;)V
+  public getAdjustmentSound ()Lorg/havi/ui/HSound;
+interface org/havi/ui/HAnimateEffect java/lang/Object
+  public start ()V
+  public stop ()V
+  public isAnimated ()Z
+  public setPosition (I)V
+  public getPosition ()I
+  public setRepeatCount (I)V
+  public getRepeatCount ()I
+  public setDelay (I)V
+  public getDelay ()I
+  public setPlayMode (I)V
+  public getPlayMode ()I
+  public static PLAY_REPEATING I = 1
+  public static PLAY_ALTERNATING I = 2
+  public static REPEAT_INFINITE I = -1
+class org/havi/ui/HAnimateLook java/lang/Object org/havi/ui/HExtendedLook
+  public <init> ()V
+  public fillBackground (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public renderBorders (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public renderVisible (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public showLook (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public widgetChanged (Lorg/havi/ui/HVisible;[Lorg/havi/ui/HChangeData;)V
+  public getMinimumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getPreferredSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getMaximumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public isOpaque (Lorg/havi/ui/HVisible;)Z
+  public getInsets (Lorg/havi/ui/HVisible;)Ljava/awt/Insets;
+class org/havi/ui/HAnimation org/havi/ui/HStaticAnimation org/havi/ui/HNavigable
+  public <init> ()V
+  public <init> ([Ljava/awt/Image;III)V
+  public <init> ([Ljava/awt/Image;IIIIIII)V
+  public <init> ([Ljava/awt/Image;[Ljava/awt/Image;III)V
+  public <init> ([Ljava/awt/Image;[Ljava/awt/Image;IIIIIII)V
+  public static setDefaultLook (Lorg/havi/ui/HAnimateLook;)V
+  public static getDefaultLook ()Lorg/havi/ui/HAnimateLook;
+  public setMove (ILorg/havi/ui/HNavigable;)V
+  public getMove (I)Lorg/havi/ui/HNavigable;
+  public setFocusTraversal (Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;)V
+  public isSelected ()Z
+  public setGainFocusSound (Lorg/havi/ui/HSound;)V
+  public setLoseFocusSound (Lorg/havi/ui/HSound;)V
+  public getGainFocusSound ()Lorg/havi/ui/HSound;
+  public getLoseFocusSound ()Lorg/havi/ui/HSound;
+  public addHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+  public removeHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+  public getNavigationKeys ()[I
+  public processHFocusEvent (Lorg/havi/ui/event/HFocusEvent;)V
+class org/havi/ui/HBackgroundConfigTemplate org/havi/ui/HScreenConfigTemplate
+  public <init> ()V
+  public isConfigSupported (Lorg/havi/ui/HBackgroundConfiguration;)Z
+  protected getPreferenceCount ()I
+  protected getPreferenceIndex (I)I
+  protected matchPreference (ILorg/havi/ui/HScreenConfiguration;)I
+  public static CHANGEABLE_SINGLE_COLOR I = 10
+  public static STILL_IMAGE I = 11
+class org/havi/ui/HBackgroundConfiguration org/havi/ui/HScreenConfiguration
+  protected <init> ()V
+  protected <init> (Lorg/havi/ui/HBackgroundConfigTemplate;Ljava/awt/Color;)V
+  public getDevice ()Lorg/havi/ui/HBackgroundDevice;
+  public getConfigTemplate ()Lorg/havi/ui/HBackgroundConfigTemplate;
+  public getColor ()Ljava/awt/Color;
+  public setColor (Ljava/awt/Color;)V
+class org/havi/ui/HBackgroundDevice org/havi/ui/HScreenDevice
+  protected <init> ()V
+  public getConfigurations ()[Lorg/havi/ui/HBackgroundConfiguration;
+  public getDefaultConfiguration ()Lorg/havi/ui/HBackgroundConfiguration;
+  public getBestConfiguration (Lorg/havi/ui/HBackgroundConfigTemplate;)Lorg/havi/ui/HBackgroundConfiguration;
+  public getBestConfiguration ([Lorg/havi/ui/HBackgroundConfigTemplate;)Lorg/havi/ui/HBackgroundConfiguration;
+  public getCurrentConfiguration ()Lorg/havi/ui/HBackgroundConfiguration;
+  public setBackgroundConfiguration (Lorg/havi/ui/HBackgroundConfiguration;)Z
+class org/havi/ui/HBackgroundImage java/lang/Object java/awt/image/ImageObserver
+  public <init> (Ljava/lang/String;)V
+  public <init> ([B)V
+  public <init> (Ljava/net/URL;)V
+  public load (Lorg/havi/ui/event/HBackgroundImageListener;)V
+  public getHeight ()I
+  public getWidth ()I
+  public flush ()V
+  public imageUpdate (Ljava/awt/Image;IIIII)Z
+  protected getImage ()Ljava/awt/Image;
+  protected notifyListeners (Lorg/havi/ui/event/HBackgroundImageEvent;)V
+class org/havi/ui/HChangeData java/lang/Object
+  public <init> (ILjava/lang/Object;)V
+  public hint I
+  public data Ljava/lang/Object;
+abstract org/havi/ui/HComponent java/awt/Component org/havi/ui/HMatteLayer org/dvb/ui/TestOpacity
+  public <init> ()V
+  public <init> (IIII)V
+  public setMatte (Lorg/havi/ui/HMatte;)V
+  public getMatte ()Lorg/havi/ui/HMatte;
+  public isDoubleBuffered ()Z
+  public isOpaque ()Z
+  public setEnabled (Z)V
+  public isEnabled ()Z
+  protected processFocusEvent (Ljava/awt/event/FocusEvent;)V
+interface org/havi/ui/HComponentOrdering java/lang/Object
+  public addBefore (Ljava/awt/Component;Ljava/awt/Component;)Ljava/awt/Component;
+  public addAfter (Ljava/awt/Component;Ljava/awt/Component;)Ljava/awt/Component;
+  public popToFront (Ljava/awt/Component;)Z
+  public pushToBack (Ljava/awt/Component;)Z
+  public pop (Ljava/awt/Component;)Z
+  public push (Ljava/awt/Component;)Z
+  public popInFrontOf (Ljava/awt/Component;Ljava/awt/Component;)Z
+  public pushBehind (Ljava/awt/Component;Ljava/awt/Component;)Z
+class org/havi/ui/HConfigurationException java/lang/Exception
+  public <init> ()V
+  public <init> (Ljava/lang/String;)V
+class org/havi/ui/HContainer java/awt/Container org/havi/ui/HMatteLayer org/havi/ui/HComponentOrdering org/dvb/ui/TestOpacity
+  public <init> ()V
+  public <init> (IIII)V
+  public setMatte (Lorg/havi/ui/HMatte;)V
+  public getMatte ()Lorg/havi/ui/HMatte;
+  public isDoubleBuffered ()Z
+  public isOpaque ()Z
+  public addBefore (Ljava/awt/Component;Ljava/awt/Component;)Ljava/awt/Component;
+  public addAfter (Ljava/awt/Component;Ljava/awt/Component;)Ljava/awt/Component;
+  public popToFront (Ljava/awt/Component;)Z
+  public pushToBack (Ljava/awt/Component;)Z
+  public pop (Ljava/awt/Component;)Z
+  public push (Ljava/awt/Component;)Z
+  public popInFrontOf (Ljava/awt/Component;Ljava/awt/Component;)Z
+  public pushBehind (Ljava/awt/Component;Ljava/awt/Component;)Z
+  public group ()V
+  public ungroup ()V
+  public isGrouped ()Z
+class org/havi/ui/HDefaultTextLayoutManager java/lang/Object org/havi/ui/HTextLayoutManager
+  public <init> ()V
+  public getMinimumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getMaximumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getPreferredSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public render (Ljava/lang/String;Ljava/awt/Graphics;Lorg/havi/ui/HVisible;Ljava/awt/Insets;)V
+class org/havi/ui/HEmulatedGraphicsConfiguration org/havi/ui/HGraphicsConfiguration
+  protected <init> ()V
+  public getConfigTemplate ()Lorg/havi/ui/HGraphicsConfigTemplate;
+  public getEmulation ()Lorg/havi/ui/HGraphicsConfigTemplate;
+  public getImplementation ()Lorg/havi/ui/HGraphicsConfigTemplate;
+abstract org/havi/ui/HEmulatedGraphicsDevice org/havi/ui/HGraphicsDevice
+  protected <init> ()V
+  public setGraphicsConfiguration (Lorg/havi/ui/HEmulatedGraphicsConfiguration;)Z
+class org/havi/ui/HEventMulticaster java/lang/Object org/havi/ui/event/HBackgroundImageListener org/havi/ui/event/HScreenConfigurationListener org/havi/ui/event/HScreenLocationModifiedListener java/awt/event/WindowListener org/havi/ui/event/HActionListener org/havi/ui/event/HAdjustmentListener org/havi/ui/event/HFocusListener org/havi/ui/event/HItemListener org/havi/ui/event/HTextListener org/havi/ui/event/HKeyListener org/davic/resources/ResourceStatusListener
+  protected <init> (Ljava/util/EventListener;Ljava/util/EventListener;)V
+  protected remove (Ljava/util/EventListener;)Ljava/util/EventListener;
+  protected static addInternal (Ljava/util/EventListener;Ljava/util/EventListener;)Ljava/util/EventListener;
+  protected static removeInternal (Ljava/util/EventListener;Ljava/util/EventListener;)Ljava/util/EventListener;
+  public static add (Lorg/havi/ui/event/HBackgroundImageListener;Lorg/havi/ui/event/HBackgroundImageListener;)Lorg/havi/ui/event/HBackgroundImageListener;
+  public static remove (Lorg/havi/ui/event/HBackgroundImageListener;Lorg/havi/ui/event/HBackgroundImageListener;)Lorg/havi/ui/event/HBackgroundImageListener;
+  public static add (Ljava/awt/event/WindowListener;Ljava/awt/event/WindowListener;)Ljava/awt/event/WindowListener;
+  public static remove (Ljava/awt/event/WindowListener;Ljava/awt/event/WindowListener;)Ljava/awt/event/WindowListener;
+  public static add (Lorg/havi/ui/event/HScreenConfigurationListener;Lorg/havi/ui/event/HScreenConfigurationListener;)Lorg/havi/ui/event/HScreenConfigurationListener;
+  public static add (Lorg/havi/ui/event/HScreenConfigurationListener;Lorg/havi/ui/event/HScreenConfigurationListener;Lorg/havi/ui/HScreenConfigTemplate;)Lorg/havi/ui/event/HScreenConfigurationListener;
+  public static remove (Lorg/havi/ui/event/HScreenConfigurationListener;Lorg/havi/ui/event/HScreenConfigurationListener;)Lorg/havi/ui/event/HScreenConfigurationListener;
+  public static add (Lorg/havi/ui/event/HScreenLocationModifiedListener;Lorg/havi/ui/event/HScreenLocationModifiedListener;)Lorg/havi/ui/event/HScreenLocationModifiedListener;
+  public static remove (Lorg/havi/ui/event/HScreenLocationModifiedListener;Lorg/havi/ui/event/HScreenLocationModifiedListener;)Lorg/havi/ui/event/HScreenLocationModifiedListener;
+  public static add (Lorg/havi/ui/event/HTextListener;Lorg/havi/ui/event/HTextListener;)Lorg/havi/ui/event/HTextListener;
+  public static remove (Lorg/havi/ui/event/HTextListener;Lorg/havi/ui/event/HTextListener;)Lorg/havi/ui/event/HTextListener;
+  public static add (Lorg/havi/ui/event/HItemListener;Lorg/havi/ui/event/HItemListener;)Lorg/havi/ui/event/HItemListener;
+  public static remove (Lorg/havi/ui/event/HItemListener;Lorg/havi/ui/event/HItemListener;)Lorg/havi/ui/event/HItemListener;
+  public static add (Lorg/havi/ui/event/HFocusListener;Lorg/havi/ui/event/HFocusListener;)Lorg/havi/ui/event/HFocusListener;
+  public static remove (Lorg/havi/ui/event/HFocusListener;Lorg/havi/ui/event/HFocusListener;)Lorg/havi/ui/event/HFocusListener;
+  public static add (Lorg/havi/ui/event/HAdjustmentListener;Lorg/havi/ui/event/HAdjustmentListener;)Lorg/havi/ui/event/HAdjustmentListener;
+  public static remove (Lorg/havi/ui/event/HAdjustmentListener;Lorg/havi/ui/event/HAdjustmentListener;)Lorg/havi/ui/event/HAdjustmentListener;
+  public static add (Lorg/havi/ui/event/HActionListener;Lorg/havi/ui/event/HActionListener;)Lorg/havi/ui/event/HActionListener;
+  public static remove (Lorg/havi/ui/event/HActionListener;Lorg/havi/ui/event/HActionListener;)Lorg/havi/ui/event/HActionListener;
+  public static add (Lorg/havi/ui/event/HKeyListener;Lorg/havi/ui/event/HKeyListener;)Lorg/havi/ui/event/HKeyListener;
+  public static remove (Lorg/havi/ui/event/HKeyListener;Lorg/havi/ui/event/HKeyListener;)Lorg/havi/ui/event/HKeyListener;
+  public static add (Lorg/davic/resources/ResourceStatusListener;Lorg/davic/resources/ResourceStatusListener;)Lorg/davic/resources/ResourceStatusListener;
+  public static remove (Lorg/davic/resources/ResourceStatusListener;Lorg/davic/resources/ResourceStatusListener;)Lorg/davic/resources/ResourceStatusListener;
+  public imageLoaded (Lorg/havi/ui/event/HBackgroundImageEvent;)V
+  public imageLoadFailed (Lorg/havi/ui/event/HBackgroundImageEvent;)V
+  public report (Lorg/havi/ui/event/HScreenConfigurationEvent;)V
+  public report (Lorg/havi/ui/event/HScreenLocationModifiedEvent;)V
+  public windowOpened (Ljava/awt/event/WindowEvent;)V
+  public windowClosing (Ljava/awt/event/WindowEvent;)V
+  public windowClosed (Ljava/awt/event/WindowEvent;)V
+  public windowIconified (Ljava/awt/event/WindowEvent;)V
+  public windowDeiconified (Ljava/awt/event/WindowEvent;)V
+  public windowActivated (Ljava/awt/event/WindowEvent;)V
+  public windowDeactivated (Ljava/awt/event/WindowEvent;)V
+  public actionPerformed (Ljava/awt/event/ActionEvent;)V
+  public focusLost (Ljava/awt/event/FocusEvent;)V
+  public focusGained (Ljava/awt/event/FocusEvent;)V
+  public valueChanged (Lorg/havi/ui/event/HAdjustmentEvent;)V
+  public selectionChanged (Lorg/havi/ui/event/HItemEvent;)V
+  public currentItemChanged (Lorg/havi/ui/event/HItemEvent;)V
+  public textChanged (Lorg/havi/ui/event/HTextEvent;)V
+  public caretMoved (Lorg/havi/ui/event/HTextEvent;)V
+  public keyTyped (Ljava/awt/event/KeyEvent;)V
+  public keyPressed (Ljava/awt/event/KeyEvent;)V
+  public keyReleased (Ljava/awt/event/KeyEvent;)V
+  public statusChanged (Lorg/davic/resources/ResourceStatusEvent;)V
+  protected a Ljava/util/EventListener;
+  protected b Ljava/util/EventListener;
+interface org/havi/ui/HExtendedLook java/lang/Object org/havi/ui/HLook
+  public fillBackground (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public renderBorders (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public renderVisible (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public showLook (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+class org/havi/ui/HFlatEffectMatte java/lang/Object org/havi/ui/HMatte org/havi/ui/HAnimateEffect
+  public <init> ()V
+  public <init> ([F)V
+  public setMatteData ([F)V
+  public getMatteData ()[F
+  public start ()V
+  public stop ()V
+  public isAnimated ()Z
+  public setPosition (I)V
+  public getPosition ()I
+  public setRepeatCount (I)V
+  public getRepeatCount ()I
+  public setDelay (I)V
+  public getDelay ()I
+  public setPlayMode (I)V
+  public getPlayMode ()I
+class org/havi/ui/HFlatMatte java/lang/Object org/havi/ui/HMatte
+  public <init> ()V
+  public <init> (F)V
+  public setMatteData (F)V
+  public getMatteData ()F
+class org/havi/ui/HFontCapabilities java/lang/Object
+  protected <init> ()V
+  public static getSupportedCharacterRanges (Ljava/awt/Font;)[I
+  public static isCharAvailable (Ljava/awt/Font;C)Z
+  public static BASIC_LATIN I = 1
+  public static LATIN_1_SUPPLEMENT I = 2
+  public static LATIN_EXTENDED_A I = 3
+  public static LATIN_EXTENDED_B I = 4
+  public static IPA_EXTENSIONS I = 5
+  public static SPACING_MODIFIER_LETTERS I = 6
+  public static COMBINING_DIACRITICAL_MARKS I = 7
+  public static BASIC_GREEK I = 8
+  public static GREEK_SYMBOLS_AND_COPTIC I = 9
+  public static CYRILLIC I = 10
+  public static ARMENIAN I = 11
+  public static BASIC_HEBREW I = 12
+  public static HEBREW_EXTENDED I = 13
+  public static BASIC_ARABIC I = 14
+  public static ARABIC_EXTENDED I = 15
+  public static DEVANAGARI I = 16
+  public static BENGALI I = 17
+  public static GURMUKHI I = 18
+  public static GUJARATI I = 19
+  public static ORIYA I = 20
+  public static TAMIL I = 21
+  public static TELUGU I = 22
+  public static KANNADA I = 23
+  public static MALAYALAM I = 24
+  public static THAI I = 25
+  public static LAO I = 26
+  public static BASIC_GEORGIAN I = 27
+  public static GEORGIAN_EXTENDED I = 28
+  public static HANGUL_JAMO I = 29
+  public static LATIN_EXTENDED_ADDITIONAL I = 30
+  public static GREEK_EXTENDED I = 31
+  public static GENERAL_PUNCTUATION I = 32
+  public static SUPERSCRIPTS_AND_SUBSCRIPTS I = 33
+  public static CURRENCY_SYMBOLS I = 34
+  public static COMBINING_DIACTRICAL_MARKS_FOR_SYMBOLS I = 35
+  public static LETTERLIKE_SYMBOLS I = 36
+  public static NUMBER_FORMS I = 37
+  public static ARROWS I = 38
+  public static MATHEMATICAL_OPERATORS I = 39
+  public static MISCELLANEOUS_TECHNICAL I = 40
+  public static CONTROL_PICTURES I = 41
+  public static OPTICAL_CHARACTER_RECOGNITION I = 42
+  public static ENCLOSED_ALPHANUMERICS I = 43
+  public static BOX_DRAWING I = 44
+  public static BLOCK_ELEMENTS I = 45
+  public static GEOMETRICAL_SHAPES I = 46
+  public static MISCELLANEOUS_SYMBOLS I = 47
+  public static DINGBATS I = 48
+  public static CJK_SYMBOLS_AND_PUNCTUATION I = 49
+  public static HIRAGANA I = 50
+  public static KATAKANA I = 51
+  public static BOPOMOFO I = 52
+  public static HANGUL_COMPATIBILITY_JAMO I = 53
+  public static CJK_MISCELLANEOUS I = 54
+  public static ENCLOSED_CJK_LETTERS_AND_MONTHS I = 55
+  public static CJK_COMPATIBILITY I = 56
+  public static HANGUL I = 57
+  public static HANGUL_SUPPLEMENTARY_A I = 58
+  public static HANGUL_SUPPLEMENTARY_B I = 59
+  public static CJK_UNIFIED_IDEOGRAPHS I = 60
+  public static PRIVATE_USE_AREA I = 61
+  public static CJK_COMPATIBILITY_IDEOGRAPHS I = 62
+  public static ALPHABETIC_PRESENTATION_FORMS_A I = 63
+  public static ARABIC_PRESENTATION_FORMS_A I = 64
+  public static COMBINING_HALF_MARKS I = 65
+  public static CJK_COMPATIBILITY_FORMS I = 66
+  public static SMALL_FORM_VARIANTS I = 67
+  public static ARABIC_PRESENTATION_FORMS_B I = 68
+  public static HALFWIDTH_AND_FULLWIDTH_FORMS I = 69
+  public static SPECIALS I = 70
+class org/havi/ui/HGraphicButton org/havi/ui/HIcon org/havi/ui/HActionable
+  public <init> ()V
+  public <init> (Ljava/awt/Image;IIII)V
+  public <init> (Ljava/awt/Image;Ljava/awt/Image;Ljava/awt/Image;IIII)V
+  public <init> (Ljava/awt/Image;)V
+  public <init> (Ljava/awt/Image;Ljava/awt/Image;Ljava/awt/Image;)V
+  public static setDefaultLook (Lorg/havi/ui/HGraphicLook;)V
+  public static getDefaultLook ()Lorg/havi/ui/HGraphicLook;
+  public addHActionListener (Lorg/havi/ui/event/HActionListener;)V
+  public removeHActionListener (Lorg/havi/ui/event/HActionListener;)V
+  public setActionCommand (Ljava/lang/String;)V
+  public setActionSound (Lorg/havi/ui/HSound;)V
+  public getActionSound ()Lorg/havi/ui/HSound;
+  public processHActionEvent (Lorg/havi/ui/event/HActionEvent;)V
+  public getActionCommand ()Ljava/lang/String;
+  protected processKeyEvent (Ljava/awt/event/KeyEvent;)V
+class org/havi/ui/HGraphicLook java/lang/Object org/havi/ui/HExtendedLook
+  public <init> ()V
+  public fillBackground (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public renderBorders (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public renderVisible (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public showLook (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  protected static drawImage (Ljava/awt/Graphics;Ljava/awt/Image;Lorg/havi/ui/HVisible;Ljava/awt/Insets;)Z
+  public widgetChanged (Lorg/havi/ui/HVisible;[Lorg/havi/ui/HChangeData;)V
+  public getMinimumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getPreferredSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getMaximumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public isOpaque (Lorg/havi/ui/HVisible;)Z
+  public getInsets (Lorg/havi/ui/HVisible;)Ljava/awt/Insets;
+class org/havi/ui/HGraphicsConfigTemplate org/havi/ui/HScreenConfigTemplate
+  public <init> ()V
+  public isConfigSupported (Lorg/havi/ui/HGraphicsConfiguration;)Z
+  protected getPreferenceCount ()I
+  protected getPreferenceObjectCount ()I
+  protected getPreferenceIndex (I)I
+  protected getPreferenceObjectIndex (I)I
+  public static VIDEO_MIXING I = 12
+  public static MATTE_SUPPORT I = 13
+  public static IMAGE_SCALING_SUPPORT I = 14
+class org/havi/ui/HGraphicsConfiguration org/havi/ui/HScreenConfiguration
+  protected <init> ()V
+  public getDevice ()Lorg/havi/ui/HGraphicsDevice;
+  public getConfigTemplate ()Lorg/havi/ui/HGraphicsConfigTemplate;
+  public getComponentHScreenRectangle (Ljava/awt/Component;)Lorg/havi/ui/HScreenRectangle;
+  public getPixelCoordinatesHScreenRectangle (Lorg/havi/ui/HScreenRectangle;Ljava/awt/Container;)Ljava/awt/Rectangle;
+  public getCompatibleImage (Ljava/awt/Image;Lorg/havi/ui/HImageHints;)Ljava/awt/Image;
+  public getAllFonts ()[Ljava/awt/Font;
+  public getPunchThroughToBackgroundColor (I)Ljava/awt/Color;
+  public getPunchThroughToBackgroundColor (ILorg/havi/ui/HVideoDevice;)Ljava/awt/Color;
+  public getPunchThroughToBackgroundColor (Ljava/awt/Color;I)Ljava/awt/Color;
+  public getPunchThroughToBackgroundColor (Ljava/awt/Color;ILorg/havi/ui/HVideoDevice;)Ljava/awt/Color;
+  public dispose (Ljava/awt/Color;)V
+class org/havi/ui/HGraphicsDevice org/havi/ui/HScreenDevice
+  protected <init> ()V
+  public getConfigurations ()[Lorg/havi/ui/HGraphicsConfiguration;
+  public getDefaultConfiguration ()Lorg/havi/ui/HGraphicsConfiguration;
+  public getBestConfiguration (Lorg/havi/ui/HGraphicsConfigTemplate;)Lorg/havi/ui/HGraphicsConfiguration;
+  public getBestConfiguration ([Lorg/havi/ui/HGraphicsConfigTemplate;)Lorg/havi/ui/HGraphicsConfiguration;
+  public getCurrentConfiguration ()Lorg/havi/ui/HGraphicsConfiguration;
+  public setGraphicsConfiguration (Lorg/havi/ui/HGraphicsConfiguration;)Z
+class org/havi/ui/HIcon org/havi/ui/HStaticIcon org/havi/ui/HNavigable
+  public <init> ()V
+  public <init> (Ljava/awt/Image;)V
+  public <init> (Ljava/awt/Image;IIII)V
+  public <init> (Ljava/awt/Image;Ljava/awt/Image;IIII)V
+  public static setDefaultLook (Lorg/havi/ui/HGraphicLook;)V
+  public static getDefaultLook ()Lorg/havi/ui/HGraphicLook;
+  public setMove (ILorg/havi/ui/HNavigable;)V
+  public getMove (I)Lorg/havi/ui/HNavigable;
+  public setFocusTraversal (Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;)V
+  public isSelected ()Z
+  public setGainFocusSound (Lorg/havi/ui/HSound;)V
+  public setLoseFocusSound (Lorg/havi/ui/HSound;)V
+  public getGainFocusSound ()Lorg/havi/ui/HSound;
+  public getLoseFocusSound ()Lorg/havi/ui/HSound;
+  public addHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+  public removeHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+  public getNavigationKeys ()[I
+  public processHFocusEvent (Lorg/havi/ui/event/HFocusEvent;)V
+  protected processKeyEvent (Ljava/awt/event/KeyEvent;)V
+class org/havi/ui/HImageEffectMatte java/lang/Object org/havi/ui/HMatte org/havi/ui/HAnimateEffect
+  public <init> ()V
+  public <init> ([Ljava/awt/Image;)V
+  public setMatteData ([Ljava/awt/Image;)V
+  public getMatteData ()[Ljava/awt/Image;
+  public setOffset (Ljava/awt/Point;I)V
+  public getOffset (I)Ljava/awt/Point;
+  public start ()V
+  public stop ()V
+  public isAnimated ()Z
+  public setPosition (I)V
+  public getPosition ()I
+  public setRepeatCount (I)V
+  public getRepeatCount ()I
+  public setDelay (I)V
+  public getDelay ()I
+  public setPlayMode (I)V
+  public getPlayMode ()I
+class org/havi/ui/HImageHints java/lang/Object
+  public <init> ()V
+  public setType (I)V
+  public getType ()I
+  public static NATURAL_IMAGE I = 1
+  public static CARTOON I = 2
+  public static BUSINESS_GRAPHICS I = 3
+  public static LINE_ART I = 4
+class org/havi/ui/HImageMatte java/lang/Object org/havi/ui/HMatte
+  public <init> ()V
+  public <init> (Ljava/awt/Image;)V
+  public setMatteData (Ljava/awt/Image;)V
+  public getMatteData ()Ljava/awt/Image;
+  public setOffset (Ljava/awt/Point;)V
+  public getOffset ()Ljava/awt/Point;
+class org/havi/ui/HInvalidLookException org/havi/ui/HUIException
+  public <init> ()V
+  public <init> (Ljava/lang/String;)V
+interface org/havi/ui/HItemValue java/lang/Object org/havi/ui/HNavigable org/havi/ui/HSelectionInputPreferred
+  public addItemListener (Lorg/havi/ui/event/HItemListener;)V
+  public removeItemListener (Lorg/havi/ui/event/HItemListener;)V
+  public setSelectionSound (Lorg/havi/ui/HSound;)V
+  public getSelectionSound ()Lorg/havi/ui/HSound;
+interface org/havi/ui/HKeyboardInputPreferred java/lang/Object
+  public getEditMode ()Z
+  public setEditMode (Z)V
+  public getType ()I
+  public getValidInput ()[C
+  public processHTextEvent (Lorg/havi/ui/event/HTextEvent;)V
+  public processHKeyEvent (Lorg/havi/ui/event/HKeyEvent;)V
+  public static INPUT_NUMERIC I = 1
+  public static INPUT_ALPHA I = 2
+  public static INPUT_ANY I = 4
+  public static INPUT_CUSTOMIZED I = 8
+class org/havi/ui/HListElement java/lang/Object
+  public <init> (Ljava/lang/String;)V
+  public <init> (Ljava/awt/Image;Ljava/lang/String;)V
+  public getLabel ()Ljava/lang/String;
+  public getIcon ()Ljava/awt/Image;
+  public setLabel (Ljava/lang/String;)V
+  public setIcon (Ljava/awt/Image;)V
+class org/havi/ui/HListGroup org/havi/ui/HVisible org/havi/ui/HItemValue
+  public <init> ()V
+  public <init> ([Lorg/havi/ui/HListElement;)V
+  public <init> ([Lorg/havi/ui/HListElement;IIII)V
+  public setLook (Lorg/havi/ui/HLook;)V
+  public static setDefaultLook (Lorg/havi/ui/HListGroupLook;)V
+  public static getDefaultLook ()Lorg/havi/ui/HListGroupLook;
+  public getListContent ()[Lorg/havi/ui/HListElement;
+  public setListContent ([Lorg/havi/ui/HListElement;)V
+  public addItem (Lorg/havi/ui/HListElement;I)V
+  public addItems ([Lorg/havi/ui/HListElement;I)V
+  public getItem (I)Lorg/havi/ui/HListElement;
+  public getIndex (Lorg/havi/ui/HListElement;)I
+  public getNumItems ()I
+  public removeItem (I)Lorg/havi/ui/HListElement;
+  public removeAllItems ()V
+  public getCurrentIndex ()I
+  public getCurrentItem ()Lorg/havi/ui/HListElement;
+  public setCurrentItem (I)Z
+  public getSelectionIndices ()[I
+  public getSelection ()[Lorg/havi/ui/HListElement;
+  public clearSelection ()V
+  public getNumSelected ()I
+  public getMultiSelection ()Z
+  public setMultiSelection (Z)V
+  public setItemSelected (IZ)V
+  public isItemSelected (I)Z
+  public getScrollPosition ()I
+  public setScrollPosition (I)V
+  public getIconSize ()Ljava/awt/Dimension;
+  public setIconSize (Ljava/awt/Dimension;)V
+  public getLabelSize ()Ljava/awt/Dimension;
+  public setLabelSize (Ljava/awt/Dimension;)V
+  public setMove (ILorg/havi/ui/HNavigable;)V
+  public getMove (I)Lorg/havi/ui/HNavigable;
+  public setFocusTraversal (Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;)V
+  public isSelected ()Z
+  public setGainFocusSound (Lorg/havi/ui/HSound;)V
+  public setLoseFocusSound (Lorg/havi/ui/HSound;)V
+  public getGainFocusSound ()Lorg/havi/ui/HSound;
+  public getLoseFocusSound ()Lorg/havi/ui/HSound;
+  public addHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+  public removeHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+  public getNavigationKeys ()[I
+  public processHFocusEvent (Lorg/havi/ui/event/HFocusEvent;)V
+  public getOrientation ()I
+  public setOrientation (I)V
+  public addItemListener (Lorg/havi/ui/event/HItemListener;)V
+  public removeItemListener (Lorg/havi/ui/event/HItemListener;)V
+  public setSelectionSound (Lorg/havi/ui/HSound;)V
+  public getSelectionSound ()Lorg/havi/ui/HSound;
+  public getSelectionMode ()Z
+  public setSelectionMode (Z)V
+  public processHItemEvent (Lorg/havi/ui/event/HItemEvent;)V
+  public static ITEM_NOT_FOUND I = -1
+  public static ADD_INDEX_END I = -1
+  public static DEFAULT_LABEL_WIDTH I = -1
+  public static DEFAULT_LABEL_HEIGHT I = -2
+  public static DEFAULT_ICON_WIDTH I = -3
+  public static DEFAULT_ICON_HEIGHT I = -4
+class org/havi/ui/HListGroupLook java/lang/Object org/havi/ui/HExtendedLook org/havi/ui/HAdjustableLook
+  public <init> ()V
+  public showLook (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public fillBackground (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public renderBorders (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public renderVisible (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public widgetChanged (Lorg/havi/ui/HVisible;[Lorg/havi/ui/HChangeData;)V
+  public getMinimumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getPreferredSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getMaximumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public isOpaque (Lorg/havi/ui/HVisible;)Z
+  public getInsets (Lorg/havi/ui/HVisible;)Ljava/awt/Insets;
+  public hitTest (Lorg/havi/ui/HOrientable;Ljava/awt/Point;)I
+  public getValue (Lorg/havi/ui/HOrientable;Ljava/awt/Point;)Ljava/lang/Integer;
+  public getElementInsets ()Ljava/awt/Insets;
+  public getNumVisible (Lorg/havi/ui/HVisible;)I
+interface org/havi/ui/HLook java/lang/Object java/lang/Cloneable
+  public showLook (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public widgetChanged (Lorg/havi/ui/HVisible;[Lorg/havi/ui/HChangeData;)V
+  public getMinimumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getPreferredSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getMaximumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public isOpaque (Lorg/havi/ui/HVisible;)Z
+  public getInsets (Lorg/havi/ui/HVisible;)Ljava/awt/Insets;
+interface org/havi/ui/HMatte java/lang/Object
+class org/havi/ui/HMatteException org/havi/ui/HUIException
+  public <init> ()V
+  public <init> (Ljava/lang/String;)V
+interface org/havi/ui/HMatteLayer java/lang/Object
+  public setMatte (Lorg/havi/ui/HMatte;)V
+  public getMatte ()Lorg/havi/ui/HMatte;
+class org/havi/ui/HMultilineEntry org/havi/ui/HSinglelineEntry
+  public <init> ()V
+  public <init> (Ljava/lang/String;IIIIILjava/awt/Font;Ljava/awt/Color;)V
+  public <init> (IIIII)V
+  public <init> (Ljava/lang/String;ILjava/awt/Font;Ljava/awt/Color;)V
+  public <init> (I)V
+  public static setDefaultLook (Lorg/havi/ui/HMultilineEntryLook;)V
+  public static getDefaultLook ()Lorg/havi/ui/HSinglelineEntryLook;
+  public setLook (Lorg/havi/ui/HLook;)V
+  public caretNextLine ()V
+  public caretPreviousLine ()V
+class org/havi/ui/HMultilineEntryLook org/havi/ui/HSinglelineEntryLook
+  public <init> ()V
+  public fillBackground (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public renderBorders (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public renderVisible (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public showLook (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public widgetChanged (Lorg/havi/ui/HVisible;[Lorg/havi/ui/HChangeData;)V
+  public getMinimumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getPreferredSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getMaximumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public isOpaque (Lorg/havi/ui/HVisible;)Z
+  public getInsets (Lorg/havi/ui/HVisible;)Ljava/awt/Insets;
+  public getCaretPositionNextLine (Lorg/havi/ui/HVisible;)I
+  public getCaretPositionPreviousLine (Lorg/havi/ui/HVisible;)I
+  public getCaretCharPositionForLine (Lorg/havi/ui/HVisible;I)I
+  public getVisibleSoftLineBreakPositions (Lorg/havi/ui/HVisible;)[I
+  public getSoftLineBreakPositions (Lorg/havi/ui/HVisible;)[I
+interface org/havi/ui/HNavigable java/lang/Object org/havi/ui/HNavigationInputPreferred
+  public setMove (ILorg/havi/ui/HNavigable;)V
+  public getMove (I)Lorg/havi/ui/HNavigable;
+  public setFocusTraversal (Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;)V
+  public isSelected ()Z
+  public setGainFocusSound (Lorg/havi/ui/HSound;)V
+  public setLoseFocusSound (Lorg/havi/ui/HSound;)V
+  public getGainFocusSound ()Lorg/havi/ui/HSound;
+  public getLoseFocusSound ()Lorg/havi/ui/HSound;
+  public addHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+  public removeHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+class org/havi/ui/HNavigableHelper java/lang/Object
+  public <init> (Lorg/havi/ui/HVisible;)V
+  public setMove (ILorg/havi/ui/HNavigable;)V
+  public getMove (I)Lorg/havi/ui/HNavigable;
+  public setFocusTraversal (Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;)V
+  public isSelected ()Z
+  public setGainFocusSound (Lorg/havi/ui/HSound;)V
+  public setLoseFocusSound (Lorg/havi/ui/HSound;)V
+  public getGainFocusSound ()Lorg/havi/ui/HSound;
+  public getLoseFocusSound ()Lorg/havi/ui/HSound;
+  public addHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+  public removeHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+  public getNavigationKeys ()[I
+  public processHFocusEvent (Lorg/havi/ui/event/HFocusEvent;)I
+  public processKeyEvent (Ljava/awt/event/KeyEvent;)Z
+interface org/havi/ui/HNavigationInputPreferred java/lang/Object
+  public getNavigationKeys ()[I
+  public processHFocusEvent (Lorg/havi/ui/event/HFocusEvent;)V
+interface org/havi/ui/HNoInputPreferred java/lang/Object
+interface org/havi/ui/HOrientable java/lang/Object
+  public getOrientation ()I
+  public setOrientation (I)V
+  public static ORIENT_LEFT_TO_RIGHT I = 0
+  public static ORIENT_RIGHT_TO_LEFT I = 1
+  public static ORIENT_TOP_TO_BOTTOM I = 2
+  public static ORIENT_BOTTOM_TO_TOP I = 3
+class org/havi/ui/HPermissionDeniedException java/lang/Exception
+  public <init> ()V
+  public <init> (Ljava/lang/String;)V
+class org/havi/ui/HRange org/havi/ui/HStaticRange org/havi/ui/HNavigable
+  public <init> ()V
+  public <init> (IIIIIIII)V
+  public <init> (IIII)V
+  public static setDefaultLook (Lorg/havi/ui/HRangeLook;)V
+  public static getDefaultLook ()Lorg/havi/ui/HRangeLook;
+  public setMove (ILorg/havi/ui/HNavigable;)V
+  public getMove (I)Lorg/havi/ui/HNavigable;
+  public setFocusTraversal (Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;)V
+  public isSelected ()Z
+  public setGainFocusSound (Lorg/havi/ui/HSound;)V
+  public setLoseFocusSound (Lorg/havi/ui/HSound;)V
+  public getGainFocusSound ()Lorg/havi/ui/HSound;
+  public getLoseFocusSound ()Lorg/havi/ui/HSound;
+  public addHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+  public removeHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+  public getNavigationKeys ()[I
+  public processHFocusEvent (Lorg/havi/ui/event/HFocusEvent;)V
+class org/havi/ui/HRangeLook java/lang/Object org/havi/ui/HExtendedLook org/havi/ui/HAdjustableLook
+  public <init> ()V
+  public fillBackground (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public renderBorders (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public renderVisible (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public showLook (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public widgetChanged (Lorg/havi/ui/HVisible;[Lorg/havi/ui/HChangeData;)V
+  public getMinimumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getPreferredSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getMaximumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public isOpaque (Lorg/havi/ui/HVisible;)Z
+  public getInsets (Lorg/havi/ui/HVisible;)Ljava/awt/Insets;
+  public hitTest (Lorg/havi/ui/HOrientable;Ljava/awt/Point;)I
+  public getValue (Lorg/havi/ui/HOrientable;Ljava/awt/Point;)Ljava/lang/Integer;
+class org/havi/ui/HRangeValue org/havi/ui/HRange org/havi/ui/HAdjustmentValue
+  public <init> ()V
+  public <init> (IIIIIIII)V
+  public <init> (IIII)V
+  public static setDefaultLook (Lorg/havi/ui/HRangeLook;)V
+  public static getDefaultLook ()Lorg/havi/ui/HRangeLook;
+  public setMove (ILorg/havi/ui/HNavigable;)V
+  public getMove (I)Lorg/havi/ui/HNavigable;
+  public setFocusTraversal (Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;)V
+  public isSelected ()Z
+  public setGainFocusSound (Lorg/havi/ui/HSound;)V
+  public setLoseFocusSound (Lorg/havi/ui/HSound;)V
+  public getGainFocusSound ()Lorg/havi/ui/HSound;
+  public getLoseFocusSound ()Lorg/havi/ui/HSound;
+  public addHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+  public removeHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+  public getNavigationKeys ()[I
+  public processHFocusEvent (Lorg/havi/ui/event/HFocusEvent;)V
+  public setUnitIncrement (I)V
+  public getUnitIncrement ()I
+  public setBlockIncrement (I)V
+  public getBlockIncrement ()I
+  public addAdjustmentListener (Lorg/havi/ui/event/HAdjustmentListener;)V
+  public removeAdjustmentListener (Lorg/havi/ui/event/HAdjustmentListener;)V
+  public setAdjustmentSound (Lorg/havi/ui/HSound;)V
+  public getAdjustmentSound ()Lorg/havi/ui/HSound;
+  public getAdjustMode ()Z
+  public setAdjustMode (Z)V
+  public processHAdjustmentEvent (Lorg/havi/ui/event/HAdjustmentEvent;)V
+class org/havi/ui/HScene java/awt/Container org/havi/ui/HComponentOrdering
+  protected <init> ()V
+  public getXletContext ()Lorg/videolan/BDJXletContext;
+  public paint (Ljava/awt/Graphics;)V
+  public isDoubleBuffered ()Z
+  public isOpaque ()Z
+  public getComponentZOrder (Ljava/awt/Component;)I
+  public setComponentZOrder (Ljava/awt/Component;I)V
+  public addBefore (Ljava/awt/Component;Ljava/awt/Component;)Ljava/awt/Component;
+  public addAfter (Ljava/awt/Component;Ljava/awt/Component;)Ljava/awt/Component;
+  public popToFront (Ljava/awt/Component;)Z
+  public pushToBack (Ljava/awt/Component;)Z
+  public pop (Ljava/awt/Component;)Z
+  public push (Ljava/awt/Component;)Z
+  public popInFrontOf (Ljava/awt/Component;Ljava/awt/Component;)Z
+  public pushBehind (Ljava/awt/Component;Ljava/awt/Component;)Z
+  public addWindowListener (Ljava/awt/event/WindowListener;)V
+  public removeWindowListener (Ljava/awt/event/WindowListener;)V
+  protected processWindowEvent (Ljava/awt/event/WindowEvent;)V
+  public getFocusOwner ()Ljava/awt/Component;
+  public dispose ()V
+  protected disposeImpl ()V
+  public addShortcut (ILorg/havi/ui/HActionable;)Z
+  public removeShortcut (I)V
+  public getShortcutComponent (I)Lorg/havi/ui/HActionable;
+  public enableShortcuts (Z)V
+  public isEnableShortcuts ()Z
+  public getShortcutKeycode (Lorg/havi/ui/HActionable;)I
+  public getAllShortcutKeycodes ()[I
+  public getPixelCoordinatesHScreenRectangle (Ljava/awt/Rectangle;)Lorg/havi/ui/HScreenRectangle;
+  public getSceneTemplate ()Lorg/havi/ui/HSceneTemplate;
+  public setActive (Z)V
+  public setKeyEvents (Lorg/havi/ui/event/HEventGroup;)V
+  public getKeyEvents ()Lorg/havi/ui/event/HEventGroup;
+  public setVisible (Z)V
+  public getBackgroundMode ()I
+  public setBackgroundMode (I)V
+  public setBackgroundImage (Ljava/awt/Image;)V
+  public getBackgroundImage ()Ljava/awt/Image;
+  public setRenderMode (I)Z
+  public getRenderMode ()I
+  public static IMAGE_NONE I = 0
+  public static IMAGE_STRETCH I = 1
+  public static IMAGE_CENTER I = 2
+  public static IMAGE_TILE I = 3
+  public static NO_BACKGROUND_FILL I = 0
+  public static BACKGROUND_FILL I = 1
+class org/havi/ui/HSceneFactory java/lang/Object
+  public static getInstance ()Lorg/havi/ui/HSceneFactory;
+  public getBestSceneTemplate (Lorg/havi/ui/HSceneTemplate;)Lorg/havi/ui/HSceneTemplate;
+  public getBestScene (Lorg/havi/ui/HSceneTemplate;)Lorg/havi/ui/HScene;
+  public resizeScene (Lorg/havi/ui/HScene;Lorg/havi/ui/HSceneTemplate;)Lorg/havi/ui/HSceneTemplate;
+  public getDefaultHScene (Lorg/havi/ui/HScreen;)Lorg/havi/ui/HScene;
+  public getDefaultHScene ()Lorg/havi/ui/HScene;
+  public getFullScreenScene (Lorg/havi/ui/HGraphicsDevice;)Lorg/havi/ui/HScene;
+  public dispose (Lorg/havi/ui/HScene;)V
+  public dispose ()V
+class org/havi/ui/HSceneTemplate java/lang/Object
+  public <init> ()V
+  public setPreference (ILjava/lang/Object;I)V
+  public getPreferenceObject (I)Ljava/lang/Object;
+  public getPreferencePriority (I)I
+  public static REQUIRED I = 1
+  public static PREFERRED I = 2
+  public static UNNECESSARY I = 3
+  public static LARGEST_PIXEL_DIMENSION Ljava/awt/Dimension;
+  public static GRAPHICS_CONFIGURATION I = 0
+  public static SCENE_PIXEL_DIMENSION I = 1
+  public static SCENE_PIXEL_LOCATION I = 2
+  public static SCENE_SCREEN_DIMENSION I = 4
+  public static SCENE_SCREEN_LOCATION I = 8
+class org/havi/ui/HScreen java/lang/Object
+  public static getHScreens ()[Lorg/havi/ui/HScreen;
+  public static getDefaultHScreen ()Lorg/havi/ui/HScreen;
+  public getHVideoDevices ()[Lorg/havi/ui/HVideoDevice;
+  public getDefaultHVideoDevice ()Lorg/havi/ui/HVideoDevice;
+  public getBestConfiguration ([Lorg/havi/ui/HVideoConfigTemplate;)Lorg/havi/ui/HVideoConfiguration;
+  public getHGraphicsDevices ()[Lorg/havi/ui/HGraphicsDevice;
+  public getDefaultHGraphicsDevice ()Lorg/havi/ui/HGraphicsDevice;
+  public getBestConfiguration ([Lorg/havi/ui/HGraphicsConfigTemplate;)Lorg/havi/ui/HGraphicsConfiguration;
+  public getHBackgroundDevices ()[Lorg/havi/ui/HBackgroundDevice;
+  public getDefaultHBackgroundDevice ()Lorg/havi/ui/HBackgroundDevice;
+  public getBestConfiguration ([Lorg/havi/ui/HBackgroundConfigTemplate;)Lorg/havi/ui/HBackgroundConfiguration;
+  public getCoherentScreenConfigurations ([Lorg/havi/ui/HScreenConfigTemplate;)[Lorg/havi/ui/HScreenConfiguration;
+  public setCoherentScreenConfigurations ([Lorg/havi/ui/HScreenConfiguration;)Z
+abstract org/havi/ui/HScreenConfigTemplate java/lang/Object
+  public setPreference (II)V
+  public setPreference (ILjava/lang/Object;I)V
+  public getPreferencePriority (I)I
+  public getPreferenceObject (I)Ljava/lang/Object;
+  protected getPreferenceCount ()I
+  protected getPreferenceObjectCount ()I
+  protected getPreferenceIndex (I)I
+  protected getPreferenceObjectIndex (I)I
+  protected equals (Ljava/lang/Object;Ljava/lang/Object;)Z
+  protected matchPreference (IZ)I
+  protected matchPreference (ILorg/havi/ui/HScreenConfiguration;)I
+  protected match (Lorg/havi/ui/HScreenConfiguration;)I
+  public static REQUIRED I = 1
+  public static PREFERRED I = 2
+  public static DONT_CARE I = 3
+  public static PREFERRED_NOT I = 4
+  public static REQUIRED_NOT I = 5
+  public static ZERO_BACKGROUND_IMPACT I = 1
+  public static ZERO_GRAPHICS_IMPACT I = 2
+  public static ZERO_VIDEO_IMPACT I = 3
+  public static INTERLACED_DISPLAY I = 4
+  public static FLICKER_FILTERING I = 5
+  public static VIDEO_GRAPHICS_PIXEL_ALIGNED I = 6
+  public static PIXEL_ASPECT_RATIO I = 7
+  public static PIXEL_RESOLUTION I = 8
+  public static SCREEN_RECTANGLE I = 9
+abstract org/havi/ui/HScreenConfiguration java/lang/Object
+  public convertTo (Lorg/havi/ui/HScreenConfiguration;Ljava/awt/Point;)Ljava/awt/Point;
+  public getFlickerFilter ()Z
+  public getInterlaced ()Z
+  public getPixelAspectRatio ()Ljava/awt/Dimension;
+  public getPixelResolution ()Ljava/awt/Dimension;
+  public getScreenArea ()Lorg/havi/ui/HScreenRectangle;
+  public getOffset (Lorg/havi/ui/HScreenConfiguration;)Ljava/awt/Dimension;
+class org/havi/ui/HScreenDevice java/lang/Object org/davic/resources/ResourceProxy org/davic/resources/ResourceServer
+  protected isProfile5 ()Z
+  protected isProfile6 ()Z
+  public getIDstring ()Ljava/lang/String;
+  public addScreenConfigurationListener (Lorg/havi/ui/event/HScreenConfigurationListener;)V
+  public addScreenConfigurationListener (Lorg/havi/ui/event/HScreenConfigurationListener;Lorg/havi/ui/HScreenConfigTemplate;)V
+  public removeScreenConfigurationListener (Lorg/havi/ui/event/HScreenConfigurationListener;)V
+  public getScreenAspectRatio ()Ljava/awt/Dimension;
+  public reserveDevice (Lorg/davic/resources/ResourceClient;)Z
+  public releaseDevice ()V
+  public getClient ()Lorg/davic/resources/ResourceClient;
+  public addResourceStatusEventListener (Lorg/davic/resources/ResourceStatusListener;)V
+  public removeResourceStatusEventListener (Lorg/davic/resources/ResourceStatusListener;)V
+  protected reportScreenConfigurationEvent (Lorg/havi/ui/event/HScreenConfigurationEvent;)V
+  protected testRight ()V
+class org/havi/ui/HScreenDimension java/lang/Object
+  public <init> (FF)V
+  public setSize (FF)V
+  public toString ()Ljava/lang/String;
+  public width F
+  public height F
+class org/havi/ui/HScreenPoint java/lang/Object
+  public <init> (FF)V
+  public setLocation (FF)V
+  public hashCode ()I
+  public equals (Ljava/lang/Object;)Z
+  public toString ()Ljava/lang/String;
+  public x F
+  public y F
+class org/havi/ui/HScreenRectangle java/lang/Object
+  public <init> (FFFF)V
+  public setLocation (FF)V
+  public setSize (FF)V
+  public hashCode ()I
+  public equals (Ljava/lang/Object;)Z
+  public toString ()Ljava/lang/String;
+  public x F
+  public y F
+  public width F
+  public height F
+interface org/havi/ui/HSelectionInputPreferred java/lang/Object org/havi/ui/HOrientable
+  public getSelectionMode ()Z
+  public setSelectionMode (Z)V
+  public processHItemEvent (Lorg/havi/ui/event/HItemEvent;)V
+class org/havi/ui/HSinglelineEntry org/havi/ui/HVisible org/havi/ui/HTextValue
+  public <init> ()V
+  public <init> (Ljava/lang/String;IIIIILjava/awt/Font;Ljava/awt/Color;)V
+  public <init> (IIIII)V
+  public <init> (Ljava/lang/String;ILjava/awt/Font;Ljava/awt/Color;)V
+  public <init> (I)V
+  public setTextContent (Ljava/lang/String;I)V
+  public getTextContent (I)Ljava/lang/String;
+  public getCaretCharPosition ()I
+  public setCaretCharPosition (I)I
+  public setType (I)V
+  public setValidInput ([C)V
+  public echoCharIsSet ()Z
+  public getEchoChar ()C
+  public setEchoChar (C)V
+  public static setDefaultLook (Lorg/havi/ui/HSinglelineEntryLook;)V
+  public static getDefaultLook ()Lorg/havi/ui/HSinglelineEntryLook;
+  public setLook (Lorg/havi/ui/HLook;)V
+  public insertChar (C)Z
+  public deletePreviousChar ()Z
+  public deleteNextChar ()Z
+  public caretNextCharacter ()V
+  public caretPreviousCharacter ()V
+  public setMaxChars (I)V
+  public getMaxChars ()I
+  public setMove (ILorg/havi/ui/HNavigable;)V
+  public getMove (I)Lorg/havi/ui/HNavigable;
+  public setFocusTraversal (Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;)V
+  public isSelected ()Z
+  public setGainFocusSound (Lorg/havi/ui/HSound;)V
+  public setLoseFocusSound (Lorg/havi/ui/HSound;)V
+  public getGainFocusSound ()Lorg/havi/ui/HSound;
+  public getLoseFocusSound ()Lorg/havi/ui/HSound;
+  public addHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+  public removeHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+  public getNavigationKeys ()[I
+  public processHFocusEvent (Lorg/havi/ui/event/HFocusEvent;)V
+  public addHKeyListener (Lorg/havi/ui/event/HKeyListener;)V
+  public removeHKeyListener (Lorg/havi/ui/event/HKeyListener;)V
+  public addHTextListener (Lorg/havi/ui/event/HTextListener;)V
+  public removeHTextListener (Lorg/havi/ui/event/HTextListener;)V
+  public getEditMode ()Z
+  public setEditMode (Z)V
+  public getType ()I
+  public getValidInput ()[C
+  public processHTextEvent (Lorg/havi/ui/event/HTextEvent;)V
+  public processHKeyEvent (Lorg/havi/ui/event/HKeyEvent;)V
+class org/havi/ui/HSinglelineEntryLook java/lang/Object org/havi/ui/HExtendedLook
+  public <init> ()V
+  public fillBackground (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public renderBorders (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public renderVisible (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public showLook (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public widgetChanged (Lorg/havi/ui/HVisible;[Lorg/havi/ui/HChangeData;)V
+  public getMinimumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getPreferredSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getMaximumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public isOpaque (Lorg/havi/ui/HVisible;)Z
+  public getInsets (Lorg/havi/ui/HVisible;)Ljava/awt/Insets;
+class org/havi/ui/HSound java/lang/Object
+  public <init> ()V
+  public load (Ljava/lang/String;)V
+  public load (Ljava/net/URL;)V
+  public set ([B)V
+  public play ()V
+  public stop ()V
+  public loop ()V
+  public dispose ()V
+interface org/havi/ui/HState java/lang/Object
+  public static FOCUSED_STATE_BIT I = 1
+  public static ACTIONED_STATE_BIT I = 2
+  public static DISABLED_STATE_BIT I = 4
+  public static FIRST_STATE I = 128
+  public static NORMAL_STATE I = 128
+  public static FOCUSED_STATE I = 129
+  public static ACTIONED_STATE I = 130
+  public static ACTIONED_FOCUSED_STATE I = 131
+  public static DISABLED_STATE I = 132
+  public static DISABLED_FOCUSED_STATE I = 133
+  public static DISABLED_ACTIONED_STATE I = 134
+  public static DISABLED_ACTIONED_FOCUSED_STATE I = 135
+  public static ALL_STATES I = 7
+  public static LAST_STATE I = 135
+class org/havi/ui/HStaticAnimation org/havi/ui/HVisible org/havi/ui/HNoInputPreferred org/havi/ui/HAnimateEffect
+  public <init> ()V
+  public <init> ([Ljava/awt/Image;IIIIIII)V
+  public <init> ([Ljava/awt/Image;III)V
+  public setLook (Lorg/havi/ui/HLook;)V
+  public static setDefaultLook (Lorg/havi/ui/HAnimateLook;)V
+  public static getDefaultLook ()Lorg/havi/ui/HAnimateLook;
+  public start ()V
+  public stop ()V
+  public isAnimated ()Z
+  public setPosition (I)V
+  public getPosition ()I
+  public setRepeatCount (I)V
+  public getRepeatCount ()I
+  public setDelay (I)V
+  public getDelay ()I
+  public setPlayMode (I)V
+  public getPlayMode ()I
+class org/havi/ui/HStaticIcon org/havi/ui/HVisible org/havi/ui/HNoInputPreferred
+  public <init> ()V
+  public <init> (Ljava/awt/Image;IIII)V
+  public <init> (Ljava/awt/Image;)V
+  public setLook (Lorg/havi/ui/HLook;)V
+  public static setDefaultLook (Lorg/havi/ui/HGraphicLook;)V
+  public static getDefaultLook ()Lorg/havi/ui/HGraphicLook;
+class org/havi/ui/HStaticRange org/havi/ui/HVisible org/havi/ui/HNoInputPreferred org/havi/ui/HOrientable
+  public <init> ()V
+  public <init> (IIII)V
+  public <init> (IIIIIIII)V
+  public setLook (Lorg/havi/ui/HLook;)V
+  public static setDefaultLook (Lorg/havi/ui/HRangeLook;)V
+  public static getDefaultLook ()Lorg/havi/ui/HRangeLook;
+  public getOrientation ()I
+  public setOrientation (I)V
+  public setRange (II)Z
+  public getMinValue ()I
+  public getMaxValue ()I
+  public setValue (I)V
+  public getValue ()I
+  public setThumbOffsets (II)V
+  public getThumbMinOffset ()I
+  public getThumbMaxOffset ()I
+  public setBehavior (I)V
+  public getBehavior ()I
+  public static SLIDER_BEHAVIOR I = 0
+  public static SCROLLBAR_BEHAVIOR I = 1
+class org/havi/ui/HStaticText org/havi/ui/HVisible org/havi/ui/HNoInputPreferred
+  public <init> ()V
+  public <init> (Ljava/lang/String;IIII)V
+  public <init> (Ljava/lang/String;IIIILjava/awt/Font;Ljava/awt/Color;Ljava/awt/Color;Lorg/havi/ui/HTextLayoutManager;)V
+  public <init> (Ljava/lang/String;)V
+  public <init> (Ljava/lang/String;Ljava/awt/Font;Ljava/awt/Color;Ljava/awt/Color;Lorg/havi/ui/HTextLayoutManager;)V
+  public setLook (Lorg/havi/ui/HLook;)V
+  public static setDefaultLook (Lorg/havi/ui/HTextLook;)V
+  public static getDefaultLook ()Lorg/havi/ui/HTextLook;
+class org/havi/ui/HStillImageBackgroundConfiguration org/havi/ui/HBackgroundConfiguration
+  protected <init> ()V
+  protected <init> (Lorg/havi/ui/HBackgroundConfigTemplate;Ljava/awt/Color;)V
+  public displayImage (Lorg/havi/ui/HBackgroundImage;)V
+  public displayImage (Lorg/havi/ui/HBackgroundImage;Lorg/havi/ui/HScreenRectangle;)V
+  protected getImage ()Lorg/havi/ui/HBackgroundImage;
+  protected getRectangle ()Lorg/havi/ui/HScreenRectangle;
+interface org/havi/ui/HSwitchable java/lang/Object org/havi/ui/HActionable
+  public getSwitchableState ()Z
+  public setSwitchableState (Z)V
+  public setUnsetActionSound (Lorg/havi/ui/HSound;)V
+  public getUnsetActionSound ()Lorg/havi/ui/HSound;
+class org/havi/ui/HText org/havi/ui/HStaticText org/havi/ui/HNavigable
+  public <init> ()V
+  public <init> (Ljava/lang/String;)V
+  public <init> (Ljava/lang/String;Ljava/lang/String;)V
+  public <init> (Ljava/lang/String;IIII)V
+  public <init> (Ljava/lang/String;Ljava/lang/String;IIII)V
+  public <init> (Ljava/lang/String;Ljava/awt/Font;Ljava/awt/Color;Ljava/awt/Color;Lorg/havi/ui/HTextLayoutManager;)V
+  public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/awt/Font;Ljava/awt/Color;Ljava/awt/Color;Lorg/havi/ui/HTextLayoutManager;)V
+  public <init> (Ljava/lang/String;IIIILjava/awt/Font;Ljava/awt/Color;Ljava/awt/Color;Lorg/havi/ui/HTextLayoutManager;)V
+  public <init> (Ljava/lang/String;Ljava/lang/String;IIIILjava/awt/Font;Ljava/awt/Color;Ljava/awt/Color;Lorg/havi/ui/HTextLayoutManager;)V
+  public setMove (ILorg/havi/ui/HNavigable;)V
+  public getMove (I)Lorg/havi/ui/HNavigable;
+  public setFocusTraversal (Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;Lorg/havi/ui/HNavigable;)V
+  public isSelected ()Z
+  public setGainFocusSound (Lorg/havi/ui/HSound;)V
+  public setLoseFocusSound (Lorg/havi/ui/HSound;)V
+  public getGainFocusSound ()Lorg/havi/ui/HSound;
+  public getLoseFocusSound ()Lorg/havi/ui/HSound;
+  public addHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+  public removeHFocusListener (Lorg/havi/ui/event/HFocusListener;)V
+  public getNavigationKeys ()[I
+  public processHFocusEvent (Lorg/havi/ui/event/HFocusEvent;)V
+  protected processKeyEvent (Ljava/awt/event/KeyEvent;)V
+  public static setDefaultLook (Lorg/havi/ui/HTextLook;)V
+  public static getDefaultLook ()Lorg/havi/ui/HTextLook;
+class org/havi/ui/HTextButton org/havi/ui/HText org/havi/ui/HActionable
+  public <init> ()V
+  public <init> (Ljava/lang/String;IIII)V
+  public <init> (Ljava/lang/String;IIIILjava/awt/Font;Ljava/awt/Color;Ljava/awt/Color;Lorg/havi/ui/HTextLayoutManager;)V
+  public <init> (Ljava/lang/String;)V
+  public <init> (Ljava/lang/String;Ljava/awt/Font;Ljava/awt/Color;Ljava/awt/Color;Lorg/havi/ui/HTextLayoutManager;)V
+  public static setDefaultLook (Lorg/havi/ui/HTextLook;)V
+  public static getDefaultLook ()Lorg/havi/ui/HTextLook;
+  public addHActionListener (Lorg/havi/ui/event/HActionListener;)V
+  public removeHActionListener (Lorg/havi/ui/event/HActionListener;)V
+  public setActionCommand (Ljava/lang/String;)V
+  public setActionSound (Lorg/havi/ui/HSound;)V
+  public getActionSound ()Lorg/havi/ui/HSound;
+  public processHActionEvent (Lorg/havi/ui/event/HActionEvent;)V
+  public getActionCommand ()Ljava/lang/String;
+  protected processKeyEvent (Ljava/awt/event/KeyEvent;)V
+interface org/havi/ui/HTextLayoutManager java/lang/Object
+  public render (Ljava/lang/String;Ljava/awt/Graphics;Lorg/havi/ui/HVisible;Ljava/awt/Insets;)V
+class org/havi/ui/HTextLook java/lang/Object org/havi/ui/HExtendedLook
+  public <init> ()V
+  public fillBackground (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public renderBorders (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public renderVisible (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public showLook (Ljava/awt/Graphics;Lorg/havi/ui/HVisible;I)V
+  public widgetChanged (Lorg/havi/ui/HVisible;[Lorg/havi/ui/HChangeData;)V
+  public getMinimumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getPreferredSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public getMaximumSize (Lorg/havi/ui/HVisible;)Ljava/awt/Dimension;
+  public isOpaque (Lorg/havi/ui/HVisible;)Z
+  public getInsets (Lorg/havi/ui/HVisible;)Ljava/awt/Insets;
+interface org/havi/ui/HTextValue java/lang/Object org/havi/ui/HNavigable org/havi/ui/HKeyboardInputPreferred
+  public addHKeyListener (Lorg/havi/ui/event/HKeyListener;)V
+  public removeHKeyListener (Lorg/havi/ui/event/HKeyListener;)V
+  public addHTextListener (Lorg/havi/ui/event/HTextListener;)V
+  public removeHTextListener (Lorg/havi/ui/event/HTextListener;)V
+class org/havi/ui/HToggleButton org/havi/ui/HGraphicButton org/havi/ui/HSwitchable
+  public <init> ()V
+  public <init> (Ljava/awt/Image;IIII)V
+  public <init> (Ljava/awt/Image;)V
+  public <init> (Ljava/awt/Image;IIIIZ)V
+  public <init> (Ljava/awt/Image;Ljava/awt/Image;Ljava/awt/Image;Ljava/awt/Image;IIIIZ)V
+  public <init> (Ljava/awt/Image;Ljava/awt/Image;Ljava/awt/Image;Ljava/awt/Image;Z)V
+  public <init> (Ljava/awt/Image;IIIIZLorg/havi/ui/HToggleGroup;)V
+  public <init> (Ljava/awt/Image;ZLorg/havi/ui/HToggleGroup;)V
+  public <init> (Ljava/awt/Image;Ljava/awt/Image;Ljava/awt/Image;Ljava/awt/Image;IIIIZLorg/havi/ui/HToggleGroup;)V
+  public <init> (Ljava/awt/Image;Ljava/awt/Image;Ljava/awt/Image;Ljava/awt/Image;ZLorg/havi/ui/HToggleGroup;)V
+  public setToggleGroup (Lorg/havi/ui/HToggleGroup;)V
+  public getToggleGroup ()Lorg/havi/ui/HToggleGroup;
+  public removeToggleGroup ()V
+  public static setDefaultLook (Lorg/havi/ui/HGraphicLook;)V
+  public static getDefaultLook ()Lorg/havi/ui/HGraphicLook;
+  public getSwitchableState ()Z
+  public setSwitchableState (Z)V
+  public setUnsetActionSound (Lorg/havi/ui/HSound;)V
+  public getUnsetActionSound ()Lorg/havi/ui/HSound;
+class org/havi/ui/HToggleGroup java/lang/Object
+  public <init> ()V
+  public getCurrent ()Lorg/havi/ui/HToggleButton;
+  public setCurrent (Lorg/havi/ui/HToggleButton;)V
+  public setForcedSelection (Z)V
+  public getForcedSelection ()Z
+  public setEnabled (Z)V
+  public isEnabled ()Z
+  protected add (Lorg/havi/ui/HToggleButton;)V
+  protected remove (Lorg/havi/ui/HToggleButton;)V
+class org/havi/ui/HUIException java/lang/Exception
+  public <init> ()V
+  public <init> (Ljava/lang/String;)V
+interface org/havi/ui/HVersion java/lang/Object
+  public static HAVI_SPECIFICATION_VENDOR Ljava/lang/String; = havi.specification.vendor
+  public static HAVI_SPECIFICATION_NAME Ljava/lang/String; = havi.specification.name
+  public static HAVI_SPECIFICATION_VERSION Ljava/lang/String; = havi.specification.version
+  public static HAVI_IMPLEMENTATION_VENDOR Ljava/lang/String; = havi.implementation.vendor
+  public static HAVI_IMPLEMENTATION_VERSION Ljava/lang/String; = havi.implementation.version
+  public static HAVI_IMPLEMENTATION_NAME Ljava/lang/String; = havi.implementation.name
+class org/havi/ui/HVideoComponent org/havi/ui/HComponent
+  protected <init> ()V
+  public getVideoDevice ()Lorg/havi/ui/HVideoDevice;
+  public addOnScreenLocationModifiedListener (Lorg/havi/ui/event/HScreenLocationModifiedListener;)V
+  public removeOnScreenLocationModifiedListener (Lorg/havi/ui/event/HScreenLocationModifiedListener;)V
+class org/havi/ui/HVideoConfigTemplate org/havi/ui/HScreenConfigTemplate
+  public <init> ()V
+  public isConfigSupported (Lorg/havi/ui/HVideoConfiguration;)Z
+  protected getPreferenceCount ()I
+  protected getPreferenceObjectCount ()I
+  protected getPreferenceIndex (I)I
+  protected getPreferenceObjectIndex (I)I
+  public static GRAPHICS_MIXING I = 15
+  public static KEEP_RESOLUTION I = 16
+class org/havi/ui/HVideoConfiguration org/havi/ui/HScreenConfiguration
+  protected <init> ()V
+  public getDevice ()Lorg/havi/ui/HVideoDevice;
+  public getConfigTemplate ()Lorg/havi/ui/HVideoConfigTemplate;
+class org/havi/ui/HVideoDevice org/havi/ui/HScreenDevice
+  protected <init> ()V
+  public getConfigurations ()[Lorg/havi/ui/HVideoConfiguration;
+  public getDefaultConfiguration ()Lorg/havi/ui/HVideoConfiguration;
+  public getBestConfiguration (Lorg/havi/ui/HVideoConfigTemplate;)Lorg/havi/ui/HVideoConfiguration;
+  public getBestConfiguration ([Lorg/havi/ui/HVideoConfigTemplate;)Lorg/havi/ui/HVideoConfiguration;
+  public getCurrentConfiguration ()Lorg/havi/ui/HVideoConfiguration;
+  public setVideoConfiguration (Lorg/havi/ui/HVideoConfiguration;)Z
+  public getVideoSource ()Ljava/lang/Object;
+  public getVideoController ()Ljava/lang/Object;
+  public static NOT_CONTRIBUTING Lorg/havi/ui/HVideoConfiguration;
+class org/havi/ui/HVisible org/havi/ui/HComponent org/havi/ui/HState
+  public <init> ()V
+  public <init> (Lorg/havi/ui/HLook;)V
+  public <init> (Lorg/havi/ui/HLook;IIII)V
+  public isFocusTraversable ()Z
+  public paint (Ljava/awt/Graphics;)V
+  public update (Ljava/awt/Graphics;)V
+  public setTextContent (Ljava/lang/String;I)V
+  public setGraphicContent (Ljava/awt/Image;I)V
+  public setAnimateContent ([Ljava/awt/Image;I)V
+  public setContent (Ljava/lang/Object;I)V
+  public getTextContent (I)Ljava/lang/String;
+  public getGraphicContent (I)Ljava/awt/Image;
+  public getAnimateContent (I)[Ljava/awt/Image;
+  public getContent (I)Ljava/lang/Object;
+  public setLook (Lorg/havi/ui/HLook;)V
+  public getLook ()Lorg/havi/ui/HLook;
+  public getPreferredSize ()Ljava/awt/Dimension;
+  public getMaximumSize ()Ljava/awt/Dimension;
+  public getMinimumSize ()Ljava/awt/Dimension;
+  public requestFocus ()V
+  protected setInteractionState (I)V
+  public getInteractionState ()I
+  public setTextLayoutManager (Lorg/havi/ui/HTextLayoutManager;)V
+  public getTextLayoutManager ()Lorg/havi/ui/HTextLayoutManager;
+  public getBackgroundMode ()I
+  public setBackgroundMode (I)V
+  public isOpaque ()Z
+  public setDefaultSize (Ljava/awt/Dimension;)V
+  public getDefaultSize ()Ljava/awt/Dimension;
+  public getLookData (Ljava/lang/Object;)Ljava/lang/Object;
+  public setLookData (Ljava/lang/Object;Ljava/lang/Object;)V
+  public setHorizontalAlignment (I)V
+  public setVerticalAlignment (I)V
+  public getHorizontalAlignment ()I
+  public getVerticalAlignment ()I
+  public setResizeMode (I)V
+  public getResizeMode ()I
+  public setEnabled (Z)V
+  public setBordersEnabled (Z)V
+  public getBordersEnabled ()Z
+  public static HALIGN_LEFT I = 0
+  public static HALIGN_CENTER I = 1
+  public static HALIGN_RIGHT I = 2
+  public static HALIGN_JUSTIFY I = 3
+  public static VALIGN_TOP I = 0
+  public static VALIGN_CENTER I = 4
+  public static VALIGN_BOTTOM I = 8
+  public static VALIGN_JUSTIFY I = 12
+  public static RESIZE_NONE I = 0
+  public static RESIZE_PRESERVE_ASPECT I = 1
+  public static RESIZE_ARBITRARY I = 2
+  public static NO_BACKGROUND_FILL I = 0
+  public static BACKGROUND_FILL I = 1
+  public static FIRST_CHANGE I = 0
+  public static TEXT_CONTENT_CHANGE I = 0
+  public static GRAPHIC_CONTENT_CHANGE I = 1
+  public static ANIMATE_CONTENT_CHANGE I = 2
+  public static CONTENT_CHANGE I = 3
+  public static STATE_CHANGE I = 4
+  public static CARET_POSITION_CHANGE I = 5
+  public static ECHO_CHAR_CHANGE I = 6
+  public static EDIT_MODE_CHANGE I = 7
+  public static MIN_MAX_CHANGE I = 8
+  public static THUMB_OFFSETS_CHANGE I = 9
+  public static ORIENTATION_CHANGE I = 10
+  public static TEXT_VALUE_CHANGE I = 11
+  public static ITEM_VALUE_CHANGE I = 12
+  public static ADJUSTMENT_VALUE_CHANGE I = 13
+  public static LIST_CONTENT_CHANGE I = 14
+  public static LIST_ICONSIZE_CHANGE I = 15
+  public static LIST_LABELSIZE_CHANGE I = 16
+  public static LIST_MULTISELECTION_CHANGE I = 17
+  public static LIST_SCROLLPOSITION_CHANGE I = 18
+  public static SIZE_CHANGE I = 19
+  public static BORDER_CHANGE I = 20
+  public static REPEAT_COUNT_CHANGE I = 21
+  public static ANIMATION_POSITION_CHANGE I = 22
+  public static LIST_SELECTION_CHANGE I = 23
+  public static UNKNOWN_CHANGE I = 24
+  public static LAST_CHANGE I = 24
+  public static NO_DEFAULT_WIDTH I = -1
+  public static NO_DEFAULT_HEIGHT I = -1
+  public static NO_DEFAULT_SIZE Ljava/awt/Dimension;
+class org/havi/ui/event/HActionEvent java/awt/event/ActionEvent
+  public <init> (Lorg/havi/ui/HActionInputPreferred;ILjava/lang/String;)V
+  public getActionCommand ()Ljava/lang/String;
+  public getModifiers ()I
+interface org/havi/ui/event/HActionListener java/lang/Object java/awt/event/ActionListener
+class org/havi/ui/event/HAdjustmentEvent java/awt/AWTEvent
+  public <init> (Lorg/havi/ui/HAdjustmentInputPreferred;I)V
+  public static ADJUST_FIRST I = 2000
+  public static ADJUST_LAST I = 2005
+  public static ADJUST_START_CHANGE I = 2000
+  public static ADJUST_LESS I = 2001
+  public static ADJUST_MORE I = 2002
+  public static ADJUST_PAGE_LESS I = 2003
+  public static ADJUST_PAGE_MORE I = 2004
+  public static ADJUST_END_CHANGE I = 2005
+interface org/havi/ui/event/HAdjustmentListener java/lang/Object java/util/EventListener
+  public valueChanged (Lorg/havi/ui/event/HAdjustmentEvent;)V
+class org/havi/ui/event/HBackgroundImageEvent java/util/EventObject
+  public <init> (Ljava/lang/Object;I)V
+  public getID ()I
+  public toString ()Ljava/lang/String;
+  public static BACKGROUNDIMAGE_FIRST I = 1
+  public static BACKGROUNDIMAGE_LOADED I = 1
+  public static BACKGROUNDIMAGE_FILE_NOT_FOUND I = 2
+  public static BACKGROUNDIMAGE_IOERROR I = 3
+  public static BACKGROUNDIMAGE_INVALID I = 4
+  public static BACKGROUNDIMAGE_LAST I = 4
+interface org/havi/ui/event/HBackgroundImageListener java/lang/Object java/util/EventListener
+  public imageLoaded (Lorg/havi/ui/event/HBackgroundImageEvent;)V
+  public imageLoadFailed (Lorg/havi/ui/event/HBackgroundImageEvent;)V
+class org/havi/ui/event/HEventGroup java/lang/Object
+  public <init> ()V
+  public addKey (I)V
+  public removeKey (I)V
+  public addAllNumericKeys ()V
+  public addAllColourKeys ()V
+  public addAllArrowKeys ()V
+  public removeAllNumericKeys ()V
+  public removeAllColourKeys ()V
+  public removeAllArrowKeys ()V
+  public getKeyEvents ()[I
+class org/havi/ui/event/HEventRepresentation java/lang/Object
+  protected <init> (Ljava/lang/String;Ljava/awt/Color;Ljava/awt/Image;)V
+  public isSupported ()Z
+  protected setType (I)V
+  public getType ()I
+  protected setColor (Ljava/awt/Color;)V
+  public getColor ()Ljava/awt/Color;
+  protected setString (Ljava/lang/String;)V
+  public getString ()Ljava/lang/String;
+  protected setSymbol (Ljava/awt/Image;)V
+  public getSymbol ()Ljava/awt/Image;
+  public static ER_TYPE_NOT_SUPPORTED I = 0
+  public static ER_TYPE_STRING I = 1
+  public static ER_TYPE_COLOR I = 2
+  public static ER_TYPE_SYMBOL I = 4
+class org/havi/ui/event/HFocusEvent java/awt/event/FocusEvent
+  public static HFOCUS_FIRST I = 2029
+  public static FOCUS_TRANSFER I = 2029
+  public static HFOCUS_LAST I = 2029
+  public static NO_TRANSFER_ID I = -1
+  public <init> (Ljava/awt/Component;I)V
+  public <init> (Ljava/awt/Component;II)V
+  public isTemporary ()Z
+  public getTransferId ()I
+interface org/havi/ui/event/HFocusListener java/lang/Object java/awt/event/FocusListener
+class org/havi/ui/event/HItemEvent java/awt/AWTEvent
+  public <init> (Lorg/havi/ui/HSelectionInputPreferred;ILjava/lang/Object;)V
+  public getItem ()Ljava/lang/Object;
+  public toString ()Ljava/lang/String;
+  public static ITEM_FIRST I = 2006
+  public static ITEM_START_CHANGE I = 2006
+  public static ITEM_TOGGLE_SELECTED I = 2007
+  public static ITEM_SELECTED I = 2008
+  public static ITEM_CLEARED I = 2009
+  public static ITEM_SELECTION_CLEARED I = 2010
+  public static ITEM_SET_CURRENT I = 2011
+  public static ITEM_SET_PREVIOUS I = 2012
+  public static ITEM_SET_NEXT I = 2013
+  public static SCROLL_MORE I = 2014
+  public static SCROLL_LESS I = 2015
+  public static SCROLL_PAGE_MORE I = 2016
+  public static SCROLL_PAGE_LESS I = 2017
+  public static ITEM_END_CHANGE I = 2018
+  public static ITEM_LAST I = 2018
+interface org/havi/ui/event/HItemListener java/lang/Object java/util/EventListener
+  public selectionChanged (Lorg/havi/ui/event/HItemEvent;)V
+  public currentItemChanged (Lorg/havi/ui/event/HItemEvent;)V
+class org/havi/ui/event/HKeyCapabilities java/lang/Object
+  protected <init> ()V
+  public static getInputDeviceSupported ()Z
+  public static isSupported (I)Z
+class org/havi/ui/event/HKeyEvent org/havi/ui/event/HRcEvent
+  public <init> (Ljava/awt/Component;IJIIC)V
+  public <init> (Ljava/awt/Component;IJII)V
+interface org/havi/ui/event/HKeyListener java/lang/Object java/awt/event/KeyListener
+class org/havi/ui/event/HMouseCapabilities java/lang/Object
+  protected <init> ()V
+  public static getInputDeviceSupported ()Z
+class org/havi/ui/event/HRcCapabilities org/havi/ui/event/HKeyCapabilities
+  protected <init> ()V
+  public static getRepresentation (I)Lorg/havi/ui/event/HEventRepresentation;
+  public static getInputDeviceSupported ()Z
+  public static isSupported (I)Z
+class org/havi/ui/event/HRcEvent java/awt/event/KeyEvent
+  public <init> (Ljava/awt/Component;IJII)V
+  public <init> (Ljava/awt/Component;IJIIC)V
+  public toString ()Ljava/lang/String;
+  public static RC_FIRST I = 400
+  public static VK_COLORED_KEY_0 I = 403
+  public static VK_COLORED_KEY_1 I = 404
+  public static VK_COLORED_KEY_2 I = 405
+  public static VK_COLORED_KEY_3 I = 406
+  public static VK_COLORED_KEY_4 I = 407
+  public static VK_COLORED_KEY_5 I = 408
+  public static VK_POWER I = 409
+  public static VK_DIMMER I = 410
+  public static VK_WINK I = 411
+  public static VK_REWIND I = 412
+  public static VK_STOP I = 413
+  public static VK_EJECT_TOGGLE I = 414
+  public static VK_PLAY I = 415
+  public static VK_RECORD I = 416
+  public static VK_FAST_FWD I = 417
+  public static VK_PLAY_SPEED_UP I = 418
+  public static VK_PLAY_SPEED_DOWN I = 419
+  public static VK_PLAY_SPEED_RESET I = 420
+  public static VK_RECORD_SPEED_NEXT I = 421
+  public static VK_GO_TO_START I = 422
+  public static VK_GO_TO_END I = 423
+  public static VK_TRACK_PREV I = 424
+  public static VK_TRACK_NEXT I = 425
+  public static VK_RANDOM_TOGGLE I = 426
+  public static VK_CHANNEL_UP I = 427
+  public static VK_CHANNEL_DOWN I = 428
+  public static VK_STORE_FAVORITE_0 I = 429
+  public static VK_STORE_FAVORITE_1 I = 430
+  public static VK_STORE_FAVORITE_2 I = 431
+  public static VK_STORE_FAVORITE_3 I = 432
+  public static VK_RECALL_FAVORITE_0 I = 433
+  public static VK_RECALL_FAVORITE_1 I = 434
+  public static VK_RECALL_FAVORITE_2 I = 435
+  public static VK_RECALL_FAVORITE_3 I = 436
+  public static VK_CLEAR_FAVORITE_0 I = 437
+  public static VK_CLEAR_FAVORITE_1 I = 438
+  public static VK_CLEAR_FAVORITE_2 I = 439
+  public static VK_CLEAR_FAVORITE_3 I = 440
+  public static VK_SCAN_CHANNELS_TOGGLE I = 441
+  public static VK_PINP_TOGGLE I = 442
+  public static VK_SPLIT_SCREEN_TOGGLE I = 443
+  public static VK_DISPLAY_SWAP I = 444
+  public static VK_SCREEN_MODE_NEXT I = 445
+  public static VK_VIDEO_MODE_NEXT I = 446
+  public static VK_VOLUME_UP I = 447
+  public static VK_VOLUME_DOWN I = 448
+  public static VK_MUTE I = 449
+  public static VK_SURROUND_MODE_NEXT I = 450
+  public static VK_BALANCE_RIGHT I = 451
+  public static VK_BALANCE_LEFT I = 452
+  public static VK_FADER_FRONT I = 453
+  public static VK_FADER_REAR I = 454
+  public static VK_BASS_BOOST_UP I = 455
+  public static VK_BASS_BOOST_DOWN I = 456
+  public static VK_INFO I = 457
+  public static VK_GUIDE I = 458
+  public static VK_TELETEXT I = 459
+  public static VK_SUBTITLE I = 460
+  public static RC_LAST I = 460
+class org/havi/ui/event/HScreenConfigurationEvent java/util/EventObject
+  public <init> (Ljava/lang/Object;)V
+interface org/havi/ui/event/HScreenConfigurationListener java/lang/Object java/util/EventListener
+  public report (Lorg/havi/ui/event/HScreenConfigurationEvent;)V
+class org/havi/ui/event/HScreenDeviceReleasedEvent org/davic/resources/ResourceStatusEvent
+  public <init> (Ljava/lang/Object;)V
+class org/havi/ui/event/HScreenDeviceReservedEvent org/davic/resources/ResourceStatusEvent
+  public <init> (Ljava/lang/Object;)V
+class org/havi/ui/event/HScreenLocationModifiedEvent java/util/EventObject
+  public <init> (Ljava/lang/Object;)V
+interface org/havi/ui/event/HScreenLocationModifiedListener java/lang/Object java/util/EventListener
+  public report (Lorg/havi/ui/event/HScreenLocationModifiedEvent;)V
+class org/havi/ui/event/HTextEvent java/awt/AWTEvent
+  public <init> (Lorg/havi/ui/HKeyboardInputPreferred;I)V
+  public static TEXT_FIRST I = 2019
+  public static TEXT_LAST I = 2028
+  public static TEXT_START_CHANGE I = 2019
+  public static TEXT_CHANGE I = 2020
+  public static TEXT_CARET_CHANGE I = 2021
+  public static TEXT_END_CHANGE I = 2022
+  public static CARET_NEXT_CHAR I = 2023
+  public static CARET_NEXT_LINE I = 2024
+  public static CARET_PREV_CHAR I = 2025
+  public static CARET_PREV_LINE I = 2026
+  public static CARET_NEXT_PAGE I = 2027
+  public static CARET_PREV_PAGE I = 2028
+interface org/havi/ui/event/HTextListener java/lang/Object java/util/EventListener
+  public textChanged (Lorg/havi/ui/event/HTextEvent;)V
+  public caretMoved (Lorg/havi/ui/event/HTextEvent;)V

@@ -1,0 +1,127 @@
+# What java.awt offers and bodyjar leaves out. The api test fails when this list is wrong.
+
+# Property listeners of components.
+java/awt/Component m addPropertyChangeListener (Ljava/beans/PropertyChangeListener;)V
+java/awt/Component m addPropertyChangeListener (Ljava/lang/String;Ljava/beans/PropertyChangeListener;)V
+java/awt/Component m firePropertyChange (Ljava/lang/String;BB)V
+java/awt/Component m firePropertyChange (Ljava/lang/String;CC)V
+java/awt/Component m firePropertyChange (Ljava/lang/String;DD)V
+java/awt/Component m firePropertyChange (Ljava/lang/String;FF)V
+java/awt/Component m firePropertyChange (Ljava/lang/String;II)V
+java/awt/Component m firePropertyChange (Ljava/lang/String;JJ)V
+java/awt/Component m firePropertyChange (Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+java/awt/Component m firePropertyChange (Ljava/lang/String;SS)V
+java/awt/Component m firePropertyChange (Ljava/lang/String;ZZ)V
+java/awt/Component m getPropertyChangeListeners ()[Ljava/beans/PropertyChangeListener;
+java/awt/Component m getPropertyChangeListeners (Ljava/lang/String;)[Ljava/beans/PropertyChangeListener;
+java/awt/Component m removePropertyChangeListener (Ljava/beans/PropertyChangeListener;)V
+java/awt/Component m removePropertyChangeListener (Ljava/lang/String;Ljava/beans/PropertyChangeListener;)V
+java/awt/Container m addPropertyChangeListener (Ljava/beans/PropertyChangeListener;)V
+java/awt/Container m addPropertyChangeListener (Ljava/lang/String;Ljava/beans/PropertyChangeListener;)V
+java/awt/KeyboardFocusManager m addPropertyChangeListener (Ljava/beans/PropertyChangeListener;)V
+java/awt/KeyboardFocusManager m addPropertyChangeListener (Ljava/lang/String;Ljava/beans/PropertyChangeListener;)V
+java/awt/KeyboardFocusManager m addVetoableChangeListener (Ljava/beans/VetoableChangeListener;)V
+java/awt/KeyboardFocusManager m addVetoableChangeListener (Ljava/lang/String;Ljava/beans/VetoableChangeListener;)V
+java/awt/KeyboardFocusManager m firePropertyChange (Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+java/awt/KeyboardFocusManager m fireVetoableChange (Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+java/awt/KeyboardFocusManager m getPropertyChangeListeners ()[Ljava/beans/PropertyChangeListener;
+java/awt/KeyboardFocusManager m getPropertyChangeListeners (Ljava/lang/String;)[Ljava/beans/PropertyChangeListener;
+java/awt/KeyboardFocusManager m getVetoableChangeListeners ()[Ljava/beans/VetoableChangeListener;
+java/awt/KeyboardFocusManager m getVetoableChangeListeners (Ljava/lang/String;)[Ljava/beans/VetoableChangeListener;
+java/awt/KeyboardFocusManager m removePropertyChangeListener (Ljava/beans/PropertyChangeListener;)V
+java/awt/KeyboardFocusManager m removePropertyChangeListener (Ljava/lang/String;Ljava/beans/PropertyChangeListener;)V
+java/awt/KeyboardFocusManager m removeVetoableChangeListener (Ljava/beans/VetoableChangeListener;)V
+java/awt/KeyboardFocusManager m removeVetoableChangeListener (Ljava/lang/String;Ljava/beans/VetoableChangeListener;)V
+java/awt/Toolkit f desktopPropsSupport Ljava/beans/PropertyChangeSupport;
+java/awt/Toolkit m addPropertyChangeListener (Ljava/lang/String;Ljava/beans/PropertyChangeListener;)V
+java/awt/Toolkit m getPropertyChangeListeners ()[Ljava/beans/PropertyChangeListener;
+java/awt/Toolkit m getPropertyChangeListeners (Ljava/lang/String;)[Ljava/beans/PropertyChangeListener;
+java/awt/Toolkit m removePropertyChangeListener (Ljava/lang/String;Ljava/beans/PropertyChangeListener;)V
+java/awt/Window m addPropertyChangeListener (Ljava/beans/PropertyChangeListener;)V
+java/awt/Window m addPropertyChangeListener (Ljava/lang/String;Ljava/beans/PropertyChangeListener;)V
+
+# Input methods: a player has no text input from outside.
+java/awt/AWTEventMulticaster is not a java/awt/event/InputMethodListener
+java/awt/AWTEventMulticaster m add (Ljava/awt/event/InputMethodListener;Ljava/awt/event/InputMethodListener;)Ljava/awt/event/InputMethodListener;
+java/awt/AWTEventMulticaster m caretPositionChanged (Ljava/awt/event/InputMethodEvent;)V
+java/awt/AWTEventMulticaster m inputMethodTextChanged (Ljava/awt/event/InputMethodEvent;)V
+java/awt/AWTEventMulticaster m remove (Ljava/awt/event/InputMethodListener;Ljava/awt/event/InputMethodListener;)Ljava/awt/event/InputMethodListener;
+java/awt/Component m addInputMethodListener (Ljava/awt/event/InputMethodListener;)V
+java/awt/Component m enableInputMethods (Z)V
+java/awt/Component m getInputMethodListeners ()[Ljava/awt/event/InputMethodListener;
+java/awt/Component m processInputMethodEvent (Ljava/awt/event/InputMethodEvent;)V
+java/awt/Component m removeInputMethodListener (Ljava/awt/event/InputMethodListener;)V
+java/awt/event/InputMethodEvent
+java/awt/event/InputMethodListener
+
+# The variant over a CharacterIterator.
+java/awt/Font m canDisplayUpTo (Ljava/text/CharacterIterator;II)I
+
+# Pixels marked valid with a BigInteger.
+java/awt/image/IndexColorModel m <init> (II[IIILjava/math/BigInteger;)V
+java/awt/image/IndexColorModel m getValidPixels ()Ljava/math/BigInteger;
+
+# Text attributes are keyed by java.awt.font.TextAttribute, which the profile leaves out.
+java/awt/Font m <init> (Ljava/util/Map;)V
+java/awt/Font m deriveFont (Ljava/util/Map;)Ljava/awt/Font;
+java/awt/Font m getAttributes ()Ljava/util/Map;
+java/awt/Font m getFont (Ljava/util/Map;)Ljava/awt/Font;
+
+# Saving listeners to an ObjectOutputStream.
+java/awt/AWTEventMulticaster m save (Ljava/io/ObjectOutputStream;Ljava/lang/String;Ljava/util/EventListener;)V
+java/awt/AWTEventMulticaster m saveInternal (Ljava/io/ObjectOutputStream;Ljava/lang/String;)V
+
+# Superclasses in java.awt.geom, which the profile leaves out.
+java/awt/Dimension is not a java/awt/geom/Dimension2D
+java/awt/Point is not a java/awt/geom/Point2D
+java/awt/Rectangle is not a java/awt/geom/Rectangle2D
+
+# An interface about rasters, which the profile leaves out.
+java/awt/image/BufferedImage is not a java/awt/image/WritableRenderedImage
+
+# Printing.
+java/awt/Toolkit m getPrintJob (Ljava/awt/Frame;Ljava/lang/String;Ljava/awt/JobAttributes;Ljava/awt/PageAttributes;)Ljava/awt/PrintJob;
+java/awt/Toolkit m getPrintJob (Ljava/awt/Frame;Ljava/lang/String;Ljava/util/Properties;)Ljava/awt/PrintJob;
+
+# Windows of a desktop.
+java/awt/Frame m getFrames ()[Ljava/awt/Frame;
+java/awt/GraphicsDevice m getFullScreenWindow ()Ljava/awt/Window;
+java/awt/GraphicsDevice m setFullScreenWindow (Ljava/awt/Window;)V
+java/awt/Toolkit m isAlwaysOnTopSupported ()Z
+java/awt/Toolkit m loadSystemColors ([I)V
+java/awt/Window m applyResourceBundle (Ljava/lang/String;)V
+java/awt/Window m applyResourceBundle (Ljava/util/ResourceBundle;)V
+java/awt/Window m getIconImages ()Ljava/util/List;
+java/awt/Window m getOwnerlessWindows ()[Ljava/awt/Window;
+java/awt/Window m getWindows ()[Ljava/awt/Window;
+java/awt/Window m isAlwaysOnTop ()Z
+java/awt/Window m isAlwaysOnTopSupported ()Z
+java/awt/Window m isLocationByPlatform ()Z
+java/awt/Window m setAlwaysOnTop (Z)V
+java/awt/Window m setIconImage (Ljava/awt/Image;)V
+java/awt/Window m setIconImages (Ljava/util/List;)V
+java/awt/Window m setLocationByPlatform (Z)V
+
+# Added after 1.4.
+java/awt/Component m getMousePosition ()Ljava/awt/Point;
+java/awt/Container m getMousePosition (Z)Ljava/awt/Point;
+java/awt/GraphicsEnvironment m preferLocaleFonts ()V
+java/awt/GraphicsEnvironment m preferProportionalFonts ()V
+java/awt/GraphicsEnvironment m registerFont (Ljava/awt/Font;)Z
+
+# Asking for the listeners of all events.
+java/awt/Toolkit m getAWTEventListeners ()[Ljava/awt/event/AWTEventListener;
+java/awt/Toolkit m getAWTEventListeners (J)[Ljava/awt/event/AWTEventListener;
+java/awt/event/AWTEventListenerProxy
+
+# Queued events are never merged: every one is delivered.
+java/awt/Component m coalesceEvents (Ljava/awt/AWTEvent;Ljava/awt/AWTEvent;)Ljava/awt/AWTEvent;
+
+# Transforms: graphics here only move their origin.
+java/awt/Graphics2D m rotate (D)V
+java/awt/Graphics2D m rotate (DDD)V
+java/awt/Graphics2D m scale (DD)V
+java/awt/Graphics2D m shear (DD)V
+
+# The slant is not read from font files.
+java/awt/Font m getItalicAngle ()F

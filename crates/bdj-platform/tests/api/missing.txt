@@ -1,0 +1,65 @@
+# What the reference offers and bodyjar leaves out. The api test fails when this list is wrong.
+
+# Constants javac copies into the code that uses them.
+javax/microedition/io/HttpConnection f GET Ljava/lang/String;
+javax/microedition/io/HttpConnection f HEAD Ljava/lang/String;
+javax/microedition/io/HttpConnection f POST Ljava/lang/String;
+javax/microedition/io/SocketConnection f DELAY B
+javax/microedition/io/SocketConnection f KEEPALIVE B
+javax/microedition/io/SocketConnection f LINGER B
+javax/microedition/io/SocketConnection f RCVBUF B
+javax/microedition/io/SocketConnection f SNDBUF B
+javax/microedition/xlet/XletContext f ARGS Ljava/lang/String;
+
+# An internal.
+org/dvb/lang/DVBClassLoader f loader Lorg/dvb/lang/DVBClassLoader$DVBURLClassLoader;
+
+# HAVi templates match configurations natively, without the preference index hooks.
+org/blurayx/s3d/ui/HBackgroundConfigTemplateS3D m getPreferenceCount ()I
+org/blurayx/s3d/ui/HBackgroundConfigTemplateS3D m getPreferenceIndex (I)I
+org/blurayx/s3d/ui/HBackgroundConfigTemplateS3D m getPreferenceObjectCount ()I
+org/blurayx/s3d/ui/HBackgroundConfigTemplateS3D m getPreferenceObjectIndex (I)I
+org/blurayx/s3d/ui/HGraphicsConfigTemplateS3D m getPreferenceCount ()I
+org/blurayx/s3d/ui/HGraphicsConfigTemplateS3D m getPreferenceIndex (I)I
+org/blurayx/s3d/ui/HGraphicsConfigTemplateS3D m getPreferenceObjectCount ()I
+org/blurayx/s3d/ui/HGraphicsConfigTemplateS3D m getPreferenceObjectIndex (I)I
+org/blurayx/uhd/ui/HBackgroundConfigurationTemplateUHD m getPreferenceCount ()I
+org/blurayx/uhd/ui/HBackgroundConfigurationTemplateUHD m getPreferenceIndex (I)I
+org/blurayx/uhd/ui/HBackgroundConfigurationTemplateUHD m getPreferenceObjectCount ()I
+org/blurayx/uhd/ui/HBackgroundConfigurationTemplateUHD m getPreferenceObjectIndex (I)I
+org/blurayx/uhd/ui/HGraphicsConfigurationTemplateUHD m getPreferenceCount ()I
+org/blurayx/uhd/ui/HGraphicsConfigurationTemplateUHD m getPreferenceIndex (I)I
+org/blurayx/uhd/ui/HGraphicsConfigurationTemplateUHD m getPreferenceObjectCount ()I
+org/blurayx/uhd/ui/HGraphicsConfigurationTemplateUHD m getPreferenceObjectIndex (I)I
+
+# Plumbing between libbluray classes that is public only to cross packages.
+javax/tv/service/selection/ServiceContextEvent f context Ljavax/tv/service/selection/ServiceContext;
+javax/tv/service/selection/ServiceContextFactory m <init> ()V
+org/bluray/bdplus/Status m <init> ()V
+org/bluray/storage/StorageManager m <init> ()V
+org/bluray/ti/DiscManager m <init> ()V
+org/bluray/ti/DiscManager m setCurrentDisc (Ljava/lang/String;)V
+org/dvb/application/AppsDatabase m notifyListeners (ILorg/dvb/application/AppID;)V
+org/dvb/ui/DVBGraphics f type I
+org/dvb/ui/DVBGraphicsImpl
+org/dvb/ui/FontFactory m createFont (Ljava/lang/String;)Ljava/awt/Font;
+org/dvb/ui/FontFactory m loadDiscFonts ()V
+org/dvb/ui/FontFactory m unloadDiscFonts ()V
+
+# The reference's own implementations of public interfaces. Ours have other names, and applications
+# only see them through the interfaces.
+javax/tv/locator/LocatorFactoryImpl
+javax/tv/locator/LocatorImpl
+javax/tv/service/RatingDimensionImpl
+javax/tv/service/SIManagerImpl
+javax/tv/service/SIRequestorImpl
+javax/tv/service/navigation/ServiceIteratorImpl
+javax/tv/service/navigation/ServiceListImpl
+javax/tv/service/selection/ServiceContextFactoryImpl
+javax/tv/service/transport/TransportImpl
+javax/tv/util/TVTimerImpl
+org/bluray/ti/PlayItemImpl
+org/bluray/ti/PlayListImpl
+org/bluray/ti/TitleComponentImpl
+org/bluray/ti/TitleImpl
+org/bluray/ti/selection/TitleContextImpl

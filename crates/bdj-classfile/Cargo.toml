@@ -1,0 +1,9 @@
+[package]
+name = "bdj-classfile"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+
+# No dependencies on purpose: every other crate builds on this one.
+
+[dependencies]

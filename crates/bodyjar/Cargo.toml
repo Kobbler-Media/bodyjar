@@ -1,0 +1,21 @@
+[package]
+name = "bodyjar"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+description = "A Blu-ray player core: titles, menus and BD-J over one disc reader"
+
+[dependencies]
+bdj-disc = { path = "../bdj-disc" }
+bdj-graphics = { path = "../bdj-graphics" }
+bdj-hdmv = { path = "../bdj-hdmv" }
+bdj-platform = { path = "../bdj-platform" }
+bdj-player = { path = "../bdj-player" }
+bdj-vm = { path = "../bdj-vm" }
+bytemuck = "1"
+thiserror = "2"
+
+[dev-dependencies]
+png = "0.18"
+serde = { version = "1", features = ["derive"] }
+toml = "1"

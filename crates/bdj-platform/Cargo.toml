@@ -1,0 +1,201 @@
+[package]
+name = "bdj-platform"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+
+[dependencies]
+bdj-vm = { path = "../bdj-vm" }
+bdj-corelib = { path = "../bdj-corelib" }
+bdj-graphics = { path = "../bdj-graphics" }
+
+# Checks archive signatures. Pure Rust, so that phones need no C toolchain.
+rsa = { version = "0.10", default-features = false, features = ["std", "pkcs1v15"] }
+sha2 = { version = "0.11", default-features = false, features = ["alloc", "oid"] }
+sha1 = { version = "0.11", default-features = false, features = ["alloc", "oid"] }
+md-5 = { version = "0.11", default-features = false, features = ["alloc", "oid"] }
+bdj-disc = { path = "../bdj-disc" }
+bdj-hdmv = { path = "../bdj-hdmv" }
+
+[[test]]
+name = "basics_lifecycle"
+path = "tests/basics/lifecycle.rs"
+
+[[test]]
+name = "basics_events"
+path = "tests/basics/events.rs"
+
+[[test]]
+name = "basics_playback"
+path = "tests/basics/playback.rs"
+
+[[test]]
+name = "basics_menu"
+path = "tests/basics/menu.rs"
+
+[[test]]
+name = "basics_storage"
+path = "tests/basics/storage.rs"
+
+[[test]]
+name = "basics_suite"
+path = "tests/basics/suite.rs"
+
+[[test]]
+name = "drawing_compositor"
+path = "tests/drawing/compositor.rs"
+
+[[test]]
+name = "drawing_font"
+path = "tests/drawing/font.rs"
+
+[[test]]
+name = "drawing_image"
+path = "tests/drawing/image.rs"
+
+[[test]]
+name = "drawing_acceptance"
+path = "tests/drawing/acceptance.rs"
+
+[[test]]
+name = "playback_registers"
+path = "tests/playback/registers.rs"
+
+[[test]]
+name = "playback_seam"
+path = "tests/playback/seam.rs"
+
+[[test]]
+name = "playback_metadata"
+path = "tests/playback/metadata.rs"
+
+[[test]]
+name = "playback_disc_structure"
+path = "tests/playback/disc_structure.rs"
+
+[[test]]
+name = "playback_engine"
+path = "tests/playback/engine.rs"
+
+[[test]]
+name = "playback_streams"
+path = "tests/playback/streams.rs"
+
+[[test]]
+name = "input"
+path = "tests/input/input.rs"
+
+[[test]]
+name = "input_keymap"
+path = "tests/input/keymap.rs"
+
+[[test]]
+name = "input_timers"
+path = "tests/input/timers.rs"
+
+[[test]]
+name = "input_acceptance"
+path = "tests/input/acceptance.rs"
+
+[[test]]
+name = "rights_signing"
+path = "tests/rights/signing.rs"
+
+[[test]]
+name = "rights_permissions"
+path = "tests/rights/permissions.rs"
+
+[[test]]
+name = "rights_policy"
+path = "tests/rights/policy.rs"
+
+[[test]]
+name = "rights_suite"
+path = "tests/rights/suite.rs"
+
+[[test]]
+name = "reexpression"
+path = "tests/conformance/reexpression.rs"
+
+[[test]]
+name = "profile10"
+path = "tests/conformance/profile10.rs"
+
+[[test]]
+name = "profile11"
+path = "tests/conformance/profile11.rs"
+
+[[test]]
+name = "profile20"
+path = "tests/conformance/profile20.rs"
+
+[[test]]
+name = "family_lifecycle"
+path = "tests/conformance/family_lifecycle.rs"
+
+[[test]]
+name = "family_havi"
+path = "tests/conformance/family_havi.rs"
+
+[[test]]
+name = "family_keys"
+path = "tests/conformance/family_keys.rs"
+
+[[test]]
+name = "family_jmf"
+path = "tests/conformance/family_jmf.rs"
+
+[[test]]
+name = "family_psr"
+path = "tests/conformance/family_psr.rs"
+
+[[test]]
+name = "family_storage"
+path = "tests/conformance/family_storage.rs"
+
+[[test]]
+name = "family_bdlive"
+path = "tests/conformance/family_bdlive.rs"
+
+[[test]]
+name = "family_signing"
+path = "tests/conformance/family_signing.rs"
+
+[dev-dependencies]
+bdj-classfile = { path = "../bdj-classfile" }
+
+[[test]]
+name = "profile3d"
+path = "tests/conformance/profile3d.rs"
+
+[[test]]
+name = "profile_uhd"
+path = "tests/conformance/profile_uhd.rs"
+
+[[test]]
+name = "titles"
+path = "tests/titles/titles.rs"
+
+[[test]]
+name = "habits"
+path = "tests/titles/habits.rs"
+
+[[test]]
+name = "endurance"
+path = "tests/titles/endurance.rs"
+
+[[test]]
+name = "keeps"
+path = "tests/titles/keeps.rs"
+
+[[test]]
+name = "loading"
+path = "tests/loading/main.rs"
+
+[[test]]
+name = "awt"
+path = "tests/awt/main.rs"
+
+[[test]]
+name = "pointer"
+path = "tests/pointer/main.rs"

@@ -1,0 +1,58 @@
+java.awt.event.ActionEvent[ACTION_PERFORMED,cmd=go,when=77,modifiers=Ctrl+Shift] on box
+java.awt.event.ActionEvent[unknown type,cmd=null,when=0,modifiers=] on other
+java.awt.event.ItemEvent[ITEM_STATE_CHANGED,item=thing,stateChange=SELECTED] on box
+java.awt.event.ComponentEvent[unknown type] on box
+java.awt.event.ComponentEvent[COMPONENT_MOVED (3,4 50x60)] on box
+java.awt.event.ComponentEvent[COMPONENT_RESIZED (3,4 50x60)] on box
+java.awt.event.ComponentEvent[COMPONENT_SHOWN] on box
+java.awt.event.ComponentEvent[COMPONENT_HIDDEN] on box
+java.awt.event.ContainerEvent[COMPONENT_ADDED,child=box] on box
+java.awt.event.AdjustmentEvent[ADJUSTMENT_VALUE_CHANGED,adjType=TRACK,value=9,isAdjusting=true] on box
+java.awt.event.TextEvent[TEXT_VALUE_CHANGED] on box
+java.awt.event.PaintEvent[PAINT,updateRect=java.awt.Rectangle[x=1,y=2,width=3,height=4]] on box
+java.awt.event.HierarchyEvent[HIERARCHY_CHANGED (PARENT_CHANGED,SHOWING_CHANGED,box,box)] on box
+java.awt.event.HierarchyEvent[ANCESTOR_RESIZED (box,null)] on box
+-6 3 -2
+java.awt.Point[x=6,y=7] java.awt.Point[x=30,y=40]3040
+4 true
+elsewhere
+0: 0 0 falsefalsefalsefalsefalse
+1: 1 64 truefalsefalsefalsefalse
+2: 2 128 falsetruefalsefalsefalse
+4: 4 256 falsefalsetruefalsefalse
+8: 8 512 falsefalsefalsetruefalse
+32: 32 8192 falsefalsefalsefalsetrue
+11: 11 704 truetruefalsetruefalse
+64: 1 64 truefalsefalsefalsefalse
+128: 2 128 falsetruefalsefalsefalse
+256: 4 256 falsefalsetruefalsefalse
+512: 8 512 falsefalsefalsetruefalse
+8192: 32 8192 falsefalsefalsefalsetrue
+576: 9 576 truefalsefalsetruefalse
+17 1088
+Cancel|Backspace|Tab|Enter|Clear|Shift|Ctrl|Alt|Pause|Caps Lock|Kana|Final|Kanji|Escape|Convert|No Convert|Accept|Mode Change|Space|Page Up|Page Down|End|Home|Left|Up|Right|Down|Comma|Minus|Period|Slash|0|1|2|3|4|5|6|7|8|9|Semicolon|Equals|A|B|C|D|E|F|G|H|I|J|K|L|M|N|O|P|Q|R|S|T|U|V|W|X|Y|Z|Open Bracket|Back Slash|Close Bracket|NumPad-0|NumPad-1|NumPad-2|NumPad-3|NumPad-4|NumPad-5|NumPad-6|NumPad-7|NumPad-8|NumPad-9|NumPad *|NumPad +|NumPad ,|NumPad -|NumPad .|NumPad /|F1|F2|F3|F4|F5|F6|F7|F8|F9|F10|F11|F12|Delete|Dead Grave|Dead Acute|Dead Circumflex|Dead Tilde|Dead Macron|Dead Breve|Dead Above Dot|Dead Diaeresis|Dead Above Ring|Dead Double Acute|Dead Caron|Dead Cedilla|Dead Ogonek|Dead Iota|Dead Voiced Sound|Dead Semivoiced Sound|Num Lock|Scroll Lock|Ampersand|Asterisk|Double Quote|Less|Print Screen|Insert|Help|Meta|Greater|Left Brace|Right Brace|Back Quote|Quote|Up|Down|Left|Right|Alphanumeric|Katakana|Hiragana|Full-Width|Half-Width|Roman Characters|All Candidates|Previous Candidate|Code Input|Japanese Katakana|Japanese Hiragana|Japanese Roman|Kana Lock|Input Method On/Off|At|Colon|Circumflex|Dollar|Euro|Exclamation Mark|Inverted Exclamation Mark|Left Parenthesis|Number Sign|Plus|Right Parenthesis|Underscore|Windows|Context Menu|F24|Unknown keyCode: 0x3e7
+Shift|Shift|
+Ctrl|Ctrl|
+Meta|Meta+Button3|
+Alt|Alt+Button2|
+Button1|Button1|
+Alt Graph|Alt Graph|
+||Shift
+||Ctrl
+||Meta
+||Alt
+|Button1|Button1
+|Button2|Button2
+|Button3|Button3
+||Alt Graph
+Meta+Ctrl+Alt+Shift+Alt Graph+Button1|Meta+Ctrl+Alt+Shift+Alt Graph+Button1+Button2+Button3
+a go
+b go
+c go
+a go
+c go
+3 [Ljava.awt.event.MouseListener; 0
+true true true true
+a moved
+b moved
+1200 java.lang.IllegalStateException: inside true true

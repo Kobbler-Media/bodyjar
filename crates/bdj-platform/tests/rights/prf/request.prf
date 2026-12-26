@@ -1,0 +1,2 @@
+# Asks for the permission that the test guards.
+javax.tv.media.MediaSelectPermission

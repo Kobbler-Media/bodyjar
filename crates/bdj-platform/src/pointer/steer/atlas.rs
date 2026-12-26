@@ -1,0 +1,165 @@
+//! The pages seen so far.
+
+use std::collections::{HashMap, HashSet};
+
+use crate::awt2d::geom::Rect;
+
+use super::boxes::{group, JOIN};
+use super::eye::Eye;
+use super::key::Key;
+use super::page::{Given, Page, Place, Step};
+use super::scroll::{self, Shift};
+
+/// How many pages are remembered; each takes about half a megabyte.
+const PAGES: usize = 24;
+
+/// Everything learned about a disc's menus.
+#[derive(Default)]
+pub struct Atlas {
+    // Most recently used first.
+    pages: Vec<Page>,
+    next_id: u64,
+    // The item each page was opened with, on the page behind it.
+    openers: HashMap<u64, Place>,
+    // The pages the popup key does not close.
+    stubborn: HashSet<u64>,
+}
+
+impl Atlas {
+    pub fn page(&self, id: u64) -> Option<&Page> {
+        self.pages.iter().find(|p| p.id == id)
+    }
+
+    pub fn pages(&self) -> impl Iterator<Item = &Page> {
+        self.pages.iter()
+    }
+
+    pub fn page_mut(&mut self, id: u64) -> Option<&mut Page> {
+        self.pages.iter_mut().find(|p| p.id == id)
+    }
+
+    /// The place the plane shows, if it was seen before.
+    pub fn find(&mut self, eye: &Eye) -> Option<Place> {
+        let at = (0..self.pages.len()).find_map(|i| Some((i, self.pages[i].find(eye)?)))?;
+        let page = self.pages.remove(at.0);
+        let place = Place { page: page.id, view: at.1 };
+        self.pages.insert(0, page);
+        Some(place)
+    }
+
+    pub fn shows(&self, place: Place, eye: &Eye) -> bool {
+        self.page(place.page).is_some_and(|p| place.view < p.views().len() && p.shows(place.view, eye))
+    }
+
+    /// Remember a look that was not reached by an arrow.
+    pub fn arrive(&mut self, eye: &Eye) -> Place {
+        let near = self.pages.iter().position(|p| {
+            p.distance(eye).is_some_and(|d| d * 10 <= eye.cells().len()) && !p.is_replaced(None, eye)
+        });
+        match near {
+            Some(i) => {
+                let page = &mut self.pages[i];
+                Place { page: page.id, view: page.add(eye) }
+            }
+            None => self.open(eye),
+        }
+    }
+
+    /// Take note that an item led to the page the plane shows, if that opened in front of the item's.
+    pub fn note_opening(&mut self, item: Place, page: u64, eye: &Eye) {
+        let is_behind = self.page(item.page).is_some_and(|p| p.is_behind(item.view, eye));
+        if item.page != page && is_behind && !self.behind(item.page).any(|p| p.page == page) {
+            self.openers.insert(page, item);
+        }
+    }
+
+    /// The items that led to a page, the last one first.
+    fn behind(&self, page: u64) -> impl Iterator<Item = Place> + '_ {
+        std::iter::successors(self.openers.get(&page), |p| self.openers.get(&p.page)).copied()
+    }
+
+    /// The item with which it all began, on a page that was not opened from another.
+    pub fn root(&self, page: u64) -> Option<Place> {
+        self.behind(page).last().filter(|p| self.page(p.page).is_some())
+    }
+
+    /// Remember that the popup key does not close a page.
+    pub fn keep_open(&mut self, page: u64) {
+        self.stubborn.insert(page);
+    }
+
+    pub fn stays_open(&self, page: u64) -> bool {
+        self.stubborn.contains(&page)
+    }
+
+    /// Drop a look that was only on the way to another page.
+    pub fn forget(&mut self, place: Place) {
+        if let Some(page) = self.page_mut(place.page) {
+            page.forget(place.view);
+            self.openers.retain(|_, item| *item != place);
+        }
+    }
+
+    fn open(&mut self, eye: &Eye) -> Place {
+        self.next_id += 1;
+        self.pages.insert(0, Page::new(self.next_id, eye));
+        self.pages.truncate(PAGES);
+        Place { page: self.next_id, view: 0 }
+    }
+
+    /// Remember the new look an arrow led to; `before` are the pixels it was pressed on.
+    pub fn follow(&mut self, from: Place, key: Key, before: &[i32], eye: &Eye) -> (Place, Option<Shift>) {
+        let Some(page) = self.page_mut(from.page) else { return (self.arrive(eye), None) };
+        let moved: Vec<u32> = (0..eye.cells().len() as u32)
+            .filter(|t| eye.cell(*t) != page.cell(from.view, *t) && !page.is_restless(from.view, *t))
+            .collect();
+        let area = group(moved.clone(), eye.cols(), (JOIN, JOIN))
+            .into_iter()
+            .max_by_key(|g| g.tiles.len())
+            .map_or(Rect::default(), |g| g.rect);
+        let shift = scroll::detect(before, eye, area, key);
+        let replaced = moved.len() * 4 > eye.cells().len() || page.is_replaced(Some(from.view), eye);
+        if shift.is_none() && !replaced {
+            let view = page.add(eye);
+            return (Place { page: from.page, view }, None);
+        }
+        if shift.is_none() {
+            return (self.arrive(eye), None);
+        }
+        let place = self.open(eye);
+        if let Some(shift) = &shift {
+            if let Some((old, new)) = scroll::highlight(before, eye, shift, key) {
+                self.give(from, old.translate(-shift.by.0, -shift.by.1), shift.area);
+                self.give(place, new, shift.area);
+            }
+        }
+        (place, shift)
+    }
+
+    fn give(&mut self, place: Place, rect: Rect, list: Rect) {
+        if let Some(page) = self.page_mut(place.page) {
+            let is_marker = rect.intersect(list).is_empty();
+            page.give(place.view, Given { rect, is_marker });
+            page.refresh();
+        }
+    }
+
+    /// Remember whether a new look had more taken away than drawn.
+    pub fn set_partial(&mut self, place: Place, is_partial: bool) {
+        if let Some(page) = self.page_mut(place.page) {
+            page.set_partial(place.view, is_partial);
+        }
+    }
+
+    /// Whether any page has a view that may not have been complete.
+    pub fn has_gaps(&self) -> bool {
+        self.pages.iter().any(Page::has_gaps)
+    }
+
+    pub fn learn(&mut self, from: Place, key: Key, step: Step) {
+        if let Some(page) = self.page_mut(from.page) {
+            page.learn(from.view, key, step);
+            page.refresh();
+        }
+    }
+}

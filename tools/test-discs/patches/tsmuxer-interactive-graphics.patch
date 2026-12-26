@@ -1,0 +1,118 @@
+diff --git a/tsMuxer/metaDemuxer.cpp b/tsMuxer/metaDemuxer.cpp
+index 040a4f1..03ee793 100644
+--- a/tsMuxer/metaDemuxer.cpp
++++ b/tsMuxer/metaDemuxer.cpp
+@@ -986,7 +986,7 @@ AbstractStreamReader* METADemuxer::createCodec(const string& codecName, const ma
+         if (itr != addParams.end())
+             dynamic_cast<AC3StreamReader*>(rez)->setDownconvertToAC3(true);
+     }
+-    else if (codecName == "S_HDMV/PGS")
++    else if (codecName == "S_HDMV/PGS" || codecName == "S_HDMV/IGS")
+     {
+         rez = new PGSStreamReader();
+         auto itr = addParams.find("bottom-offset");
+diff --git a/tsMuxer/pgsStreamReader.cpp b/tsMuxer/pgsStreamReader.cpp
+index 636f4c7..70640d9 100644
+--- a/tsMuxer/pgsStreamReader.cpp
++++ b/tsMuxer/pgsStreamReader.cpp
+@@ -787,7 +787,7 @@ void PGSStreamReader::intDecodeStream(uint8_t* buffer, const size_t len)
+             return;
+ 
+         curPos += 3;
+-        if (segment_type == 0x16)
++        if (segment_type == 0x16 || segment_type == 0x18)
+         {
+             BitStreamReader bitReader{};
+             bitReader.setBuffer(curPos, bufEnd);
+diff --git a/tsMuxer/tsMuxer.cpp b/tsMuxer/tsMuxer.cpp
+index bb29b01..44d88a3 100644
+--- a/tsMuxer/tsMuxer.cpp
++++ b/tsMuxer/tsMuxer.cpp
+@@ -211,6 +211,8 @@ void TSMuxer::intAddStream(const std::string& streamName, const std::string& cod
+         tsStreamIndex = (V3_flags & 0x1e ? 0x12A0 : 0x1200) + m_pgsTrackCnt;
+         m_pgsTrackCnt++;
+     }
++    else if (codecName == "S_HDMV/IGS")
++        tsStreamIndex = 0x1400;
+     m_extIndexToTSIndex[streamIndex] = tsStreamIndex;
+ 
+     m_pmt.program_number = 1;
+@@ -254,7 +256,8 @@ void TSMuxer::intAddStream(const std::string& streamName, const std::string& cod
+     }
+     else if (codecName[0] == 'S')
+     {
+-        if (codecName == "S_SUP" || codecName == "S_HDMV/PGS" || codecName == "S_TEXT/UTF8")
++        if (codecName == "S_SUP" || codecName == "S_HDMV/PGS" || codecName == "S_HDMV/IGS" ||
++            codecName == "S_TEXT/UTF8")
+             m_pesType[tsStreamIndex] = PES_PRIVATE_DATA1;
+         else
+             m_pesType[tsStreamIndex] = PES_INT_SUB_ID;
+@@ -312,6 +315,9 @@ void TSMuxer::intAddStream(const std::string& streamName, const std::string& cod
+     else if (codecName == "S_SUP" || codecName == "S_HDMV/PGS" || codecName == "S_TEXT/UTF8")
+         m_pmt.pidList[tsStreamIndex] = PMTStreamInfo(StreamType::SUB_PGS, tsStreamIndex, descrBuffer, descriptorLen,
+                                                      codecReader, lang, isSecondary);
++    else if (codecName == "S_HDMV/IGS")
++        m_pmt.pidList[tsStreamIndex] = PMTStreamInfo(StreamType::SUB_IGS, tsStreamIndex, descrBuffer, descriptorLen,
++                                                     codecReader, lang, isSecondary);
+     else if (codecName == "A_AC3")
+     {
+         const auto ac3Reader = dynamic_cast<AC3StreamReader*>(codecReader);
+diff --git a/tsMuxer/tsPacket.cpp b/tsMuxer/tsPacket.cpp
+index 4d6192a..ad40ab2 100644
+--- a/tsMuxer/tsPacket.cpp
++++ b/tsMuxer/tsPacket.cpp
+@@ -2187,6 +2187,7 @@ void MPLSParser::composeSTN_table(BitStreamWriter& writer, const size_t PlayItem
+     number_of_primary_audio_stream_entries = 0;
+     number_of_secondary_audio_stream_entries = 0;
+     number_of_PG_textST_stream_entries = 0;
++    number_of_IG_stream_entries = 0;
+     number_of_DolbyVision_video_stream_entries = 0;
+ 
+     std::vector<MPLSStreamInfo>& streamInfo = isSSEx ? m_streamInfoMVC : m_streamInfo;
+@@ -2212,6 +2213,8 @@ void MPLSParser::composeSTN_table(BitStreamWriter& writer, const size_t PlayItem
+         }
+         else if (stream_coding_type == StreamType::SUB_PGS)
+             number_of_PG_textST_stream_entries++;
++        else if (stream_coding_type == StreamType::SUB_IGS)
++            number_of_IG_stream_entries++;
+         else
+         {
+             LTRACE(LT_ERROR, 2,
+@@ -2225,7 +2228,7 @@ void MPLSParser::composeSTN_table(BitStreamWriter& writer, const size_t PlayItem
+         writer.putBits(8, number_of_primary_video_stream_entries);  // test subpath
+         writer.putBits(8, number_of_primary_audio_stream_entries);
+         writer.putBits(8, number_of_PG_textST_stream_entries);
+-        writer.putBits(8, 0);  // int number_of_IG_stream_entries = reader.getBits(8);
++        writer.putBits(8, number_of_IG_stream_entries);
+         writer.putBits(8, number_of_secondary_audio_stream_entries);
+         writer.putBits(8,
+                        number_of_secondary_video_stream_entries);  // int number_of_secondary_video_stream_entries.
+@@ -2280,6 +2283,16 @@ void MPLSParser::composeSTN_table(BitStreamWriter& writer, const size_t PlayItem
+         }
+     }
+ 
++    // IG
++    for (auto& i : streamInfo)
++    {
++        if (i.stream_coding_type == StreamType::SUB_IGS)
++        {
++            i.composeStreamEntry(writer, PlayItem_id);
++            i.composeStreamAttributes(writer);
++        }
++    }
++
+     // secondary audio
+     for (auto& i : streamInfo)
+     {
+@@ -2780,9 +2793,9 @@ void MPLSStreamInfo::composeStreamAttributes(BitStreamWriter& writer)
+         writer.putBits(4, sampling_frequency_index);
+         CLPIStreamInfo::writeString(language_code, writer, 3);
+     }
+-    else if (stream_coding_type == StreamType::SUB_PGS)
++    else if (stream_coding_type == StreamType::SUB_PGS || stream_coding_type == StreamType::SUB_IGS)
+     {
+-        // Presentation Graphics stream
++        // Presentation or Interactive Graphics stream
+         CLPIStreamInfo::writeString(language_code, writer, 3);
+         writer.putBits(8, 0);  // reserved_for_future_use
+     }

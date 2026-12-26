@@ -1,0 +1,139 @@
+//! Which view highlights the item at a point.
+
+use crate::awt2d::geom::Rect;
+
+use super::boxes::{centre, gap};
+use super::eye::{Eye, TILE};
+use super::key::ARROWS;
+use super::page::Page;
+use super::region::Region;
+
+/// How far beside an item a tap still counts, in pixels.
+pub const REACH: i32 = 40;
+/// Slack around an item's exact box.
+const EDGE: i32 = 4;
+
+/// How a view's item relates to a point.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Hit {
+    /// The point is on it; the number is the distance from its centre in thousandths of its size.
+    On(i32),
+    /// The point is this far beside it, with nothing else in between.
+    Beside(i32),
+}
+
+pub fn distance((x, y): (i32, i32), r: Rect) -> i32 {
+    let (dx, dy) = gap(Rect::xywh(x, y, 1, 1), r);
+    f64::from(dx).hypot(f64::from(dy)) as i32
+}
+
+/// Whether, and how well, a region answers to a point. `side` is where markers have their items.
+pub fn hit(eye: &Eye, region: &Region, side: Option<Side>, at: (i32, i32)) -> Option<Hit> {
+    let r = region.rect;
+    let (x, y) = at;
+    if grown(r, EDGE).contains(Rect::xywh(x, y, 1, 1)) {
+        let (cx, cy) = centre(r);
+        let off = ((x - cx).abs() * 2000 / r.width().max(1)).max((y - cy).abs() * 2000 / r.height().max(1));
+        return Some(Hit::On(off));
+    }
+    let d = distance(at, r);
+    let near = match side.filter(|_| region.is_marker) {
+        Some(side) => side.belongs(eye, r, at),
+        None => d <= REACH && is_clear(eye, at, r),
+    };
+    near.then_some(Hit::Beside(d))
+}
+
+/// Where the text or picture is that a marker stands next to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Side(i32, i32);
+
+/// The furthest a marker may be from its item.
+const MARKER_GAP: i32 = 64;
+
+impl Side {
+    /// The side on which the markers of a page have something drawn closest to them.
+    pub fn of(eye: &Eye, page: &Page) -> Option<Side> {
+        let markers: Vec<Rect> =
+            page.regions().iter().flatten().filter(|r| r.is_marker).map(|r| r.rect).collect();
+        let total = |s: &Side| -> i32 { markers.iter().map(|m| s.gap(eye, *m)).sum() };
+        [Side(1, 0), Side(-1, 0), Side(0, -1), Side(0, 1)]
+            .into_iter()
+            .min_by_key(total)
+            .filter(|s| total(s) < MARKER_GAP * markers.len() as i32)
+    }
+
+    /// The lines of the plane next to a marker on this side, from near to far.
+    fn lines(self, marker: Rect) -> impl Iterator<Item = Rect> {
+        let m = marker;
+        let slack = |a: i32, b: i32| if b - a < 32 { 8 } else { 0 };
+        let (sx, sy) = (slack(m.x0, m.x1), slack(m.y0, m.y1));
+        (0..).map(move |i| match self {
+            Side(1, _) => Rect::xywh(m.x1 + EDGE + i * TILE, m.y0 - sy, TILE, m.height() + 2 * sy),
+            Side(-1, _) => Rect::xywh(m.x0 - EDGE - (i + 1) * TILE, m.y0 - sy, TILE, m.height() + 2 * sy),
+            Side(_, 1) => Rect::xywh(m.x0 - sx, m.y1 + EDGE + i * TILE, m.width() + 2 * sx, TILE),
+            _ => Rect::xywh(m.x0 - sx, m.y0 - EDGE - (i + 1) * TILE, m.width() + 2 * sx, TILE),
+        })
+    }
+
+    fn gap(self, eye: &Eye, marker: Rect) -> i32 {
+        let empty = self.lines(marker).take_while(|l| !has_edges(eye, *l) && eye.bounds().contains(*l));
+        (empty.take((MARKER_GAP / TILE) as usize).count() as i32) * TILE
+    }
+
+    /// Whether a point is on a marker's item: on what is drawn from there on without a wide break.
+    fn belongs(self, eye: &Eye, marker: Rect, (x, y): (i32, i32)) -> bool {
+        let own = self.gap(eye, marker);
+        let mut empty = 0;
+        for (i, line) in self.lines(marker).enumerate() {
+            let at = i as i32 * TILE;
+            if at >= own {
+                empty = if has_edges(eye, line) { 0 } else { empty + TILE };
+            }
+            if empty > 20 || !eye.bounds().contains(line) {
+                return false;
+            }
+            if line.contains(Rect::xywh(x, y, 1, 1)) {
+                return true;
+            }
+        }
+        false
+    }
+}
+
+fn has_edges(eye: &Eye, area: Rect) -> bool {
+    (area.y0..area.y1)
+        .step_by(TILE as usize)
+        .any(|y| (area.x0..area.x1).step_by(TILE as usize).any(|x| eye.edge_at(x, y)))
+}
+
+/// Whether every arrow from a view towards a point was tried, so that a nearer item would be known.
+pub fn is_surrounded(page: &Page, view: usize, rect: Rect, at: (i32, i32)) -> bool {
+    ARROWS.iter().all(|k| {
+        page.views()[view].steps[k.index()].is_some() || !points_at(rect, k.direction(), at)
+    })
+}
+
+pub fn points_at(rect: Rect, (kx, ky): (i32, i32), (x, y): (i32, i32)) -> bool {
+    (kx > 0 && x >= rect.x1)
+        || (kx < 0 && x < rect.x0)
+        || (ky > 0 && y >= rect.y1)
+        || (ky < 0 && y < rect.y0)
+}
+
+fn grown(r: Rect, by: i32) -> Rect {
+    Rect::new(r.x0 - by, r.y0 - by, r.x1 + by, r.y1 + by)
+}
+
+/// Whether nothing else is drawn nearer to a point than a box is.
+fn is_clear(eye: &Eye, at: (i32, i32), r: Rect) -> bool {
+    let d = distance(at, r);
+    let (x, y) = (at.0 / TILE * TILE, at.1 / TILE * TILE);
+    let steps = || (-d / TILE - 1..=d / TILE + 1).map(|i| i * TILE);
+    steps().all(|dy| {
+        steps().all(|dx| {
+            let tile = Rect::xywh(x + dx, y + dy, TILE, TILE);
+            distance(at, tile) >= d || grown(r, EDGE + TILE).contains(tile) || !eye.edge_at(tile.x0, tile.y0)
+        })
+    })
+}

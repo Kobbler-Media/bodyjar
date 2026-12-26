@@ -1,0 +1,13 @@
+[package]
+name = "bdj"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+
+[dependencies]
+bdj-vm = { path = "../bdj-vm" }
+bdj-disc = { path = "../bdj-disc" }
+bdj-platform = { path = "../bdj-platform" }
+
+[dev-dependencies]
+bdj-corelib = { path = "../bdj-corelib" }

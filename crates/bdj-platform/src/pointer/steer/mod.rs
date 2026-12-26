@@ -1,0 +1,607 @@
+//! Taps on menus that only know arrow keys.
+//!
+//! Presses an arrow, sees where the highlight went, and repeats until it is on the tapped item.
+//! Only then ENTER follows. What is learned is kept for the next tap.
+
+use std::collections::{HashMap, HashSet};
+
+use crate::awt2d::geom::Rect;
+
+mod aim;
+mod atlas;
+mod boxes;
+mod eye;
+mod fill;
+mod key;
+mod leave;
+mod motion;
+mod page;
+mod pace;
+mod plan;
+mod region;
+mod scroll;
+#[cfg(test)]
+mod nested;
+#[cfg(test)]
+mod sim;
+mod stage;
+#[cfg(test)]
+mod tests;
+
+pub use eye::Eye;
+pub use key::Key;
+pub use stage::{Cancelled, Stage};
+
+use atlas::Atlas;
+use motion::Motion;
+use pace::{Pace, QUIET};
+use eye::has_edge;
+use page::{Page, Place, Step, PART, SPECKS};
+use plan::Plan;
+
+/// How long a tap may take on a quick machine, and in how many typical steps on a slow one.
+const DEADLINE: u64 = 3000;
+const STEPS: u64 = 40;
+/// Keys in a row that may do nothing.
+const DEAD: u32 = 6;
+/// How long to wait at least for the rest when more was taken away than drawn, and how many times
+/// longer than the menu takes to begin.
+const PARTIAL: u64 = 120;
+const REST: u64 = 4;
+/// How long a menu that never stops painting is watched after a key.
+const RESTLESS: u64 = 450;
+/// The same once it is known to be such a menu, after the time it usually takes to react.
+const LIVELY: u64 = 160;
+/// How long to wait for what follows when a key only took the highlight away.
+const OPENS: u64 = 700;
+/// How often to begin again after learning something wrong.
+const TRIES: u32 = 4;
+/// Explorations in a row that may fail to get closer.
+const DETOURS: u32 = 5;
+
+/// How often a tap may come by the same view before it counts as going round in circles.
+const VISITS: u32 = 8;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Outcome {
+    /// The item in this rectangle was selected.
+    Selected(Rect),
+    /// There is no item at that point.
+    Nothing,
+    /// The menu reacts to arrows in no way that tells where its highlight is.
+    Unsure,
+    TooSlow,
+}
+
+/// The step before, in case its effect was not complete.
+struct Last {
+    at: u64,
+    from: Place,
+    key: Key,
+    // A view that was new and may not have been painted to the end, or `from` when the arrow seemed
+    // to do nothing.
+    place: Place,
+}
+
+pub struct Steering {
+    eye: Eye,
+    atlas: Atlas,
+    pace: Pace,
+    last: Option<Last>,
+    // Where ENTER was pressed last, until it is known what that led to.
+    entered: Option<Place>,
+    // When the arrow before was pressed, if it seemed to do nothing.
+    ignored: Option<u64>,
+    // How long to wait for something most views show.
+    slack: u64,
+}
+
+impl Steering {
+    pub fn new(width: i32, height: i32) -> Steering {
+        Steering {
+            eye: Eye::new(width, height),
+            atlas: Atlas::default(),
+            pace: Pace::default(),
+            last: None,
+            entered: None,
+            ignored: None,
+            slack: OPENS,
+        }
+    }
+
+    pub fn tap(&mut self, stage: &mut dyn Stage, at: (i32, i32)) -> Result<Outcome, Cancelled> {
+        for _ in 0..TRIES {
+            match self.attempt(stage, at)? {
+                // Perhaps because of a look that never was finished. That is worth one more try.
+                Some(o) if !matches!(o, Outcome::Selected(_)) && self.may_have_gaps() => {
+                    self.slack = 3 * OPENS;
+                }
+                Some(outcome) => return Ok(outcome),
+                // A half-painted look was taken for a finished one. Now it is known how long to wait.
+                None => {}
+            }
+            self.atlas = Atlas::default();
+        }
+        Ok(Outcome::Unsure)
+    }
+
+    fn may_have_gaps(&self) -> bool {
+        self.slack == OPENS && self.pace.pause() > QUIET && self.atlas.has_gaps()
+    }
+
+    /// When to give up. What a slow machine needs for a step it needs for every step.
+    fn limit(&self) -> u64 {
+        DEADLINE.max(STEPS * (self.pace.usual().unwrap_or(0) + self.pace.quiet()))
+    }
+
+    /// Do it with what is known; `None` if that turned out to be wrong.
+    fn attempt(&mut self, stage: &mut dyn Stage, at: (i32, i32)) -> Result<Option<Outcome>, Cancelled> {
+        stage.show(&mut self.eye);
+        let around = Rect::new(at.0 - aim::REACH, at.1 - aim::REACH, at.0 + aim::REACH, at.1 + aim::REACH);
+        if !self.eye.is_drawn(around) {
+            return Ok(Some(Outcome::Nothing));
+        }
+        let mut origin = self.settle(stage)?;
+        if let Some(item) = self.entered.take() {
+            self.atlas.note_opening(item, origin.page, &self.eye);
+        }
+        let left = self.leave(stage, origin, at)?;
+        match left {
+            Some((_, Some(place))) => origin = place,
+            Some((_, None)) => return Ok(Some(Outcome::Nothing)),
+            None => {}
+        }
+        let mut here = origin;
+        let mut trail = Vec::new();
+        let begun = stage.now();
+        let surprises = self.pace.surprises();
+        let (mut nearest, mut detours, mut dead) = (i32::MAX, 0, 0);
+        let mut pages = HashSet::from([origin.page]);
+        let mut visits: HashMap<Place, u32> = HashMap::new();
+        let outcome = loop {
+            if stage.now() >= begun + self.limit() {
+                break Outcome::TooSlow;
+            }
+            stage.show(&mut self.eye);
+            if !self.atlas.shows(here, &self.eye) {
+                let is_late = self.last.as_ref().is_some_and(|l| l.place == here);
+                let now = self.settle(stage)?;
+                // The screen changed, and not because of the key before.
+                if !pages.contains(&now.page) && !(is_late && self.last.is_none()) {
+                    return Err(Cancelled);
+                }
+                here = now;
+            }
+            if self.pace.surprises() > surprises {
+                return Ok(None);
+            }
+            let order = self.pace.order();
+            let (key, explores) = match plan::next(&self.atlas, &self.eye, here, (origin, at), &order) {
+                Plan::Select(_) if !self.is_proven(here) => {
+                    let page = self.atlas.page(here.page);
+                    let Some((_, key)) = page.and_then(|p| p.neighbours(here.view).first().copied()) else {
+                        break Outcome::Unsure;
+                    };
+                    here = self.prove(stage, here, key)?;
+                    continue;
+                }
+                Plan::Select(rect) if self.select(stage, here)? => return Ok(Some(Outcome::Selected(rect))),
+                Plan::Select(_) => continue,
+                Plan::Press(key, explores) => (key, explores),
+                Plan::GiveUp => break self.nothing(here),
+            };
+            let visits = visits.entry(here).or_default();
+            *visits += 1;
+            if *visits > VISITS {
+                break Outcome::Unsure;
+            }
+            let mut to = self.step(stage, here, key)?;
+            // The arrow opened something in front of the tapped item.
+            if self.is_in_front(to, here) {
+                if let Some((_, Some(place))) = self.leave_for(stage, to, here, at)? {
+                    // As a way to anything on this page it is a dead end.
+                    self.atlas.learn(here, key, Step::Stuck);
+                    pages.insert(to.page);
+                    to = place;
+                }
+            }
+            if to != here {
+                trail.push(key);
+                pages.insert(to.page);
+                dead = 0;
+            } else {
+                dead += 1;
+                if dead > DEAD {
+                    break self.nothing(here);
+                }
+            }
+            here = to;
+            if explores {
+                let remaining = self.remaining(here, at);
+                detours = if remaining < nearest { 0 } else { detours + 1 };
+                nearest = nearest.min(remaining);
+                if detours > DETOURS && self.is_understood(here) || detours > 3 * DETOURS {
+                    break self.nothing(here);
+                }
+            }
+        };
+        let was = left.map_or(origin, |(opener, _)| opener);
+        let here = self.restore(stage, here, was, trail)?;
+        if left.is_some() && here == was {
+            self.select(stage, here)?;
+        }
+        Ok(Some(outcome))
+    }
+
+    /// The rectangles known to be selectable on the page the plane shows.
+    pub fn targets(&mut self, stage: &mut dyn Stage) -> Vec<Rect> {
+        stage.show(&mut self.eye);
+        let Some(here) = self.atlas.find(&self.eye) else { return Vec::new() };
+        let regions = self.atlas.page(here.page).map(|p| p.regions()).unwrap_or_default();
+        let mut rects: Vec<Rect> = regions.iter().flatten().map(|r| r.rect).collect();
+        rects.sort_by_key(|r| (r.y0, r.x0, r.x1, r.y1));
+        rects.dedup();
+        rects
+    }
+
+    /// Press a key that is not an arrow and see whether the menu reacts.
+    pub fn poke(&mut self, stage: &mut dyn Stage, key: Key) -> Result<bool, Cancelled> {
+        stage.show(&mut self.eye);
+        self.eye.begin();
+        stage.press(key, &mut self.eye, &mut |_| true)?;
+        let until = stage.now() + self.pace.patience();
+        while self.eye.changed().is_empty() && stage.now() < until {
+            stage.wait(until)?;
+            stage.show(&mut self.eye);
+        }
+        Ok(!self.eye.changed().is_empty())
+    }
+
+    fn is_understood(&self, here: Place) -> bool {
+        self.atlas.page(here.page).is_some_and(|p| p.known() > 1 || p.views()[here.view].given.is_some())
+    }
+
+    fn nothing(&self, here: Place) -> Outcome {
+        if self.is_understood(here) { Outcome::Nothing } else { Outcome::Unsure }
+    }
+
+    fn remaining(&self, here: Place, tap: (i32, i32)) -> i32 {
+        let region = self.atlas.page(here.page).and_then(|p| p.regions()[here.view].as_ref());
+        region.map_or(i32::MAX, |r| aim::distance(tap, r.rect))
+    }
+
+    /// Wait for the plane to rest and find out what it shows.
+    fn settle(&mut self, stage: &mut dyn Stage) -> Result<Place, Cancelled> {
+        stage.show(&mut self.eye);
+        let start = stage.now();
+        if let Some(place) = self.atlas.find(&self.eye) {
+            self.attribute(start, place);
+            return Ok(place);
+        }
+        self.eye.begin();
+        let mut last = start;
+        let quiet = self.pace.quiet().max(QUIET);
+        while stage.now() < last + quiet && stage.now() < start + RESTLESS.max(quiet * 2) {
+            stage.wait(last + quiet)?;
+            let seen = self.eye.changed().len();
+            stage.show(&mut self.eye);
+            if self.eye.changed().len() > seen || self.changed_at() > last {
+                last = stage.now();
+            }
+        }
+        let place = match self.atlas.find(&self.eye) {
+            Some(place) => place,
+            None => self.correct(start).unwrap_or_else(|| self.atlas.arrive(&self.eye)),
+        };
+        self.attribute(start, place);
+        if stage.now() < last + quiet {
+            let seen = motion::sort(&self.eye, stage.now(), &|_| false);
+            self.note_motion(place, &seen);
+        }
+        Ok(place)
+    }
+
+    fn is_recent(&self, last: &Last, now: u64) -> bool {
+        now < last.at + self.pace.patience().max(OPENS)
+    }
+
+    /// Take an unexpected look for the late effect of the step before.
+    fn correct(&mut self, now: u64) -> Option<Place> {
+        let last = self.last.take()?;
+        if !self.is_recent(&last, now) {
+            return None;
+        }
+        let page = self.atlas.page_mut(last.place.page)?;
+        if page.strays(&self.eye).is_none() || page.is_replaced(Some(last.place.view), &self.eye) {
+            self.last = Some(last);
+            return None;
+        }
+        if last.place != last.from {
+            // Otherwise it may just as well be something that moves by itself.
+            if page.views()[last.place.view].partial {
+                self.pace.surprised(now - last.at + self.pace.quiet());
+            }
+            page.amend(last.place.view, &self.eye);
+            return Some(last.place);
+        }
+        let to = Place { page: page.id, view: page.add(&self.eye) };
+        self.atlas.learn(last.from, last.key, Step::To(to, None));
+        self.pace.reacted(last.key, now - last.at + self.pace.patience());
+        Some(to)
+    }
+
+    /// If the key before opened another page after a while, that is where it leads.
+    fn attribute(&mut self, now: u64, place: Place) {
+        let Some(last) = self.last.take_if(|l| l.place.page != place.page) else { return };
+        if self.is_recent(&last, now) {
+            self.atlas.learn(last.from, last.key, Step::To(place, None));
+            if last.place != last.from {
+                self.atlas.forget(last.place);
+                self.entered.take_if(|item| *item == last.place);
+            }
+        } else {
+            self.last = Some(last);
+        }
+    }
+
+    fn changed_at(&self) -> u64 {
+        self.eye.changed().iter().map(|t| self.eye.history(*t).1).max().unwrap_or(0)
+    }
+
+    fn note_motion(&mut self, place: Place, seen: &Motion) {
+        let Some(page) = self.atlas.page_mut(place.page) else { return };
+        page.crossed |= page.lively && page.is_new_to(place.view, &seen.passing);
+        page.lively = true;
+        page.flickers(place.view, &seen.passing, &seen.pulse);
+        page.refresh();
+    }
+
+    fn step(
+        &mut self,
+        stage: &mut dyn Stage,
+        here: Place,
+        key: Key,
+    ) -> Result<Place, Cancelled> {
+        stage.show(&mut self.eye);
+        let before = self.eye.pixels().to_vec();
+        let known = self
+            .atlas
+            .page(here.page)
+            .and_then(|p| p.views()[here.view].steps[key.index()]);
+        self.eye.begin();
+        stage.press(key, &mut self.eye, &mut |_| true)?;
+        let pressed = stage.now();
+        let unruly = self.atlas.page(here.page).is_some_and(|p| p.crossed || p.pulses(here.view));
+        let patience = if self.is_untried(here, key) { self.pace.patience().max(OPENS) } else { self.pace.patience() };
+        // What keeps moving elsewhere too leaves only the clock to tell when a key had its effect.
+        let watched = self.pace.usual().filter(|_| unruly).map(|t| pressed + t + LIVELY);
+        let mut first: Option<u64> = None;
+        let mut last = pressed;
+        let mut busy = None;
+        let rested = loop {
+            if let Some(Step::To(to, _)) = known {
+                if first.is_some() && self.atlas.shows(to, &self.eye) && !self.is_missing(to) {
+                    self.last = None;
+                    return Ok(to);
+                }
+            }
+            let now = stage.now();
+            // A highlight that pulses never leaves for good.
+            let is_opening = first.is_none_or(|f| now < f + OPENS) && self.only_left(here);
+            let quiet = if is_opening { OPENS.max(self.pace.quiet()) } else { self.quiet(here) };
+            let restless = RESTLESS.max(quiet * 3);
+            if first.is_some() && !is_opening {
+                busy = busy.or(Some(now));
+            }
+            match first {
+                _ if watched.is_some_and(|t| now >= t) => break false,
+                None if now >= pressed + patience => break true,
+                Some(_) if watched.is_none() && now >= last + quiet => break true,
+                Some(_) if busy.is_some_and(|b| now >= b + restless) => break false,
+                _ => {}
+            }
+            let until = match (first, busy) {
+                (None, _) => pressed + patience,
+                (_, None) => last + quiet,
+                (_, Some(b)) => (last + quiet).min(b + restless),
+            };
+            stage.wait(watched.unwrap_or(until))?;
+            stage.show(&mut self.eye);
+            if let Some(at) = self.last_change(here) {
+                if first.is_some() && at > last {
+                    self.pace.paused(at - last);
+                }
+                first = first.or(Some(at));
+                last = last.max(at);
+            }
+        };
+        let page = self.atlas.page(here.page);
+        let pulsed = |t: u32| page.is_some_and(|p| p.views()[here.view].pulse.contains(&t));
+        let motion = (!rested).then(|| motion::sort(&self.eye, stage.now(), &pulsed));
+        let calm = motion.as_ref().map(|m| self.calm(here, m));
+        if let Some(m) = &motion {
+            first = m.settled;
+        }
+        let is_partial = self.is_partial(here);
+        let eye = calm.as_ref().unwrap_or(&self.eye);
+        let arrived = if first.is_none() { Some(here) } else { self.atlas.find(eye) };
+        self.last = None;
+        let (to, shift) = match arrived {
+            Some(to) => (to, self.known_shift(here, key, to, &before)),
+            None => {
+                let (place, shift) = self.atlas.follow(here, key, &before, eye);
+                self.atlas.set_partial(place, is_partial);
+                self.last = Some(Last { at: stage.now(), from: here, key, place });
+                (place, shift)
+            }
+        };
+        if to == here {
+            self.last = Some(Last { at: stage.now(), from: here, key, place: here });
+            self.pace.ignored(key);
+            self.ignored = Some(pressed);
+            self.atlas.learn(here, key, Step::Stuck);
+        } else {
+            self.ignored = None;
+            self.pace.reacted(key, first.unwrap_or(pressed).saturating_sub(pressed));
+            self.atlas.learn(here, key, Step::To(to, shift));
+            self.atlas.note_opening(here, to.page, &self.eye);
+        }
+        // A page may fade in or slide in; if it really keeps moving, the next key will tell.
+        if let Some(m) = motion.as_ref().filter(|_| to.page == here.page) {
+            self.note_motion(to, m);
+            // What passed was already there, or not yet, when the view before was recorded.
+            self.note_motion(here, &Motion { passing: m.passing.clone(), pulse: Vec::new(), settled: None });
+        }
+        Ok(to)
+    }
+
+    /// Whether nothing is known yet of what an arrow does on a page. It may open something, which
+    /// takes longer than moving a highlight.
+    fn is_untried(&self, here: Place, key: Key) -> bool {
+        let page = self.atlas.page(here.page);
+        page.is_some_and(|p| p.views().iter().all(|v| v.steps[key.index()].is_none()))
+    }
+
+    /// The plane without what only passes by.
+    fn calm(&self, here: Place, motion: &Motion) -> Eye {
+        let page = self.atlas.page(here.page);
+        self.eye.with(motion.passing.iter().filter_map(|t| Some((*t, page?.cell(here.view, *t)))))
+    }
+
+    /// A list that scrolls back shows an old page again; how far it moved still matters.
+    fn known_shift(&self, from: Place, key: Key, to: Place, before: &[i32]) -> Option<scroll::Shift> {
+        if from.page == to.page {
+            return None;
+        }
+        let moved: Vec<u32> = self.eye.changed().to_vec();
+        let area = boxes::group(moved, self.eye.cols(), (boxes::JOIN, boxes::JOIN))
+            .into_iter()
+            .max_by_key(|g| g.tiles.len())?
+            .rect;
+        scroll::detect(before, &self.eye, area, key)
+    }
+
+    /// The tiles that changed since the key, other than by known decorations.
+    fn moved<'a>(&'a self, here: Place, page: &'a Page) -> impl Iterator<Item = u32> + 'a {
+        let changed = self.eye.changed().iter().copied();
+        changed
+            .filter(move |t| !page.is_noise(*t) && self.eye.cell(*t) != page.cell(here.view, *t))
+            .filter(move |t| !page.is_restless(here.view, *t))
+    }
+
+    fn last_change(&self, here: Place) -> Option<u64> {
+        let page = self.atlas.page(here.page)?;
+        self.moved(here, page).map(|t| self.eye.history(t).1).max()
+    }
+
+    /// How long painting must pause before what came of a key counts as finished.
+    fn quiet(&self, here: Place) -> u64 {
+        let least = if self.is_partial(here) {
+            let least = if self.lacks_usual(here) { self.slack } else { PARTIAL };
+            self.pace.usual().map_or(OPENS, |t| least.max(REST * t))
+        } else if self.eye.changed().len() * 25 > self.eye.cells().len() {
+            // Other pages are painted less swiftly than a highlight moves.
+            QUIET
+        } else {
+            0
+        };
+        self.pace.quiet().max(least)
+    }
+
+    /// Whether more was taken away than drawn, as when a repaint begins by clearing the place.
+    fn is_partial(&self, here: Place) -> bool {
+        let (mut gone, mut drawn) = (0, 0);
+        let Some(page) = self.atlas.page(here.page) else { return false };
+        for t in self.moved(here, page) {
+            match (has_edge(page.cell(here.view, t)), has_edge(self.eye.cell(t))) {
+                (true, false) => gone += 1,
+                (false, true) => drawn += 1,
+                _ => {}
+            }
+        }
+        gone > drawn * 2 + SPECKS
+    }
+
+    /// Whether something is gone that most views of the page show, and not just the one before.
+    fn lacks_usual(&self, here: Place) -> bool {
+        let Some(page) = self.atlas.page(here.page) else { return false };
+        let is_gone = |t: &u32| !has_edge(self.eye.cell(*t)) && page.is_usual(*t);
+        self.moved(here, page).filter(is_gone).count() > PART
+    }
+
+    /// Whether a good part of what a place shows is not there yet.
+    fn is_missing(&self, place: Place) -> bool {
+        let Some(page) = self.atlas.page(place.page) else { return false };
+        let is_gone = |t: &u32| has_edge(page.cell(place.view, *t)) && !has_edge(self.eye.cell(*t));
+        self.eye.changed().iter().filter(|t| !page.is_restless(place.view, **t) && is_gone(t)).count() > PART
+    }
+
+    /// Whether the highlight left its item and did not appear elsewhere, as when the key opens a
+    /// page that takes a while to load.
+    fn only_left(&self, here: Place) -> bool {
+        let Some(page) = self.atlas.page(here.page) else { return false };
+        let rect = match &page.regions()[here.view] {
+            Some(region) => (!region.tiles.is_empty()).then_some(region.rect),
+            None => region::guess(page, here.view).map(|(rect, _)| rect),
+        };
+        let Some(rect) = rect else { return false };
+        let mut moved = self.moved(here, page).peekable();
+        moved.peek().is_some() && moved.all(|t| rect.contains(boxes::tile_rect(t, self.eye.cols())))
+    }
+
+    fn is_proven(&self, here: Place) -> bool {
+        self.atlas.page(here.page).is_none_or(|p| !p.crossed || p.views()[here.view].proven)
+    }
+
+    /// Where decorations cross the menu one of them may have been taken for the highlight. That
+    /// shows when the highlight goes away and comes back: only the item itself follows.
+    fn prove(&mut self, stage: &mut dyn Stage, here: Place, key: Key) -> Result<Place, Cancelled> {
+        let went = self.step(stage, here, key)?;
+        let region = self.atlas.page(here.page).and_then(|p| p.regions()[here.view].as_ref());
+        let gone = region.is_some_and(|r| r.is_unlit(&self.eye));
+        let back = plan::leads(&self.atlas, went, here).unwrap_or(key.reverse());
+        let came = self.step(stage, went, back)?;
+        // Ending up elsewhere proves nothing either way.
+        if went != here && came == here {
+            let proven = gone && self.atlas.shows(here, &self.eye);
+            if let Some(page) = self.atlas.page_mut(here.page) {
+                page.prove(here.view, proven);
+            }
+        }
+        Ok(came)
+    }
+
+    /// Press ENTER if the highlight is where it is thought to be.
+    fn select(&mut self, stage: &mut dyn Stage, here: Place) -> Result<bool, Cancelled> {
+        // A key that seemed to do nothing may still be waiting, and ENTER would come after it.
+        while let Some(until) = self.ignored.map(|at| at + 2 * self.pace.patience()).filter(|t| stage.now() < *t) {
+            stage.wait(until)?;
+            stage.show(&mut self.eye);
+            if !self.atlas.shows(here, &self.eye) {
+                return Ok(false);
+            }
+        }
+        let atlas = &self.atlas;
+        let pressed = stage.press(Key::Enter, &mut self.eye, &mut |eye| atlas.shows(here, eye))?;
+        self.entered = pressed.then_some(here);
+        Ok(pressed)
+    }
+
+    fn restore(
+        &mut self,
+        stage: &mut dyn Stage,
+        mut here: Place,
+        origin: Place,
+        mut trail: Vec<Key>,
+    ) -> Result<Place, Cancelled> {
+        for _ in 0..trail.len() + DEAD as usize {
+            if here == origin {
+                break;
+            }
+            let back = trail.pop().map(Key::reverse);
+            let Some(key) = plan::towards(&self.atlas, here, origin).or(back) else { break };
+            here = self.step(stage, here, key)?;
+        }
+        Ok(here)
+    }
+}

@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+license = "MIT-0"
+
+# RSA in the tests takes seconds without this.
+[profile.dev.package.num-bigint]
+opt-level = 3
+
+# What kobvlc ships: a tenth smaller than release, and twice as slow to build.
+[profile.ship]
+inherits = "release"
+lto = "fat"
+codegen-units = 1

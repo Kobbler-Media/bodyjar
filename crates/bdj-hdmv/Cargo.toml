@@ -1,0 +1,13 @@
+[package]
+name = "bdj-hdmv"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+description = "HDMV (non-Java) Blu-ray menus: Interactive Graphics, menu controller and movie-object VM"
+
+[dependencies]
+bdj-disc = { path = "../bdj-disc" }
+thiserror = "2"
+
+[dev-dependencies]
+bdj-graphics = { path = "../bdj-graphics" }

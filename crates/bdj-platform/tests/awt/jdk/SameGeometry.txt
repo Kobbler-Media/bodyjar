@@ -1,0 +1,25 @@
+shape 0 ..........................x..x..x..............x..xxxx..............x..xxxx..............x..xx.x...................................................
+shape 1 ...................................................................................................................................................
+shape 2 ........................xxxxxxxxxx.x.........xxxxxxxxx............xxxxxxx.x............xxxxxxxxx............xxxxxxxxx..x...........................
+shape 3 ..........................x..x.................x..x.......................x........................................................................
+outcodes 9 9 8 0 2 2 6
+java.awt.Rectangle[x=1,y=1,width=19,height=6]1.0 1.0 19.0 6.0
+java.awt.Rectangle[x=1,y=-3,width=4,height=5]
+java.awt.Rectangle[x=3,y=4,width=5,height=6]
+java.awt.Point[x=3,y=-2] 3.0 -2.0
+java.awt.Dimension[width=3,height=3] 3.0 3.0
+java.awt.Insets[top=5,left=6,bottom=7,right=8]
+true false java.awt.Rectangle[x=0,y=0,width=4,height=4]
+0 java.awt.Rectangle[x=0,y=0,width=0,height=0]
+hsb ffe6ccff ffac73e6 ff460d80 ff1a0033 ffffcceb ffe673b8 ff800d52 ff33001f ffffdbcc ffe69573 ff802f0d ff330f00 fff5ffcc ffcfe673 ff69800d ff293300 ffccffd1 ff73e67e ff0d8018 ff003305 ffccffff ff73e6e5 ff0d807f ff003333 ffccd1ff ff737ee6 ff0d1880 ff000533 fff5ccff ffcf73e6 ff690d80 ff290033 ffffccdb ffe67395 ff800d2f ff33000f ffffebcc ffe6b873 ff80520d ff331f00 ffe6ffcc fface673 ff46800d ff1a3300 ffccffe0 ff73e6a1 ff0d803b ff003314 ffccf0ff ff73c3e6 ff0d5d80 ff002433 ffd6ccff ff8a73e6 ff240d80 ff0a0033 ffffccfa ffe673da ff800d74 ff33002e ffffcccc ffe67373 ff800d0d ff330000 fffffacc ffe6da73 ff80740d ff332e00 ffd6ffcc ff8ae673 ff24800d ff0a3300
+0.0 0.0 0.0 java.awt.Color[r=0,g=0,b=0]
+0.0 0.0 1.0 java.awt.Color[r=255,g=255,b=255]
+0.0 1.0 1.0 java.awt.Color[r=255,g=0,b=0]
+0.34449092 0.9372549 1.0 java.awt.Color[r=16,g=255,b=32]
+0.65277773 0.8 0.9411765 java.awt.Color[r=48,g=64,b=240]
+0.0 0.0 0.5019608 java.awt.Color[r=128,g=128,b=128]
+0.1060606 0.9166667 0.7529412 java.awt.Color[r=192,g=128,b=16]
+0.5010352 0.83419687 0.75686276 java.awt.Color[r=32,g=192,b=193]
+java.awt.Color[r=16,g=32,b=48] null java.awt.Color[r=0,g=0,b=7] java.awt.Color[r=255,g=175,b=175]
+[0.2 0.4 0.8 0.6 ][0.2 0.4 0.8 ][0.2 0.4 0.8 0.6 ][0.2 0.4 0.8 ]
+3 1 2

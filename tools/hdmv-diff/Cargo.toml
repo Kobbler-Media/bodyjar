@@ -1,0 +1,13 @@
+[package]
+name = "hdmv-diff"
+version = "0.1.0"
+edition = "2021"
+license = "MIT-0"
+description = "Runs random HDMV menus and programs through bdj-hdmv and libbluray and compares every step"
+
+# Standalone, so that the runtime crates never need libbluray to build.
+[workspace]
+
+[dependencies]
+bdj-disc = { path = "../../crates/bdj-disc" }
+bdj-hdmv = { path = "../../crates/bdj-hdmv" }

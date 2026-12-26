@@ -1,0 +1,18 @@
+[package]
+name = "bdj-vm"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+
+[dependencies]
+bdj-classfile = { path = "../bdj-classfile" }
+
+[dev-dependencies]
+# A cycle, which cargo allows for tests: most of them need java.lang.
+bdj-corelib = { path = "../bdj-corelib" }
+
+[target.'cfg(loom)'.dependencies]
+loom = "0.7.3"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)"] }

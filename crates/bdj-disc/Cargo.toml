@@ -1,0 +1,15 @@
+[package]
+name = "bdj-disc"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+
+# ureq without TLS and flate2 with its Rust backend: no C toolchain for phones.
+[dependencies]
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+thiserror = "2"
+ureq = { version = "3", default-features = false }
+der = { version = "0.8", features = ["alloc", "oid"] }
+
+[dev-dependencies]
+bdj-classfile = { path = "../bdj-classfile" }

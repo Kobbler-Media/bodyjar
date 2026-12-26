@@ -1,0 +1,144 @@
+package java.util.jar;
+
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+
+public class Attributes implements Map, Cloneable {
+    protected Map map;
+
+    public Attributes() {
+        this(11);
+    }
+
+    public Attributes(int size) {
+        map = new LinkedHashMap(size);
+    }
+
+    public Attributes(Attributes attributes) {
+        map = new LinkedHashMap(attributes);
+    }
+
+    public Object get(Object name) {
+        return map.get(name);
+    }
+
+    public String getValue(String name) {
+        return (String) get(new Name(name));
+    }
+
+    public String getValue(Name name) {
+        return (String) get(name);
+    }
+
+    public Object put(Object name, Object value) {
+        return map.put((Name) name, (String) value);
+    }
+
+    public String putValue(String name, String value) {
+        return (String) put(new Name(name), value);
+    }
+
+    public Object remove(Object name) {
+        return map.remove(name);
+    }
+
+    public boolean containsValue(Object value) {
+        return map.containsValue(value);
+    }
+
+    public boolean containsKey(Object name) {
+        return map.containsKey(name);
+    }
+
+    public void putAll(Map attributes) {
+        if (!Attributes.class.isInstance(attributes)) {
+            throw new ClassCastException();
+        }
+        map.putAll(attributes);
+    }
+
+    public void clear() {
+        map.clear();
+    }
+
+    public int size() {
+        return map.size();
+    }
+
+    public boolean isEmpty() {
+        return map.isEmpty();
+    }
+
+    public Set keySet() {
+        return map.keySet();
+    }
+
+    public Collection values() {
+        return map.values();
+    }
+
+    public Set entrySet() {
+        return map.entrySet();
+    }
+
+    public boolean equals(Object o) {
+        return map.equals(o);
+    }
+
+    public int hashCode() {
+        return map.hashCode();
+    }
+
+    public Object clone() {
+        return new Attributes(this);
+    }
+
+    /** The name of an attribute, whose case does not matter. */
+    public static class Name {
+        public static final Name MANIFEST_VERSION = new Name("Manifest-Version");
+        public static final Name SIGNATURE_VERSION = new Name("Signature-Version");
+        public static final Name CONTENT_TYPE = new Name("Content-Type");
+        public static final Name CLASS_PATH = new Name("Class-Path");
+        public static final Name MAIN_CLASS = new Name("Main-Class");
+        public static final Name SEALED = new Name("Sealed");
+        public static final Name EXTENSION_LIST = new Name("Extension-List");
+        public static final Name EXTENSION_NAME = new Name("Extension-Name");
+        public static final Name EXTENSION_INSTALLATION = new Name("Extension-Installation");
+        public static final Name IMPLEMENTATION_TITLE = new Name("Implementation-Title");
+        public static final Name IMPLEMENTATION_VERSION = new Name("Implementation-Version");
+        public static final Name IMPLEMENTATION_VENDOR = new Name("Implementation-Vendor");
+        public static final Name IMPLEMENTATION_VENDOR_ID = new Name("Implementation-Vendor-Id");
+        public static final Name IMPLEMENTATION_URL = new Name("Implementation-URL");
+        public static final Name SPECIFICATION_TITLE = new Name("Specification-Title");
+        public static final Name SPECIFICATION_VERSION = new Name("Specification-Version");
+        public static final Name SPECIFICATION_VENDOR = new Name("Specification-Vendor");
+
+        private final String name;
+
+        public Name(String name) {
+            boolean valid = name.length() > 0 && name.length() <= 70;
+            for (int i = 0; valid && i < name.length(); i++) {
+                char c = name.charAt(i);
+                valid = c < 128 && (Character.isLetterOrDigit(c) || c == '_' || c == '-');
+            }
+            if (!valid) {
+                throw new IllegalArgumentException(name);
+            }
+            this.name = name;
+        }
+
+        public boolean equals(Object o) {
+            return o instanceof Name && name.equalsIgnoreCase(((Name) o).name);
+        }
+
+        public int hashCode() {
+            return name.toLowerCase().hashCode();
+        }
+
+        public String toString() {
+            return name;
+        }
+    }
+}

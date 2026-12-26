@@ -1,0 +1,21 @@
+menu.build n=12 sum=574 top=Button-05:Chapter
+menu.sorted first=Button-00:Play last=Button-11:Subtitles
+strings BD-J Acceptance 00001| Acce|c|16|19|BD-J ACCEPTANCE 00001|bd-j acceptance 00001|BD-J Acceptance 00001!|false|true|0|42|1234567890123
+streams.ps bytes=13 sum=877 first=102
+streams.data -123456 9223372036854775807 true 120 menu
+streams.bis bytes=313 sum=9691
+streams.srw row1
+row2
+
+file.exists true
+file.isFile true
+file.isDirectory false
+file.name 00001.jar
+file.parent /tmp/bodyjar-acceptance
+file.lengthMatches true
+file.signature true
+file.missing.exists false
+file.missing.isFile false
+zip menu.bin=3:24 data/=0:0 data/hello.txt=6:542 entries=3 ok=true
+jarResolution java.io.FileNotFoundException
+frameWorkload 96 = 19570

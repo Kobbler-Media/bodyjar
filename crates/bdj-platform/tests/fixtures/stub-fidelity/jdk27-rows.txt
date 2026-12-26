@@ -1,0 +1,25 @@
+default-multi | in=[a bb	ccc
+dddd] delim=<null> : ctor-ok hasMore=true walk=[a][bb][ccc][dddd]
+custom-_  | in=[a-b_c] delim=[-_] : ctor-ok hasMore=true walk=[a][b][c]
+pad | in=[  a  b  ] delim=<null> : ctor-ok hasMore=true walk=[a][b]
+empty-delim | in=[a,b] delim=[] : ctor-ok hasMore=true walk=[a,b]
+null-delim-ctor | in=[a] delim=<null> : ctor-ok hasMore=true walk=[a]
+null-str | in=<null> delim=<null> :  ctor<NullPointerException>
+consecutive | in=[a,,bb] delim=[,] : ctor-ok hasMore=true walk=[a][bb]
+all-delims | in=[,,,] delim=[,] : ctor-ok hasMore=false walk=<none>
+empty-str | in=[] delim=<null> : ctor-ok hasMore=false walk=<none>
+trailing | in=[a,] delim=[,] : ctor-ok hasMore=true walk=[a]
+leading | in=[,a] delim=[,] : ctor-ok hasMore=true walk=[a]
+null-delim-walk | in=[a,b] delim=<null> : ctor-ok hasMore=true walk=[a,b]
+space-in-custom | in=[a b] delim=[,] : ctor-ok hasMore=true walk=[a b]
+null-delim-2arg | ctor-ok hasMore=hasMore<NullPointerException> next=next<NullPointerException>
+exhaust-2 | [a] hasMore=true
+exhaust-2-next | <no fault>
+null-delim-count | <NullPointerException>
+countTokens-then-walk | counts=3,2 hasMore=true next=[a]
+countTokens-then-drain | count=3 walk=[a][b][c]
+enumeration-alias | [a] hasMore=true [b]
+hm-then-next | true [a]
+next-without-hm | [a]
+exhausted | hasMore=true
+exhausted-next | <no fault>

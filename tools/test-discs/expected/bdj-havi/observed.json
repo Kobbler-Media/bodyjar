@@ -1,0 +1,53 @@
+{
+ "reference": "libbluray 1.5.1",
+ "completed": true,
+ "events": [
+  "disc first_play=1 top_menu=1 hdmv_titles=0 bdj_titles=1",
+  "playlist 00000 ms=12012 clips=1 angles=1 chapters=3",
+  "playlist 00001 ms=3003 clips=1 angles=1 chapters=1",
+  "play 1",
+  "ANGLE 1",
+  "TITLE 65535",
+  "IG_STREAM 1",
+  "AUDIO_STREAM 255",
+  "PG_TEXTST 1",
+  "PG_TEXTST_STREAM 4095",
+  "SECONDARY_VIDEO 0",
+  "SECONDARY_VIDEO_SIZE 0",
+  "SECONDARY_VIDEO_STREAM 255",
+  "SECONDARY_AUDIO 0",
+  "SECONDARY_AUDIO_STREAM 255",
+  "TITLE 65535",
+  "TITLE 1",
+  "KEY_INTEREST_TABLE 0",
+  "TITLE 1",
+  "MENU 1",
+  "shot start",
+  "key down",
+  "key down",
+  "shot graphic",
+  "key enter",
+  "key up",
+  "key right",
+  "key enter",
+  "shot toggled",
+  "done"
+ ],
+ "xlet": [
+  "init",
+  "start",
+  "ready",
+  "focus text0",
+  "focus text1",
+  "focus picture",
+  "action picture",
+  "focus text1",
+  "focus toggle1",
+  "action toggle1"
+ ],
+ "frames": {
+  "graphic": "0c2d613ff868e2db75d2d477a4124c010e87c82fce889bb29517560e1eb3b1b2",
+  "start": "46cdb1b4af4a66bb25f12b379a8b4196593c9c86e764faef5c5738b6d05ff163",
+  "toggled": "82187163ba37cc241c40b7fe6d8ca8dc22d5bd5daa4aa5b343d1d9093caa5c93"
+ }
+}

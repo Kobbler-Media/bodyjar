@@ -1,0 +1,9 @@
+[package]
+name = "bdj-player"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+
+[dependencies]
+bdj-disc = { path = "../bdj-disc" }
+thiserror = "2"

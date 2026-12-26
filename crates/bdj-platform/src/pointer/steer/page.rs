@@ -1,0 +1,390 @@
+//! One arrangement of a menu, and what it looks like with each of its items highlighted.
+
+use std::collections::{HashMap, HashSet};
+use std::hash::{BuildHasherDefault, Hasher};
+
+use crate::awt2d::geom::Rect;
+
+use super::eye::{has_edge, Cell, Eye};
+use super::key::{Key, ARROWS};
+use super::region::{self, Region};
+use super::scroll::Shift;
+
+/// Tiles hash well enough by multiplication.
+#[derive(Default)]
+pub struct TileHasher(u64);
+
+impl Hasher for TileHasher {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+    fn write(&mut self, bytes: &[u8]) {
+        for b in bytes {
+            self.0 = (self.0 ^ u64::from(*b)).wrapping_mul(0x0100_0000_01B3);
+        }
+    }
+    fn write_u32(&mut self, v: u32) {
+        self.0 = u64::from(v).wrapping_mul(0x9E37_79B9_7F4A_7C15).rotate_left(29);
+    }
+}
+
+type Build = BuildHasherDefault<TileHasher>;
+pub type Tiles<T> = HashMap<u32, T, Build>;
+pub type TileSet = HashSet<u32, Build>;
+
+/// A look of a page: which page, and which of its views.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Place {
+    pub page: u64,
+    pub view: usize,
+}
+
+/// What an arrow does in a view.
+#[derive(Clone, Copy, Debug)]
+pub enum Step {
+    Stuck,
+    /// Leads to another view, possibly scrolling a list.
+    To(Place, Option<Shift>),
+}
+
+/// The highlight as scrolling gave it away.
+#[derive(Clone, Copy, Debug)]
+pub struct Given {
+    pub rect: Rect,
+    /// Whether it is beside the item.
+    pub is_marker: bool,
+}
+
+/// The page with one item highlighted.
+pub struct View {
+    /// The tiles that differ from the page's base.
+    pub delta: Tiles<Cell>,
+    /// Tiles that keep changing by themselves while this view is shown.
+    pub flicker: TileSet,
+    /// Those of them that never stop, as a pulsing highlight does.
+    pub pulse: TileSet,
+    /// What each of [`ARROWS`] does, as far as it was tried.
+    pub steps: [Option<Step>; 4],
+    /// Whether the highlight was seen to leave its item and to come back.
+    pub proven: bool,
+    /// Whether more was taken away than drawn when it was new.
+    pub partial: bool,
+    /// The highlight, when a scroll led here.
+    pub given: Option<Given>,
+}
+
+impl View {
+    fn new(delta: Tiles<Cell>) -> View {
+        View { delta, flicker: TileSet::default(), pulse: TileSet::default(), steps: [None; 4], proven: false, partial: false, given: None }
+    }
+}
+
+/// How far a look may stray from a view that is known to be this one: small things such as a tick
+/// next to the chosen language change without the menu being another one.
+const CONTEXT: usize = 400;
+/// The same while it is not known where the view's highlight is, which these might be.
+pub const SPECKS: usize = 6;
+/// So many tiles are more than a tick or another small thing that may have moved.
+pub const PART: usize = 60;
+/// The same on a page with moving decorations.
+const LIVELY_CONTEXT: usize = 2500;
+
+/// One arrangement of a menu with the views seen of it.
+pub struct Page {
+    pub id: u64,
+    /// Whether decorations keep moving.
+    pub lively: bool,
+    /// Whether decorations move across the plane instead of staying in place.
+    pub crossed: bool,
+    cols: i32,
+    base: Vec<Cell>,
+    views: Vec<View>,
+    // Changes by themselves whatever is highlighted.
+    noise: TileSet,
+    regions: Vec<Option<Region>>,
+    // Tiles of any region.
+    marked: TileSet,
+}
+
+impl Page {
+    pub fn new(id: u64, eye: &Eye) -> Page {
+        Page {
+            id,
+            lively: false,
+            crossed: false,
+            cols: eye.cols(),
+            base: eye.cells().to_vec(),
+            views: vec![View::new(Tiles::default())],
+            noise: TileSet::default(),
+            regions: vec![None],
+            marked: TileSet::default(),
+        }
+    }
+
+    pub fn cols(&self) -> i32 {
+        self.cols
+    }
+
+    pub fn views(&self) -> &[View] {
+        &self.views
+    }
+
+    /// The item each view highlights, where that is certain.
+    pub fn regions(&self) -> &[Option<Region>] {
+        &self.regions
+    }
+
+    /// The number of items whose place is certain.
+    pub fn known(&self) -> usize {
+        self.regions.iter().flatten().count()
+    }
+
+    pub fn cell(&self, view: usize, tile: u32) -> Cell {
+        self.views[view].delta.get(&tile).copied().unwrap_or(self.base[tile as usize])
+    }
+
+    pub fn has(&self, tile: u32) -> bool {
+        (tile as usize) < self.base.len()
+    }
+
+    pub fn base_is(&self, tile: u32, cell: Cell) -> bool {
+        self.base[tile as usize] == cell
+    }
+
+    /// Whether a tile's look says nothing about a view.
+    pub fn is_restless(&self, view: usize, tile: u32) -> bool {
+        self.noise.contains(&tile) || self.views[view].flicker.contains(&tile)
+    }
+
+    pub fn pulses(&self, view: usize) -> bool {
+        let region = self.regions[view].as_ref();
+        region.is_some_and(|r| r.tiles.iter().any(|t| self.views[view].pulse.contains(t)))
+    }
+
+    /// Whether something moves where nothing did before while this view was shown.
+    pub fn is_new_to(&self, view: usize, moving: &[u32]) -> bool {
+        moving.iter().filter(|t| !self.is_restless(view, **t)).count() > SPECKS
+    }
+
+    /// Whether the plane still shows the items of this page, apart from the one of a view.
+    pub fn is_behind(&self, view: usize, eye: &Eye) -> bool {
+        let others = self.regions.iter().enumerate().filter(|(v, _)| *v != view);
+        let mut others = others.filter_map(|(_, r)| r.as_ref()).filter(|r| !r.tiles.is_empty()).peekable();
+        others.peek().is_some() && others.all(|r| r.is_unlit(eye))
+    }
+
+    /// Whether most views have something drawn in a tile.
+    pub fn is_usual(&self, tile: u32) -> bool {
+        let shown = (0..self.views.len()).filter(|v| has_edge(self.cell(*v, tile))).count();
+        shown > 1 && shown * 2 > self.views.len()
+    }
+
+    /// Whether a view lacks something that most others have, and may not have been complete.
+    pub fn has_gaps(&self) -> bool {
+        self.views.iter().filter(|v| v.partial).any(|v| {
+            v.delta.iter().filter(|(t, c)| !has_edge(**c) && self.is_usual(**t)).count() > PART
+        })
+    }
+
+    /// Whether a tile changes by itself in every view.
+    pub fn is_noise(&self, tile: u32) -> bool {
+        self.noise.contains(&tile)
+    }
+
+    /// The tiles in which two views reliably differ.
+    pub fn diff(&self, a: usize, b: usize) -> Vec<u32> {
+        let (va, vb) = (&self.views[a], &self.views[b]);
+        va.delta
+            .keys()
+            .chain(vb.delta.keys().filter(|t| !va.delta.contains_key(t)))
+            .copied()
+            .filter(|t| self.cell(a, *t) != self.cell(b, *t))
+            .filter(|t| !self.is_restless(a, *t) && !self.is_restless(b, *t))
+            .collect()
+    }
+
+    /// The tiles in which the plane differs from the page's base; `None` when it is another page.
+    pub fn strays(&self, eye: &Eye) -> Option<Vec<u32>> {
+        let mut out = Vec::new();
+        for (t, (a, b)) in self.base.iter().zip(eye.cells()).enumerate() {
+            if a != b {
+                out.push(t as u32);
+            }
+        }
+        (out.len() * 4 <= self.base.len()).then_some(out)
+    }
+
+    fn misfits(&self, view: usize, eye: &Eye, strays: &[u32]) -> Vec<u32> {
+        let v = &self.views[view];
+        strays
+            .iter()
+            .filter(|t| !v.delta.contains_key(t))
+            .chain(v.delta.iter().filter(|(t, c)| eye.cell(**t) != **c).map(|(t, _)| t))
+            .copied()
+            .filter(|t| !self.is_restless(view, *t))
+            .collect()
+    }
+
+    /// In how many tiles the plane differs from the view most like it; `None` when this clearly is
+    /// another page.
+    pub fn distance(&self, eye: &Eye) -> Option<usize> {
+        let strays = self.strays(eye)?;
+        (0..self.views.len()).map(|v| self.misfits(v, eye, &strays).len()).min()
+    }
+
+    /// The tiles in which the plane differs from a view, if it does show that view.
+    fn fit(&self, view: usize, eye: &Eye, strays: &[u32]) -> Option<Vec<u32>> {
+        let misfits = self.misfits(view, eye, strays);
+        let Some(region) = self.regions[view].as_ref().filter(|r| !r.tiles.is_empty()) else {
+            let near = self
+                .neighbours(view)
+                .into_iter()
+                .map(|(n, _)| self.diff(view, n).len())
+                .min()
+                .unwrap_or(0);
+            return (misfits.len() <= SPECKS && misfits.len() * 4 <= near).then_some(misfits);
+        };
+        let marked = misfits.iter().filter(|t| self.marked.contains(t)).count();
+        let context = if self.lively { LIVELY_CONTEXT } else { CONTEXT };
+        let fits = marked * 50 <= region.tiles.len()
+            && misfits.len() - marked <= context
+            && region.is_lit(eye);
+        fits.then_some(misfits)
+    }
+
+    /// Which view the plane shows. Small differences are taken over as the view's new look.
+    pub fn find(&mut self, eye: &Eye) -> Option<usize> {
+        let strays = self.strays(eye)?;
+        let (view, misfits) = (0..self.views.len())
+            .filter_map(|v| self.fit(v, eye, &strays).map(|m| (v, m)))
+            .min_by_key(|(_, m)| m.len())?;
+        self.absorb(view, eye, &misfits);
+        Some(view)
+    }
+
+    pub fn shows(&self, view: usize, eye: &Eye) -> bool {
+        self.strays(eye).is_some_and(|s| self.fit(view, eye, &s).is_some())
+    }
+
+    // The same view looked different before, so these tiles say nothing about what is highlighted.
+    fn absorb(&mut self, view: usize, eye: &Eye, misfits: &[u32]) {
+        let moved: Vec<u32> = misfits.iter().copied().filter(|t| !self.marked.contains(t)).collect();
+        for t in &moved {
+            self.noise.insert(*t);
+            self.views[view].delta.insert(*t, eye.cell(*t));
+        }
+        if !moved.is_empty() {
+            self.refresh();
+        }
+    }
+
+    pub fn add(&mut self, eye: &Eye) -> usize {
+        let delta = self
+            .base
+            .iter()
+            .zip(eye.cells())
+            .enumerate()
+            .filter(|(_, (a, b))| a != b)
+            .map(|(t, (_, b))| (t as u32, *b))
+            .collect();
+        self.views.push(View::new(delta));
+        self.regions.push(None);
+        self.views.len() - 1
+    }
+
+    /// Replace a view that had not finished painting.
+    pub fn amend(&mut self, view: usize, eye: &Eye) {
+        let fresh = self.add(eye);
+        let new = self.views.swap_remove(fresh);
+        self.regions.pop();
+        self.views[view].delta = new.delta;
+        self.refresh();
+    }
+
+    pub fn forget(&mut self, view: usize) {
+        if view > 0 && view + 1 == self.views.len() {
+            self.views.pop();
+            self.refresh();
+        }
+    }
+
+    pub fn set_partial(&mut self, view: usize, is_partial: bool) {
+        self.views[view].partial = is_partial;
+    }
+
+    pub fn learn(&mut self, view: usize, key: Key, step: Step) {
+        self.views[view].steps[key.index()] = Some(step);
+    }
+
+    /// Remember whether a view's item is what it seemed to be. If not its tiles say nothing.
+    pub fn prove(&mut self, view: usize, proven: bool) {
+        self.views[view].proven = proven;
+        if proven {
+            return;
+        }
+        if let Some(region) = self.regions[view].take() {
+            self.noise.extend(region.tiles);
+            self.refresh();
+        }
+    }
+
+    pub fn give(&mut self, view: usize, given: Given) {
+        self.views[view].given = Some(given);
+    }
+
+    /// Remember tiles that change without a key being pressed.
+    pub fn flickers(&mut self, view: usize, passing: &[u32], pulse: &[u32]) {
+        self.views[view].pulse.extend(pulse);
+        for t in passing.iter().chain(pulse) {
+            let elsewhere =
+                self.views.iter().enumerate().any(|(i, v)| i != view && v.flicker.contains(t));
+            if elsewhere {
+                self.noise.insert(*t);
+            } else {
+                self.views[view].flicker.insert(*t);
+            }
+        }
+    }
+
+    /// The views one plain move away, with the arrow that leads there from `view`.
+    pub fn neighbours(&self, view: usize) -> Vec<(usize, Key)> {
+        let mut out = Vec::new();
+        for (from, v) in self.views.iter().enumerate() {
+            for key in ARROWS {
+                let Some(Step::To(to, None)) = v.steps[key.index()] else { continue };
+                if to.page != self.id || to.view == from {
+                    continue;
+                }
+                if from == view {
+                    out.push((to.view, key));
+                } else if to.view == view {
+                    out.push((from, key.reverse()));
+                }
+            }
+        }
+        out
+    }
+
+    /// Work out again which item each view highlights.
+    pub fn refresh(&mut self) {
+        self.regions = region::find(self);
+        self.marked = self.regions.iter().flatten().flat_map(|r| r.tiles.iter().copied()).collect();
+    }
+
+    /// Whether the plane shows new content where other items of this page were: another page then,
+    /// however alike.
+    pub fn is_replaced(&self, from: Option<usize>, eye: &Eye) -> bool {
+        self.regions.iter().enumerate().filter(|(v, _)| Some(*v) != from).any(|(v, r)| {
+            r.as_ref().is_some_and(|r| {
+                let novel = r
+                    .looks()
+                    .filter(|(t, normal)| {
+                        let now = eye.cell(*t);
+                        now != self.cell(v, *t) && now != *normal && !self.is_restless(v, *t)
+                    })
+                    .count();
+                novel * 10 > r.tiles.len() * 3
+            })
+        })
+    }
+}

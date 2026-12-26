@@ -1,0 +1,51 @@
+# Socket factories choose a transport, and there is no network.
+java/rmi/registry/LocateRegistry m createRegistry (ILjava/rmi/server/RMIClientSocketFactory;Ljava/rmi/server/RMIServerSocketFactory;)Ljava/rmi/registry/Registry;
+java/rmi/registry/LocateRegistry m getRegistry (Ljava/lang/String;ILjava/rmi/server/RMIClientSocketFactory;)Ljava/rmi/registry/Registry;
+java/net/ServerSocket m implAccept (Ljava/net/Socket;)V
+java/net/ServerSocket m setSocketFactory (Ljava/net/SocketImplFactory;)V
+java/net/DatagramSocket m <init> (Ljava/net/DatagramSocketImpl;)V
+java/net/DatagramSocket m setDatagramSocketImplFactory (Ljava/net/DatagramSocketImplFactory;)V
+java/net/DatagramSocketImpl
+java/net/DatagramSocketImplFactory
+java/net/Socket m <init> (Ljava/net/SocketImpl;)V
+java/net/Socket m setSocketImplFactory (Ljava/net/SocketImplFactory;)V
+java/net/SocketImpl
+java/net/SocketImplFactory
+java/net/SocketOptions
+
+# Added in Java 5 or 6.
+java/security/KeyStore m entryInstanceOf (Ljava/lang/String;Ljava/lang/Class;)Z
+java/security/KeyStore m getEntry (Ljava/lang/String;Ljava/security/KeyStore$ProtectionParameter;)Ljava/security/KeyStore$Entry;
+java/security/KeyStore m load (Ljava/security/KeyStore$LoadStoreParameter;)V
+java/security/KeyStore m setEntry (Ljava/lang/String;Ljava/security/KeyStore$Entry;Ljava/security/KeyStore$ProtectionParameter;)V
+java/security/KeyStore m store (Ljava/security/KeyStore$LoadStoreParameter;)V
+java/security/KeyStoreSpi m engineEntryInstanceOf (Ljava/lang/String;Ljava/lang/Class;)Z
+java/security/KeyStoreSpi m engineGetEntry (Ljava/lang/String;Ljava/security/KeyStore$ProtectionParameter;)Ljava/security/KeyStore$Entry;
+java/security/KeyStoreSpi m engineLoad (Ljava/security/KeyStore$LoadStoreParameter;)V
+java/security/KeyStoreSpi m engineSetEntry (Ljava/lang/String;Ljava/security/KeyStore$Entry;Ljava/security/KeyStore$ProtectionParameter;)V
+java/security/KeyStoreSpi m engineStore (Ljava/security/KeyStore$LoadStoreParameter;)V
+java/security/Policy f UNSUPPORTED_EMPTY_COLLECTION Ljava/security/PermissionCollection;
+java/security/Policy m getInstance (Ljava/lang/String;Ljava/security/Policy$Parameters;)Ljava/security/Policy;
+java/security/Policy m getInstance (Ljava/lang/String;Ljava/security/Policy$Parameters;Ljava/lang/String;)Ljava/security/Policy;
+java/security/Policy m getInstance (Ljava/lang/String;Ljava/security/Policy$Parameters;Ljava/security/Provider;)Ljava/security/Policy;
+java/security/Policy m getParameters ()Ljava/security/Policy$Parameters;
+java/security/Policy m getProvider ()Ljava/security/Provider;
+java/security/Policy m getType ()Ljava/lang/String;
+java/security/Provider m getService (Ljava/lang/String;Ljava/lang/String;)Ljava/security/Provider$Service;
+java/security/Provider m getServices ()Ljava/util/Set;
+java/security/Provider m putService (Ljava/security/Provider$Service;)V
+java/security/Provider m removeService (Ljava/security/Provider$Service;)V
+java/security/PolicySpi
+java/net/Authenticator m getRequestingURL ()Ljava/net/URL;
+java/net/Authenticator m getRequestorType ()Ljava/net/Authenticator$RequestorType;
+java/net/Authenticator m requestPasswordAuthentication (Ljava/lang/String;Ljava/net/InetAddress;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/net/URL;Ljava/net/Authenticator$RequestorType;)Ljava/net/PasswordAuthentication;
+
+# Certification paths: the profile has no CertPath class either.
+java/security/cert/CertificateFactory m generateCertPath (Ljava/io/InputStream;)Ljava/security/cert/CertPath;
+java/security/cert/CertificateFactory m generateCertPath (Ljava/io/InputStream;Ljava/lang/String;)Ljava/security/cert/CertPath;
+java/security/cert/CertificateFactory m generateCertPath (Ljava/util/List;)Ljava/security/cert/CertPath;
+java/security/cert/CertificateFactory m getCertPathEncodings ()Ljava/util/Iterator;
+java/security/cert/CertificateFactorySpi m engineGenerateCertPath (Ljava/io/InputStream;)Ljava/security/cert/CertPath;
+java/security/cert/CertificateFactorySpi m engineGenerateCertPath (Ljava/io/InputStream;Ljava/lang/String;)Ljava/security/cert/CertPath;
+java/security/cert/CertificateFactorySpi m engineGenerateCertPath (Ljava/util/List;)Ljava/security/cert/CertPath;
+java/security/cert/CertificateFactorySpi m engineGetCertPathEncodings ()Ljava/util/Iterator;

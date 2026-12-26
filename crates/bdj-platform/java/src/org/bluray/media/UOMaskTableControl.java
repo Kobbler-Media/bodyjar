@@ -1,0 +1,41 @@
+package org.bluray.media;
+
+import javax.media.Control;
+
+public interface UOMaskTableControl extends Control {
+    int CHAPTER_SEARCH_MASK_INDEX = 2;
+    int TIME_SEARCH_MASK_INDEX = 3;
+    int SKIP_TO_NEXT_POINT_MASK_INDEX = 4;
+    int SKIP_BACK_TO_PREVIOUS_POINT_MASK_INDEX = 5;
+    int STOP_MASK_INDEX = 7;
+    int PAUSE_ON_MASK_INDEX = 8;
+    int STILL_OFF_MASK_INDEX = 10;
+    int FORWARD_PLAY_MASK_INDEX = 11;
+    int BACKWARD_PLAY_MASK_INDEX = 12;
+    int RESUME_MASK_INDEX = 13;
+    int MOVE_UP_SELECTED_BUTTON_MASK_INDEX = 14;
+    int MOVE_DOWN_SELECTED_BUTTON_MASK_INDEX = 15;
+    int MOVE_LEFT_SELECTED_BUTTON_MASK_INDEX = 16;
+    int MOVE_RIGHT_SELECTED_BUTTON_MASK_INDEX = 17;
+    int SELECT_BUTTON_MASK_INDEX = 18;
+    int ACTIVATE_BUTTON_MASK_INDEX = 19;
+    int SELECT_AND_ACTIVATE_MASK_INDEX = 20;
+    int AUDIO_CHANGE_MASK_INDEX = 21;
+    int PRIMARY_AUDIO_CHANGE_MASK_INDEX = 21;
+    int ANGLE_CHANGE_MASK_INDEX = 23;
+    int POPUP_ON_MASK_INDEX = 24;
+    int POPUP_OFF_MASK_INDEX = 25;
+    int PG_TEXTST_ENABLE_DISABLE_MASK_INDEX = 26;
+    int PG_TEXTST_CHANGE_MASK_INDEX = 27;
+    int SECONDARY_VIDEO_ENABLE_DISABLE_MASK_INDEX = 28;
+    int SECONDARY_VIDEO_CHANGE_MASK_INDEX = 29;
+    int SECONDARY_AUDIO_ENABLE_DISABLE_MASK_INDEX = 30;
+    int SECONDARY_AUDIO_CHANGE_MASK_INDEX = 31;
+    int PIP_PG_TEXTST_CHANGE_MASK_INDEX = 33;
+
+    boolean[] getMaskedUOTable();
+
+    void addUOMaskTableEventListener(UOMaskTableListener listener);
+
+    void removeUOMaskTableEventListener(UOMaskTableListener listener);
+}
