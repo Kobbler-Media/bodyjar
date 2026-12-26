@@ -51,6 +51,8 @@ const DEAD: u32 = 6;
 /// longer than the menu takes to begin.
 const PARTIAL: u64 = 120;
 const REST: u64 = 4;
+/// How long a page may stay after the highlight has left it, before it turns to the next.
+const LINGERS: u64 = 120;
 /// How long a menu that never stops painting is watched after a key.
 const RESTLESS: u64 = 450;
 /// The same once it is known to be such a menu, after the time it usually takes to react.
@@ -301,7 +303,8 @@ impl Steering {
         self.eye.begin();
         let mut last = start;
         let quiet = self.pace.quiet().max(QUIET);
-        while stage.now() < last + quiet && stage.now() < start + RESTLESS.max(quiet * 2) {
+        let is_lively = self.atlas.pages().any(|p| p.lively);
+        while stage.now() < last + quiet && stage.now() < start + self.restless(is_lively).max(quiet * 2) {
             stage.wait(last + quiet)?;
             let seen = self.eye.changed().len();
             stage.show(&mut self.eye);
@@ -410,7 +413,7 @@ impl Steering {
             // A highlight that pulses never leaves for good.
             let is_opening = first.is_none_or(|f| now < f + OPENS) && self.only_left(here);
             let quiet = if is_opening { OPENS.max(self.pace.quiet()) } else { self.quiet(here, key) };
-            let restless = if is_lively || !self.is_wide() { RESTLESS } else { SLIDES }.max(quiet * 3);
+            let restless = self.restless(is_lively).max(quiet * 3);
             if first.is_some() && !is_opening {
                 busy = busy.or(Some(now));
             }
@@ -523,6 +526,8 @@ impl Steering {
         let least = if self.is_partial(here) {
             let least = if self.lacks_usual(here) { self.slack } else { PARTIAL };
             self.pace.usual().map_or(OPENS, |t| least.max(REST * t))
+        } else if self.may_have_left(here) {
+            LINGERS
         } else if self.is_wide() || self.is_astray(here, key) {
             // Other pages are painted less swiftly than a highlight moves.
             QUIET
@@ -532,9 +537,14 @@ impl Steering {
         self.pace.quiet().max(least)
     }
 
+    /// How long to watch something move before taking it for a decoration.
+    fn restless(&self, is_lively: bool) -> u64 {
+        if is_lively || !self.is_wide() { RESTLESS } else { SLIDES }
+    }
+
     /// Whether more changed than an item or two.
     fn is_wide(&self) -> bool {
-        self.eye.changed().len() * 25 > self.eye.cells().len()
+        self.eye.changed().len() * 40 > self.eye.cells().len()
     }
 
     /// Whether nothing changed where an arrow points to from the highlight, or it is not known where
@@ -585,6 +595,13 @@ impl Steering {
         let Some(rect) = rect else { return false };
         let mut moved = self.moved(here, page).peekable();
         moved.peek().is_some() && moved.all(|t| rect.contains(boxes::tile_rect(t, self.eye.cols())))
+    }
+
+    /// Whether only one thing changed, which may be the highlight that left or the one that came: it is
+    /// not known where it was.
+    fn may_have_left(&self, here: Place) -> bool {
+        let Some(page) = self.atlas.page(here.page).filter(|p| p.regions()[here.view].is_none()) else { return false };
+        boxes::group(self.moved(here, page).collect(), self.eye.cols(), (boxes::JOIN, boxes::JOIN)).len() == 1
     }
 
     fn is_proven(&self, here: Place) -> bool {

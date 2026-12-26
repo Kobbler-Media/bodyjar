@@ -299,8 +299,9 @@ fn two_items_are_told_apart_by_their_dead_ends_only() {
     }
 }
 
-/// Tap about on pages of scenes that take so long to slide. Returns how many taps did nothing.
-fn tap_scenes(takes: u64, start: slides::At, favourite: Option<Key>, first: usize) -> usize {
+/// Tap about on pages of scenes that take so long to slide. Before each tap somebody may open the page
+/// anew and press `keys`. Returns how many taps did nothing.
+fn tap_scenes(takes: u64, start: slides::At, favourite: Option<Key>, keys: &[Key], first: usize) -> usize {
     use slides::At::{Bar, Scene, Tab};
     let mut sim = Slides::new(start, takes);
     let mut steering = Steering::new(WIDTH, HEIGHT);
@@ -310,6 +311,9 @@ fn tap_scenes(takes: u64, start: slides::At, favourite: Option<Key>, first: usiz
     }
     let mut misses = 0;
     for tap in 0..SCENE_TAPS {
+        if !keys.is_empty() {
+            sim.open(keys);
+        }
         let n = (first + tap * 5) % (TABS + EACH);
         let item = match sim.at {
             Bar(_) => Bar(2),
@@ -320,7 +324,7 @@ fn tap_scenes(takes: u64, start: slides::At, favourite: Option<Key>, first: usiz
         let outcome = steering.tap(&mut sim, at);
         let chosen = std::mem::take(&mut sim.chosen);
         let is_right = if matches!(outcome, Ok(Outcome::Selected(_))) { chosen == [item] } else { chosen.is_empty() };
-        assert!(is_right, "{takes} ms, {start:?} {favourite:?}: tap {tap} on {item:?} from {from:?} chose {chosen:?}: {outcome:?}");
+        assert!(is_right, "{takes} ms, {start:?} {favourite:?} {keys:?}: tap {tap} on {item:?} from {from:?} chose {chosen:?}: {outcome:?}");
         misses += usize::from(chosen.is_empty());
         sim.rest();
     }
@@ -328,6 +332,14 @@ fn tap_scenes(takes: u64, start: slides::At, favourite: Option<Key>, first: usiz
 }
 
 const SCENE_TAPS: usize = 4;
+/// Ways to the first, second and last five scenes, and onto a tab.
+const REOPENED: [&[Key]; 5] = [
+    &[Key::Right],
+    &[Key::Left],
+    &[Key::Left, Key::Left, Key::Left],
+    &[Key::Right, Key::Right, Key::Right, Key::Right, Key::Right, Key::Right],
+    &[Key::Up, Key::Right],
+];
 
 #[test]
 fn pictures_that_slide_on_under_tabs() {
@@ -337,17 +349,19 @@ fn pictures_that_slide_on_under_tabs() {
         .into_iter()
         .flat_map(|takes| starts.map(|start| (takes, start)))
         .flat_map(|(takes, start)| [None, Some(Key::Down), Some(Key::Left)].map(|key| (takes, start, key)))
-        .flat_map(|(takes, start, key)| (0..TABS + EACH).map(move |first| (takes, start, key, first)))
+        .map(|(takes, start, key)| (takes, start, key, &[][..]))
+        .chain(REOPENED.into_iter().flat_map(|keys| [0, 1100].map(|takes| (takes, Bar(2), None, keys))))
+        .flat_map(|(takes, start, key, keys)| (0..TABS + EACH).map(move |first| (takes, start, key, keys, first)))
         .collect();
     let misses: usize = in_parallel(cases.len(), |i| {
-        let (takes, start, key, first) = cases[i];
-        tap_scenes(takes, start, key, first)
+        let (takes, start, key, keys, first) = cases[i];
+        tap_scenes(takes, start, key, keys, first)
     })
     .into_iter()
     .sum();
     let taps = cases.len() * SCENE_TAPS;
     println!("{misses} of {taps} missed");
-    assert!(misses * 12 < taps, "{misses} of {taps} missed");
+    assert!(misses * 30 < taps, "{misses} of {taps} missed");
 }
 
 #[test]

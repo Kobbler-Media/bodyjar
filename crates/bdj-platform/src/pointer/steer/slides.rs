@@ -7,6 +7,8 @@ use crate::awt2d::geom::Rect;
 
 const CYAN: u32 = 0xFF20_D0F0;
 const FRAME: u64 = 40;
+/// How long the pictures stay after the highlight has left them.
+const LINGERS: u64 = 80;
 pub const SCENES: usize = 12;
 pub const TABS: usize = 3;
 /// How many are shown at once.
@@ -63,6 +65,20 @@ impl Slides {
         }
     }
 
+    /// Open the page anew from the bar and press some keys on it. Pictures may still slide then.
+    pub fn open(&mut self, keys: &[Key]) {
+        for key in [Key::Popup, Key::Up].iter().chain(keys) {
+            self.rest();
+            self.key(*key);
+        }
+        let until = self.now + LINGERS;
+        while self.now < until {
+            self.painted = false;
+            let _ = self.wait(until);
+        }
+        self.painted = true;
+    }
+
     pub fn rest(&mut self) {
         let until = self.now + 2000;
         while self.now < until {
@@ -74,7 +90,7 @@ impl Slides {
 
     fn slid(&self) -> Option<(i32, usize, i32)> {
         let (since, from, way) = self.slide?;
-        let part = (self.now - since) as i32 * STRIP.width() / self.takes.max(1) as i32;
+        let part = self.now.saturating_sub(since) as i32 * STRIP.width() / self.takes.max(1) as i32;
         (self.now < since + self.takes).then_some((part, from, way))
     }
 
@@ -95,7 +111,8 @@ impl Slides {
                 None => scenes(&mut canvas, self.shown, 0, if let At::Scene(n) = self.at { Some(n) } else { None }),
             }
             for n in 0..TABS {
-                let colour = if self.at == At::Tab(n) { GOLD } else if self.shown == n { CYAN } else { WHITE };
+                let is_current = n == slid.map_or(self.shown, |(_, from, _)| from);
+                let colour = if self.at == At::Tab(n) { GOLD } else if is_current { CYAN } else { WHITE };
                 let r = [Rect::xywh(92, 258, 36, 14), Rect::xywh(150, 258, 48, 14), Rect::xywh(220, 258, 60, 14)][n];
                 Canvas { pixels: &mut self.pixels }.text(r, 300 + n, colour);
             }
@@ -106,7 +123,7 @@ impl Slides {
 
     fn show_scenes(&mut self, to: usize, way: i32) {
         if to != self.shown {
-            self.slide = Some((self.now, self.shown, way));
+            self.slide = Some((self.now + LINGERS, self.shown, way));
             self.shown = to;
         }
     }
