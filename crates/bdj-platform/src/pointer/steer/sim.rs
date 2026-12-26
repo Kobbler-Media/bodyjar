@@ -211,6 +211,14 @@ impl Sim {
         (0..self.layout.items.len()).filter(|i| self.place(*i).is_some_and(near)).collect()
     }
 
+    /// Press a key and stop where the menu has cleared its items and not yet drawn them again.
+    pub fn interrupt(&mut self, key: Key) {
+        self.key(key);
+        while self.shown.drawn > 0 {
+            let _ = self.wait(u64::MAX);
+        }
+    }
+
     /// Let the menu finish what it is doing.
     pub fn rest(&mut self) {
         let until = self.due.last().map_or(0, |d| d.0).max(self.now) + 1000;

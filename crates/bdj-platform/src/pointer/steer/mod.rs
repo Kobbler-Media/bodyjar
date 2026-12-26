@@ -139,7 +139,18 @@ impl Steering {
         stage.show(&mut self.eye);
         let around = Rect::new(at.0 - aim::REACH, at.1 - aim::REACH, at.0 + aim::REACH, at.1 + aim::REACH);
         if !self.eye.is_drawn(around) {
-            return Ok(Some(Outcome::Nothing));
+            // The menu may be about to draw itself, or in the middle of it.
+            let until = stage.now() + self.pace.patience();
+            while !self.eye.is_drawn(self.eye.bounds()) && stage.now() < until {
+                stage.wait(until)?;
+                stage.show(&mut self.eye);
+            }
+            if self.eye.is_drawn(self.eye.bounds()) {
+                self.settle(stage)?;
+            }
+            if !self.eye.is_drawn(around) {
+                return Ok(Some(Outcome::Nothing));
+            }
         }
         let mut origin = self.settle(stage)?;
         if let Some(item) = self.entered.take() {

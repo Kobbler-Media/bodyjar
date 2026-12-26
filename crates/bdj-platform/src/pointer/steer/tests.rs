@@ -286,6 +286,23 @@ fn two_items_are_told_apart_by_their_dead_ends_only() {
 }
 
 #[test]
+fn a_tap_in_the_middle_of_a_repaint_counts() {
+    for (stalls, wait) in [(20, 0), (200, 0), (20, 1000)] {
+        let mut sim = Sim::new(Layout { stalls, ..list(6, Style::Bar) }, 0);
+        let mut steering = Steering::new(WIDTH, HEIGHT);
+        let at = middle(sim.layout.items[3].rect);
+        if wait > 0 {
+            assert!(matches!(steering.tap(&mut sim, at), Ok(Outcome::Selected(_))));
+            sim.activated.clear();
+            sim.rest();
+        }
+        sim.interrupt(Key::Down);
+        let outcome = steering.tap(&mut sim, at);
+        assert_eq!(sim.activated, [3], "{stalls} {wait}: {outcome:?}");
+    }
+}
+
+#[test]
 fn a_cancelled_tap_selects_nothing() {
     for after in [3, 30, 90, 150] {
         let mut sim = Sim::new(bar(Style::Colour), 0);
