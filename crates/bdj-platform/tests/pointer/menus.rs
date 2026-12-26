@@ -132,7 +132,8 @@ fn gestures_reach_a_menu_of_keys() {
     let visit = Visit::xlet("pointer/KeyMenu", "list");
     visit.finish(Kind::Down, 900, 800);
     assert_eq!(visit.finish(Kind::Up, 900, 550), Status::Handled);
-    assert!(is_selected(visit.finish(Kind::Tap, 340, 480 + 2 * 90 + 30)));
+    let status = visit.finish(Kind::Tap, 340, 480 + 2 * 90 + 30);
+    assert!(is_selected(status), "{status:?}");
     visit.expect("selected 2");
     // Its popup key does nothing.
     assert_eq!(visit.finish(Kind::Back, 0, 0), Status::Nothing);
