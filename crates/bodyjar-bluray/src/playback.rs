@@ -134,7 +134,7 @@ unsafe fn position<R>(bd: *mut Bluray, fallback: R, what: impl FnOnce(Position) 
 
 #[no_mangle]
 pub unsafe extern "C" fn bd_tell(bd: *mut Bluray) -> u64 {
-    position(bd, 0, |p| p.byte)
+    position(bd, 0, |p| p.read)
 }
 
 #[no_mangle]

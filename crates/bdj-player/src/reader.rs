@@ -80,6 +80,9 @@ pub enum ReadOutcome {
 pub struct Position {
     /// Offset in the byte stream, in the reader's packet format.
     pub byte: u64,
+    /// The same, but moving only by what was read, until the next jump. An item can be over before its last packet,
+    /// and a player must not take the packets left out for a jump.
+    pub read: u64,
     pub item: usize,
     pub time: Ticks,
 }
@@ -104,6 +107,8 @@ pub struct PlaylistReader {
     deferred: Option<Error>,
     taps: Vec<Tap>,
     angle_change: Option<AngleChange>,
+    /// Packets left out at the ends of items since the last jump.
+    left_out: u64,
     selection: StreamSelection,
     /// The last item and chapter an event was queued for.
     announced_item: Option<usize>,
@@ -143,6 +148,7 @@ impl PlaylistReader {
             deferred: None,
             taps: Vec::new(),
             angle_change: None,
+            left_out: 0,
             selection: StreamSelection::default(),
             announced_item: None,
             announced_chapter: None,
@@ -234,8 +240,11 @@ impl PlaylistReader {
             Some(pts) => (pts / 2) as u32,
             None => segment.access_time(self.clip.position()),
         };
+        let packet_len = self.format.packet_len() as u64;
+        let byte = self.title_packet() * packet_len - self.partial.len() as u64;
         Position {
-            byte: self.title_packet() * self.format.packet_len() as u64 - self.partial.len() as u64,
+            byte,
+            read: byte.saturating_sub(self.left_out * packet_len),
             item: self.item,
             time: segment.title_time_at(clip_time),
         }
@@ -381,6 +390,7 @@ impl PlaylistReader {
         }
         let previous_offset = self.segment().pts_offset();
         let clip = open_clip(&self.disc, &self.timeline, self.item + 1)?;
+        self.left_out += u64::from(self.segment().end_packet.saturating_sub(self.clip.position()));
         self.item += 1;
         self.clip = clip;
         let segment = self.segment();

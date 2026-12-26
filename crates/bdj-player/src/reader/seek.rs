@@ -67,6 +67,7 @@ impl PlaylistReader {
     /// Bring everything but the clip itself in line with a new position.
     pub(super) fn restart(&mut self) -> Result<Position> {
         self.phase = Phase::Playing;
+        self.left_out = 0;
         self.partial.clear();
         self.deferred = None;
         self.reset_taps();

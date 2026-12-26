@@ -43,6 +43,50 @@ fn only_what_lies_between_in_and_out_times_is_played() {
 }
 
 #[test]
+fn the_place_read_to_moves_by_what_was_read_until_a_jump() {
+    let items = vec![
+        Item::new("00001", 12, 14),
+        Item::new("00001", 14, 15),
+        Item::new("00002", 101, 102),
+    ];
+    // The clip's clock passes the first item's end a unit before the last packet the item could need.
+    let clock_at = |stream: &mut Vec<u8>, packet: usize, seconds: u64| {
+        let mut mux = Mux::default();
+        mux.pcr(seconds * 90_000 + 900);
+        stream[packet * 192..][..192].copy_from_slice(&mux.out);
+    };
+    let disc = two_clips()
+        .edit("/BDMV/STREAM/00001.m2ts", |stream| {
+            clock_at(stream, 34, 13);
+            clock_at(stream, 50, 14);
+        })
+        .playlist(1, Playlist::new(items))
+        .build();
+    let mut reader = open(&disc, 1);
+    let mut buf = [0; 192 * 5];
+    let mut last = None;
+    loop {
+        let read = match reader.read(&mut buf).unwrap() {
+            ReadOutcome::Data(n) => n as u64,
+            ReadOutcome::Event(_) => 0,
+            _ => break,
+        };
+        let place = reader.position().read;
+        // The program tables just ahead of a jump's target are read too.
+        if let Some(last) = last {
+            assert_eq!(place, last + read, "in item {}", reader.position().item);
+        }
+        if read > 0 || last.is_some() {
+            last = Some(place);
+        }
+    }
+    let end = reader.position();
+    assert!(end.read < end.byte, "nothing was left out");
+    reader.seek_item(1).unwrap();
+    assert_eq!(reader.position().read, reader.position().byte);
+}
+
+#[test]
 fn an_extracted_disc_plays_like_the_original() {
     let builder = two_clips().playlist(1, Playlist::new(vec![Item::new("00001", 12, 14)]));
     let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("extracted-disc");
