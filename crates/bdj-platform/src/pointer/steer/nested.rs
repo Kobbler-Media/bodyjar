@@ -30,6 +30,8 @@ pub struct Nested {
     pub closes: bool,
     /// Whether UP opens a page without a sign that it will.
     pub silent: bool,
+    /// Whether a page is drawn straight onto the film, and little of it.
+    pub is_slight: bool,
     bar: Layout,
     page: Layout,
     due: Vec<(u64, At)>,
@@ -53,6 +55,7 @@ impl Nested {
             chosen: Vec::new(),
             closes,
             silent: false,
+            is_slight: false,
             bar,
             page,
             due: Vec::new(),
@@ -69,6 +72,21 @@ impl Nested {
         new.silent = true;
         new.bar.wraps = true;
         new
+    }
+
+    /// A bar whose pages are a few lines of text, so that little changes when one opens.
+    pub fn slight() -> Nested {
+        let mut new = Nested::new(true);
+        new.is_slight = true;
+        new.page = Layout::grid(1, 4, (200, 26), (0, 10), Style::Colour);
+        for item in new.page.items.iter_mut() {
+            item.rect = item.rect.translate(560, -80);
+        }
+        new
+    }
+
+    pub fn page_items(&self) -> usize {
+        self.page.items.len()
     }
 
     pub fn bar_item(&self, n: usize) -> Rect {
@@ -95,7 +113,9 @@ impl Nested {
             canvas.text(inner(self.bar.items[self.at.bar].rect), self.at.bar, CYAN);
         }
         if let Some(selected) = self.at.page {
-            canvas.fill(Rect::new(60, 90, 800, 440), BLUE);
+            if !self.is_slight {
+                canvas.fill(Rect::new(60, 90, 800, 440), BLUE);
+            }
             for (i, item) in self.page.items.iter().enumerate() {
                 let label = 100 * (self.at.bar + 1) + i;
                 canvas.text(inner(item.rect), label, if i == selected { GOLD } else { WHITE });
@@ -112,7 +132,7 @@ impl Nested {
             (Key::Popup, _) if !self.closes => {}
             (Key::Popup, _) => self.due.push((soon, bar)),
             (Key::Enter, Some(item)) => self.chosen.push(Chosen::Item(at.bar, item)),
-            (Key::Down, Some(item)) if item + 2 >= self.page.items.len() => self.due.push((soon, bar)),
+            (Key::Down, Some(item)) if item + (if self.is_slight { 1 } else { 2 }) >= self.page.items.len() => self.due.push((soon, bar)),
             (_, Some(item)) => {
                 let to = self.page.step(item, key);
                 self.due.push((soon, At { page: Some(to), ..at }));

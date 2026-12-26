@@ -397,18 +397,29 @@ impl Page {
     /// Whether the plane shows new content where other items of this page were: another page then,
     /// however alike.
     pub fn is_replaced(&self, from: usize, eye: &Eye) -> bool {
-        let alike = |v: &usize| self.kinds[*v] == self.kinds[from];
-        self.regions.iter().enumerate().filter(|(v, _)| *v != from && alike(v)).any(|(v, r)| {
-            r.as_ref().is_some_and(|r| {
-                let novel = r
-                    .looks()
-                    .filter(|(t, normal)| {
-                        let now = eye.cell(*t);
-                        now != self.cell(v, *t) && now != *normal && !self.is_restless(v, *t)
-                    })
-                    .count();
-                novel * 10 > r.tiles.len() * 3
-            })
+        self.like(from).any(|v| v != from && self.is_redrawn(v, eye))
+    }
+
+    /// The same when no arrow led there from the view it resembles, whose item may be drawn anew too.
+    pub fn is_other(&self, like: usize, eye: &Eye) -> bool {
+        self.like(like).any(|v| self.is_redrawn(v, eye))
+    }
+
+    fn like(&self, view: usize) -> impl Iterator<Item = usize> + '_ {
+        (0..self.views.len()).filter(move |v| self.kinds[*v] == self.kinds[view])
+    }
+
+    /// Whether the item of a view looks neither as it does with the highlight nor as without.
+    fn is_redrawn(&self, view: usize, eye: &Eye) -> bool {
+        self.regions[view].as_ref().is_some_and(|r| {
+            let novel = r
+                .looks()
+                .filter(|(t, normal)| {
+                    let now = eye.cell(*t);
+                    now != self.cell(view, *t) && now != *normal && !self.is_restless(view, *t)
+                })
+                .count();
+            novel * 10 > r.tiles.len() * 3
         })
     }
 }

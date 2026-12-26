@@ -201,21 +201,20 @@ fn what_explains_an_item_is_not_the_item() {
 
 #[test]
 fn the_bar_below_an_open_page_still_works() {
-    for closes in [true, false] {
-        let mut sim = Nested::new(closes);
+    for (menu, mut sim) in [Nested::new(true), Nested::new(false), Nested::slight()].into_iter().enumerate() {
         let mut steering = Steering::new(WIDTH, HEIGHT);
         for (n, bar) in [1, 2, 3, 0, 1, 1, 3].into_iter().enumerate() {
             let began = sim.now;
             let at = middle(sim.bar_item(bar));
             let outcome = steering.tap(&mut sim, at);
             let took = sim.now - began;
-            assert_eq!(std::mem::take(&mut sim.chosen), [Chosen::Opened(bar)], "{n} {closes}: {outcome:?}");
-            assert!(n == 0 || !closes || took < 200, "{n}: {took} ms to {bar}");
+            assert_eq!(std::mem::take(&mut sim.chosen), [Chosen::Opened(bar)], "{n} {menu}: {outcome:?}");
+            assert!(n == 0 || !sim.closes || took < 200, "{n}: {took} ms to {bar}");
             sim.rest();
-            let item = (n * 5) % 12;
+            let item = (n * 5) % sim.page_items();
             let at = middle(sim.page_item(item));
             let outcome = steering.tap(&mut sim, at);
-            assert_eq!(std::mem::take(&mut sim.chosen), [Chosen::Item(bar, item)], "{n} {closes}: {outcome:?}");
+            assert_eq!(std::mem::take(&mut sim.chosen), [Chosen::Item(bar, item)], "{n} {menu}: {outcome:?}");
             sim.rest();
         }
     }

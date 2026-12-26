@@ -54,7 +54,7 @@ impl Atlas {
     /// Remember a look that was not reached by an arrow.
     pub fn arrive(&mut self, eye: &Eye) -> Place {
         let near = self.pages.iter().position(|p| {
-            p.nearest(eye).is_some_and(|(view, d)| d * 10 <= eye.cells().len() && !p.is_replaced(view, eye))
+            p.nearest(eye).is_some_and(|(view, d)| d * 10 <= eye.cells().len() && !p.is_other(view, eye))
         });
         match near {
             Some(i) => {
