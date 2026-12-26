@@ -94,7 +94,7 @@ pub fn wall_clock_offset_millis() -> i64 {
 
 /// Cap on the length of a super chain. The hierarchy walks recurse once per level, so a hostile
 /// chain must fault before it overflows the host stack.
-pub(crate) const CLASS_DEPTH_CAP: usize = 256;
+pub(crate) const CLASS_DEPTH_CAP: usize = if cfg!(debug_assertions) { 128 } else { 256 };
 
 /// Cap on array descriptor nesting where the code recurses once per `[`. A class constant can nest
 /// about 65,000 deep; javac emits at most 255.
