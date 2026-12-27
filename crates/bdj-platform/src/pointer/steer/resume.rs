@@ -18,7 +18,7 @@ pub(super) struct Sent {
 
 impl Steering {
     /// See what came of that key before a tap is acted on. It is cancelled if what was tapped is
-    /// not there any more, or is the very item that was just selected.
+    /// not there any more, or is the very item that brought up what is there now.
     pub(super) fn catch_up(&mut self, stage: &mut dyn Stage, tapped: (i32, i32)) -> Result<(), Cancelled> {
         let Some(sent) = &mut self.sent else { return Ok(()) };
         let (key, from) = (sent.key, sent.from);
@@ -36,9 +36,7 @@ impl Steering {
             return Ok(());
         }
         let item = self.atlas.page(from.page).and_then(|p| p.regions()[from.view].as_ref());
-        if key == Key::Enter && item.is_some_and(|r| r.rect.contains(Rect::xywh(tapped.0, tapped.1, 1, 1))) {
-            return Err(Cancelled);
-        }
+        let is_again = item.is_some_and(|r| r.rect.contains(Rect::xywh(tapped.0, tapped.1, 1, 1)));
         let seen = self.edges_around(tapped);
         while !self.has_answered(from) && stage.now() < until {
             stage.wait(until)?;
@@ -47,7 +45,7 @@ impl Steering {
         self.sent = None;
         if key == Key::Enter && self.has_answered(from) {
             self.settle(stage)?;
-            if seen != self.edges_around(tapped) {
+            if is_again || seen != self.edges_around(tapped) {
                 return Err(Cancelled);
             }
         }
