@@ -30,12 +30,12 @@ for one test, and only works in debug builds.
 cargo test --release -p bodyjar --test conformance -- --ignored --nocapture
 DISCS=hdmv-popup,bdj-havi cargo test --release -p bodyjar --test conformance -- --ignored --nocapture
 cargo test --release -p bodyjar --test host_clock --test menu_events --test mixed_titles --test teardown \
-    --test touch_discs --test video_window -- --ignored
+    --test top_menu --test touch_discs --test video_window -- --ignored
 cargo test --release -p bodyjar-bluray -- --ignored
 ```
 
 `conformance` plays every disc by its script and compares events, printed lines and pictures with the manifest. The
-other tests cover touch, closing, late video and changes between HDMV and BD-J titles. `BODYJAR_TEST_DISCS` names the
+other tests cover touch, closing, late video, when the top menu can be called and changes between HDMV and BD-J titles. `BODYJAR_TEST_DISCS` names the
 folder if the discs are not in the default place.
 
 ## Real discs

@@ -2,6 +2,7 @@
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use bdj_disc::Bdmv;
 use bdj_hdmv::registers::psr;
 use bdj_hdmv::session::{MenuState, PlayFrom, SessionEvent};
 use bdj_hdmv::vm::HdmvVmError;
@@ -147,7 +148,7 @@ impl Core {
             SessionEvent::SeekPlayItem(item) => self.follow_link(|r| r.seek_item(item as usize)),
             SessionEvent::SeekMark(mark) => self.follow_link(|r| r.seek_mark(mark as usize)),
             SessionEvent::Still(on) => self.tell(Event::Pause(on)),
-            SessionEvent::StartBdj { title, .. } => self.enter_bdj(title),
+            SessionEvent::StartBdj { title, bdjo_name } => self.enter_bdj(title, &bdjo_name),
             SessionEvent::SoundEffect(id) => self.tell(Event::SoundEffect(id)),
             SessionEvent::Menu(state) => {
                 let old = std::mem::replace(&mut self.menu, state);
@@ -220,10 +221,15 @@ impl Core {
         }
     }
 
-    fn enter_bdj(&mut self, title: u32) {
+    fn enter_bdj(&mut self, title: u32, bdjo: &str) {
         self.close_playlist();
         self.kind = TitleKind::Bdj;
-        self.title_operations = UserOperations::default();
+        // The apps' runtime says so too, but only once it has loaded them.
+        self.title_operations = Bdmv::new(&**self.disc.files())
+            .bdjo(bdjo)
+            .map(|bdjo| bdjo.terminal_info)
+            .map(|info| UserOperations::title(info.menu_call_mask, info.title_search_mask))
+            .unwrap_or_default();
         self.set_video_window(VideoWindow::default());
         self.prepared = false;
         if self.java.is_none() {

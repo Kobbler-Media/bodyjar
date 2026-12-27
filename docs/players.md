@@ -26,6 +26,7 @@ runs ahead of a slow start.
 | `AudioStream`, `SubtitleStream` | Switch to this stream |
 | `SoundEffect` | Play the disc's sound with this number |
 | `Menu` | A menu is on screen or gone. Send the arrow keys to the disc while there is one |
+| `UserOperations` | What the disc forbids now. A top menu button belongs on screen while `DiscInfo::top_menu` is there (`top_menu_supported`) and `MenuCall` is allowed (`BLURAY_UO_MENU_CALL` is not set) |
 | `Encrypted`, `Error` | The disc is encrypted; a title failed |
 | `VideoWindow` | Show the film in this part of the screen |
 

@@ -64,7 +64,7 @@ jobs:
       - run: cargo test --release -p bodyjar --test conformance -- --ignored --nocapture
       - run: >
           cargo test --release -p bodyjar --test host_clock --test menu_events --test mixed_titles
-          --test teardown --test touch_discs --test video_window -- --ignored
+          --test teardown --test top_menu --test touch_discs --test video_window -- --ignored
       - run: cargo test --release -p bodyjar-bluray -- --ignored
 
   wasm:
