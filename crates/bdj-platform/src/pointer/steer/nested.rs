@@ -7,8 +7,6 @@ use crate::awt2d::geom::Rect;
 const CYAN: u32 = 0xFF20_D0F0;
 /// How long a page takes to appear.
 const LOADS: u64 = 300;
-/// How long the bar stays when all of the menu closes.
-const CLOSES: u64 = 450;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Chosen {
@@ -37,8 +35,8 @@ pub struct Nested {
     pub keys: usize,
     /// Whether the popup key closes a page.
     pub closes: bool,
-    /// Whether the popup key closes the bar too, after the page.
-    pub closes_all: bool,
+    /// How long the bar stays after the page when the popup key closes all of the menu.
+    pub closes_all: Option<u64>,
     /// Whether UP opens a page without a sign that it will.
     pub silent: bool,
     /// Whether a page is drawn straight onto the film, and little of it.
@@ -68,7 +66,7 @@ impl Nested {
             chosen: Vec::new(),
             keys: 0,
             closes,
-            closes_all: false,
+            closes_all: None,
             silent: false,
             is_slight: false,
             has_backdrop: false,
@@ -85,7 +83,7 @@ impl Nested {
 
     /// A menu that pops up over a film, and leaves the same way.
     pub fn over_film() -> Nested {
-        Nested { closes_all: true, ..Nested::new(true) }
+        Nested { closes_all: Some(450), ..Nested::new(true) }
     }
 
     /// A bar that goes round, and where UP shows nothing until the page is there.
@@ -188,9 +186,9 @@ impl Nested {
             (Key::Popup, _) if at.is_gone => self.due.push((soon, At { is_gone: false, bar: 0, ..bar })),
             (_, _) if at.is_gone => {}
             (Key::Popup, _) if !self.closes => {}
-            (Key::Popup, _) if self.closes_all => {
+            (Key::Popup, _) if self.closes_all.is_some() => {
                 self.due.push((soon, bar));
-                self.due.push((soon + CLOSES, At { is_gone: true, ..bar }));
+                self.due.push((soon + self.closes_all.unwrap_or(0), At { is_gone: true, ..bar }));
             }
             (Key::Popup, _) => self.due.push((soon, bar)),
             (Key::Enter, Some(item)) => self.chosen.push(Chosen::Item(at.bar, item)),

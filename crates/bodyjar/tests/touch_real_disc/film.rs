@@ -34,6 +34,8 @@ fn scenes_are_chosen_over_the_film() {
         assert!(Instant::now() < until, "the film does not start");
         visit.host.run(Duration::from_millis(100));
     }
+    // About as fast as it plays: the menu goes away by the time of the film.
+    visit.host.rests = Duration::from_millis(18);
     let mut misses = Vec::new();
     let mut taps = 0;
     for n in [4, 2, 5, 1, 3, 3, 1, 5] {

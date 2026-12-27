@@ -18,6 +18,8 @@ const STEP: Duration = Duration::from_millis(50);
 pub struct Host {
     pub player: Player,
     pub screen: Screen,
+    /// How long to wait between reads.
+    pub rests: Duration,
     events: Vec<Event>,
 }
 
@@ -35,7 +37,7 @@ impl Host {
         };
         let player = Player::open_path(&disc_image(), options).expect("open");
         player.write_register(MENU_LANGUAGE, ENGLISH, u32::MAX);
-        Host { player, screen, events: Vec::new() }
+        Host { player, screen, rests: Duration::from_millis(1), events: Vec::new() }
     }
 
     pub fn run(&mut self, time: Duration) {
@@ -44,7 +46,7 @@ impl Host {
         while Instant::now() < end {
             match self.player.read(&mut buf).expect("read") {
                 Read::Event(event) => self.events.push(event),
-                Read::Data(_) => std::thread::sleep(Duration::from_millis(1)),
+                Read::Data(_) => std::thread::sleep(self.rests),
                 Read::Idle => std::thread::sleep(Duration::from_millis(2)),
             }
             if let Some(Event::EndOfTitle | Event::StillTime(_)) = self.events.last() {

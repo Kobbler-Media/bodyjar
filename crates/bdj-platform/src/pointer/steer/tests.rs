@@ -258,7 +258,9 @@ fn an_open_page_is_left_for_the_bar_and_not_for_what_was_before_it() {
 fn the_bar_works_where_the_popup_key_closes_it_too() {
     let mut sim = Nested::over_film();
     let mut steering = Steering::new(WIDTH, HEIGHT);
-    for bar in [1, 2, 2, 0, 3, 1] {
+    // On a busy machine the bar may stay for longer now and then.
+    for (bar, stays) in [(1, 450), (2, 450), (2, 800), (0, 450), (3, 800), (3, 450), (1, 450)] {
+        sim.closes_all = Some(stays);
         let at = middle(sim.bar_item(bar));
         let outcome = steering.tap(&mut sim, at);
         sim.rest();
