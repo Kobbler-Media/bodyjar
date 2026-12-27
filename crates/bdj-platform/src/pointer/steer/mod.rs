@@ -171,6 +171,7 @@ impl Steering {
         if let Some(item) = self.entered.take() {
             self.atlas.note_opening(item, origin.page, &self.eye);
         }
+        self.atlas.recall_opening(origin.page, &self.eye);
         let left = self.leave(stage, origin, at)?;
         match left {
             Some((_, Some(place))) => origin = place,

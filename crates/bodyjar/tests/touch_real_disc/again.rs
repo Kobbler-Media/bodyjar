@@ -21,16 +21,14 @@ fn the_item_of_the_open_page_opens_it_again() {
     for (dx, dy) in [(0, 0), (-32, 12), (25, -14)] {
         for before in bar {
             for page in bar {
-                for between in [None, Some(Item::Nothing), Some(Item::Tab(1)), Some(Item::Audio(3))] {
-                    let is_there = match between {
-                        Some(Item::Tab(_)) => page == Page::Scenes,
-                        Some(Item::Audio(_)) => page == Page::Settings,
-                        _ => true,
-                    };
-                    if !is_there {
-                        continue;
-                    }
-                    for item in [Some(Item::Open(before)), Some(Item::Open(page)), between].into_iter().flatten() {
+                let on_page: &[&[Item]] = match page {
+                    Page::Settings => &[&[], &[Item::Nothing], &[Item::Audio(3)]],
+                    Page::Scenes => &[&[Item::Tab(1)], &[Item::Tab(2), Item::Tab(1)], &[Item::Tab(1), Item::Tab(2)]],
+                    _ => &[&[], &[Item::Nothing]],
+                };
+                for between in on_page {
+                    let start = [Item::Open(before), Item::Open(page)];
+                    for item in start.into_iter().chain(between.iter().copied()) {
                         let (x, y) = place(item);
                         tour.visit.tap(x, y);
                         tour.rest();

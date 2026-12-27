@@ -79,6 +79,12 @@ impl Slides {
         self.painted = true;
     }
 
+    /// Somebody presses an arrow and lets the pictures come to rest.
+    pub fn arrow(&mut self, key: Key) {
+        self.key(key);
+        self.rest();
+    }
+
     pub fn rest(&mut self) {
         let until = self.now + 2000;
         while self.now < until {

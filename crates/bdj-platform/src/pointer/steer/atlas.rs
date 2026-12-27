@@ -73,6 +73,25 @@ impl Atlas {
         }
     }
 
+    /// Find out what a page was opened with that was reached another way, such as from its own tabs:
+    /// a page known to open others is still drawn behind it, with the item it was opened with in a
+    /// colour of its own.
+    pub fn recall_opening(&mut self, page: u64, eye: &Eye) {
+        if self.openers.contains_key(&page) {
+            return;
+        }
+        let is_marked = |item: &Place| {
+            self.page(item.page).is_some_and(|p| {
+                p.is_behind(item.view, eye) && p.regions()[item.view].as_ref().is_some_and(|r| !r.is_unlit(eye))
+            })
+        };
+        let known = self.openers.values().copied();
+        let known = known.filter(|item| item.page != page && !self.behind(item.page).any(|p| p.page == page));
+        if let Some(item) = known.filter(is_marked).max_by_key(|item| (item.page, item.view)) {
+            self.openers.insert(page, item);
+        }
+    }
+
     /// The items that led to a page, the last one first.
     fn behind(&self, page: u64) -> impl Iterator<Item = Place> + '_ {
         std::iter::successors(self.openers.get(&page), |p| self.openers.get(&p.page)).copied()

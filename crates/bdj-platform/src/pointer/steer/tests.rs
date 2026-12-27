@@ -403,6 +403,28 @@ fn tap_scenes(takes: u64, start: slides::At, favourite: Option<Key>, keys: &[Key
     misses
 }
 
+#[test]
+fn the_bar_works_after_pages_that_came_from_tabs_or_arrows() {
+    use slides::At::{Bar, Tab};
+    for takes in [0, 300, 1100] {
+        for keys in [&[][..], &[Key::Left], &[Key::Up, Key::Right]] {
+            let mut sim = Slides::new(Bar(0), takes);
+            let mut steering = Steering::new(WIDTH, HEIGHT);
+            for item in [Bar(1), Bar(2), Tab(1), Bar(2), Tab(2), Tab(1), Bar(2), Tab(2), Bar(3)] {
+                if let (Bar(_), slides::At::Scene(_) | Tab(_)) = (item, sim.at) {
+                    keys.iter().for_each(|key| sim.arrow(*key));
+                }
+                let (from, at, began) = (sim.at, middle(sim.place(item)), sim.now);
+                let outcome = steering.tap(&mut sim, at);
+                let took = sim.now - began;
+                assert_eq!(std::mem::take(&mut sim.chosen), [item], "{takes} {keys:?} from {from:?}: {outcome:?}");
+                assert!(matches!(item, Tab(_)) || took < 1500, "{takes} {keys:?}: {took} ms from {from:?} to {item:?}");
+                sim.rest();
+            }
+        }
+    }
+}
+
 const SCENE_TAPS: usize = 4;
 /// Ways to the first, second and last five scenes, and onto a tab.
 const REOPENED: [&[Key]; 5] = [
