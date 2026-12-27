@@ -1,6 +1,6 @@
 # Test discs
 
-`tools/test-discs` builds 30 small, freely licensed Blu-ray discs and records how the system libbluray plays them.
+`tools/test-discs` builds 31 small, freely licensed Blu-ray discs and records how the system libbluray plays them.
 Nothing here comes from a commercial disc, and nothing is encrypted. Built discs are never committed.
 
     cd tools/test-discs

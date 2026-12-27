@@ -3,7 +3,7 @@
 import shutil
 from pathlib import Path
 
-from testdiscs import bdj, images, tools
+from testdiscs import bdj, images, subtitles, tools
 from testdiscs.bdjo import Application
 from testdiscs.media import Recipe
 
@@ -20,6 +20,7 @@ DISCS = {
     "bdj-scaled": ("scaled", [Application("scaled.ScaledVideo")]),
     "bdj-background": ("background", [Application("background.Background")]),
     "bdj-popup": ("popup", [Application("popup.PopupMenu")]),
+    "bdj-transport": ("transport", [Application("transport.Transport")]),
     "bdj-keys": ("keys", [Application("keys.Keys")]),
     "bdj-mouse": ("mouse", [Application("mouse.Mouse")]),
     "bdj-storage": ("storage", [Application("storage.Storage")]),
@@ -44,6 +45,14 @@ def background_picture(path, width=960, height=540):
     images.write_png(path, b"".join(rows), width, height)
 
 
+def film(folder):
+    if folder != "transport":
+        return Recipe(12)
+    captions = {language: subtitles.encode([(s, s + 0.9, text) for s in range(1, 29)]) for language, text in
+                (("eng", "ENGLISH"), ("fra", "FRENCH"))}
+    return Recipe(30, audio={"eng": 440, "fra": 660}, subtitles=captions)
+
+
 def build(disc):
     folder, applications = DISCS[disc.name]
     classes = bdj.compile_java(bdj.java_files(HERE / "common", HERE / folder), tools.OUTPUT / "work/classes" / disc.name)
@@ -59,7 +68,7 @@ def build(disc):
     bdj.pack(disc.bdmv / "JAR/00000.jar", classes)
     if folder == "storage":
         bdj.sign(disc, "00000")
-    disc.simple_playlist("00000", disc.clip("00000", Recipe(12)), chapters=(0, 2, 6))
+    disc.simple_playlist("00000", disc.clip("00000", film(folder)), chapters=(0, 2, 6))
     disc.simple_playlist("00001", disc.clip("00001", Recipe(3, "smptehdbars")))
     titles = ["00000"]
     disc.bdjo("00000", applications)
