@@ -98,23 +98,24 @@ impl Steering {
 
     /// Whether the page behind stays, now that the one in front of it is closed. Some discs close all
     /// of the menu one after the other. If so, wait until it is gone.
-    fn is_steady(&mut self, stage: &mut dyn Stage, behind: u64) -> Result<bool, Cancelled> {
-        let until = match self.atlas.stays_behind(behind) {
+    fn is_steady(&mut self, stage: &mut dyn Stage, closed: u64) -> Result<bool, Cancelled> {
+        let until = match self.atlas.stays_behind(closed) {
             Some(true) => return Ok(true),
             // It takes longer now and then.
             Some(false) => stage.now() + 3 * OPENS,
+            None if self.atlas.closes_all() => stage.now() + 2 * OPENS,
             None => stage.now() + OPENS,
         };
         while stage.now() < until {
             stage.wait(until)?;
             stage.show(&mut self.eye);
             if !self.eye.is_drawn(self.eye.bounds()) {
-                self.atlas.keep_behind(behind, false);
+                self.atlas.keep_behind(closed, false);
                 return Ok(false);
             }
         }
-        if self.atlas.stays_behind(behind).is_none() {
-            self.atlas.keep_behind(behind, true);
+        if self.atlas.stays_behind(closed).is_none() {
+            self.atlas.keep_behind(closed, true);
         }
         Ok(true)
     }
@@ -132,7 +133,7 @@ impl Steering {
             stage.show(&mut self.eye);
             if !self.eye.changed().is_empty() {
                 if let Some(place) = self.atlas.find(&self.eye).filter(|p| p.page == behind) {
-                    let is_there = !is_open || self.is_steady(stage, behind)?;
+                    let is_there = !is_open || self.is_steady(stage, here.page)?;
                     self.sent = None;
                     return Ok(Some(is_there.then_some(place)));
                 }
