@@ -62,7 +62,7 @@ pub fn sort(page: &Page) -> Vec<usize> {
     // What moving the highlight takes: most views have another one that shows the same.
     let mut nearest: Vec<usize> = (0..n).filter_map(|a| (0..n).filter(|b| *b != a).map(|b| apart[a * n + b]).min()).collect();
     nearest.sort_unstable();
-    let most = page.size() / SMALL + nearest[(n - 1) / 2];
+    let most = (page.size() / SMALL).max(2 * nearest[(n - 1) / 2]);
     // An item without a description is like those on either side that have different ones.
     let mut kinds: Vec<usize> = (0..n).collect();
     for a in 0..n {

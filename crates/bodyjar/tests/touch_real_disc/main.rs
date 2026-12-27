@@ -4,6 +4,7 @@
 
 #[path = "../../../../tests/disc_image.rs"]
 mod disc_image;
+mod film;
 mod again;
 mod hurry;
 mod language;

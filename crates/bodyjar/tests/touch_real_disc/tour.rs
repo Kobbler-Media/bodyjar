@@ -13,7 +13,7 @@ const TAPS: u32 = 200;
 const MISSES: u32 = 4;
 const BAR_Y: u32 = 964;
 const HOME: (u32, u32) = (1510, BAR_Y);
-const FILM: u32 = 800;
+pub const FILM: u32 = 800;
 const MENU: u32 = 20;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
