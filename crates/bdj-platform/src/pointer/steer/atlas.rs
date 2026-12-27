@@ -23,6 +23,8 @@ pub struct Atlas {
     openers: HashMap<u64, Place>,
     // The pages the popup key does not close.
     stubborn: HashSet<u64>,
+    // The pages that stay when the popup key closes what is in front of them.
+    steady: HashSet<u64>,
 }
 
 impl Atlas {
@@ -111,6 +113,15 @@ impl Atlas {
     /// Remember that the popup key does not close a page.
     pub fn keep_open(&mut self, page: u64) {
         self.stubborn.insert(page);
+    }
+
+    /// Remember that a page stays when the one in front of it is closed.
+    pub fn keep_behind(&mut self, page: u64) {
+        self.steady.insert(page);
+    }
+
+    pub fn stays_behind(&self, page: u64) -> bool {
+        self.steady.contains(&page)
     }
 
     pub fn stays_open(&self, page: u64) -> bool {

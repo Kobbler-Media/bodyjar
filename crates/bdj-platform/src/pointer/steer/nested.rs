@@ -7,6 +7,8 @@ use crate::awt2d::geom::Rect;
 const CYAN: u32 = 0xFF20_D0F0;
 /// How long a page takes to appear.
 const LOADS: u64 = 300;
+/// How long the bar stays when all of the menu closes.
+const CLOSES: u64 = 450;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Chosen {
@@ -23,6 +25,8 @@ pub struct At {
     pub bar: usize,
     pub page: Option<usize>,
     is_open: bool,
+    /// Whether the menu is closed altogether.
+    is_gone: bool,
 }
 
 pub struct Nested {
@@ -33,6 +37,8 @@ pub struct Nested {
     pub keys: usize,
     /// Whether the popup key closes a page.
     pub closes: bool,
+    /// Whether the popup key closes the bar too, after the page.
+    pub closes_all: bool,
     /// Whether UP opens a page without a sign that it will.
     pub silent: bool,
     /// Whether a page is drawn straight onto the film, and little of it.
@@ -58,10 +64,11 @@ impl Nested {
         }
         let mut new = Nested {
             now: 1000,
-            at: At { language: None, bar: 0, page: None, is_open: false },
+            at: At { language: None, bar: 0, page: None, is_open: false, is_gone: false },
             chosen: Vec::new(),
             keys: 0,
             closes,
+            closes_all: false,
             silent: false,
             is_slight: false,
             has_backdrop: false,
@@ -74,6 +81,11 @@ impl Nested {
         };
         new.paint();
         new
+    }
+
+    /// A menu that pops up over a film, and leaves the same way.
+    pub fn over_film() -> Nested {
+        Nested { closes_all: true, ..Nested::new(true) }
     }
 
     /// A bar that goes round, and where UP shows nothing until the page is there.
@@ -131,6 +143,9 @@ impl Nested {
         let mut canvas = Canvas { pixels: &mut self.pixels };
         canvas.fill(Rect::new(0, 0, WIDTH, HEIGHT), 0);
         self.painted = true;
+        if self.at.is_gone {
+            return;
+        }
         if let Some(language) = self.at.language {
             canvas.fill(self.languages.items[language].rect, GOLD);
             return;
@@ -170,7 +185,13 @@ impl Nested {
             return;
         }
         match (key, at.page) {
+            (Key::Popup, _) if at.is_gone => self.due.push((soon, At { is_gone: false, bar: 0, ..bar })),
+            (_, _) if at.is_gone => {}
             (Key::Popup, _) if !self.closes => {}
+            (Key::Popup, _) if self.closes_all => {
+                self.due.push((soon, bar));
+                self.due.push((soon + CLOSES, At { is_gone: true, ..bar }));
+            }
             (Key::Popup, _) => self.due.push((soon, bar)),
             (Key::Enter, Some(item)) => self.chosen.push(Chosen::Item(at.bar, item)),
             (Key::Down, Some(item)) if item + (if self.is_slight { 1 } else { 2 }) >= self.page.items.len() => self.due.push((soon, bar)),

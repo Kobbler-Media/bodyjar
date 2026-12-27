@@ -210,7 +210,8 @@ fn the_bar_below_an_open_page_still_works() {
             let outcome = steering.tap(&mut sim, at);
             let took = sim.now - began;
             assert_eq!(std::mem::take(&mut sim.chosen), [Chosen::Opened(bar)], "{n} {menu}: {outcome:?}");
-            assert!(n == 0 || !sim.closes || took < 200, "{n}: {took} ms to {bar}");
+            // With the first page closed it is watched whether the bar stays.
+            assert!(n < 2 || !sim.closes || took < 200, "{n}: {took} ms to {bar}");
             sim.rest();
             let item = (n * 5) % sim.page_items();
             let at = middle(sim.page_item(item));
@@ -248,8 +249,21 @@ fn an_open_page_is_left_for_the_bar_and_not_for_what_was_before_it() {
         let outcome = steering.tap(&mut sim, at);
         let took = sim.now - began;
         assert_eq!(std::mem::take(&mut sim.chosen), [Chosen::Opened(bar)], "{outcome:?}");
-        assert!(took < 500, "{took} ms to {bar}");
+        assert!(took < 900, "{took} ms to {bar}");
         sim.rest();
+    }
+}
+
+#[test]
+fn the_bar_works_where_the_popup_key_closes_it_too() {
+    let mut sim = Nested::over_film();
+    let mut steering = Steering::new(WIDTH, HEIGHT);
+    for bar in [1, 2, 2, 0, 3, 1] {
+        let at = middle(sim.bar_item(bar));
+        let outcome = steering.tap(&mut sim, at);
+        sim.rest();
+        assert_eq!(std::mem::take(&mut sim.chosen), [Chosen::Opened(bar)], "{outcome:?}");
+        assert_eq!((sim.at.bar, sim.at.page), (bar, Some(0)), "{outcome:?}");
     }
 }
 

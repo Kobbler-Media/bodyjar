@@ -41,7 +41,7 @@ fn scenes_are_chosen_over_the_film() {
             visit.host.run(Duration::from_secs(1));
             visit.host.player.key(Key::POPUP, KeyAction::Click).expect("key");
             visit.settle(Duration::from_millis(500));
-            for at in std::iter::once(SCENES).chain(on_page.iter().map(|item| place(*item))) {
+            for at in std::iter::once(SCENES).chain(on_page.iter().map(|item| place(*item))).chain([SCENES]) {
                 tap(&mut visit, at, &mut misses);
                 taps += 1;
             }

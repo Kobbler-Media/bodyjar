@@ -39,8 +39,8 @@ impl Steering {
             return Ok(None);
         }
         // Some discs close all of the menu, and open it at its start when asked again.
-        for _ in 0..2 {
-            let Some(there) = self.close(stage, here, opener.page)? else { break };
+        for is_first in [true, false] {
+            let Some(there) = self.close(stage, here, opener.page, is_first)? else { break };
             match there {
                 Some(place) => return Ok(Some((opener, Some(place)))),
                 None if self.eye.is_drawn(self.eye.bounds()) => return Ok(Some((opener, None))),
@@ -91,9 +91,27 @@ impl Steering {
         is_drawn
     }
 
+    /// Whether the page behind stays, now that the one in front of it is closed. Some discs close all
+    /// of the menu one after the other. If so, wait until it is gone.
+    fn is_steady(&mut self, stage: &mut dyn Stage, behind: u64) -> Result<bool, Cancelled> {
+        if self.atlas.stays_behind(behind) {
+            return Ok(true);
+        }
+        let until = stage.now() + OPENS;
+        while stage.now() < until {
+            stage.wait(until)?;
+            stage.show(&mut self.eye);
+            if !self.eye.is_drawn(self.eye.bounds()) {
+                return Ok(false);
+            }
+        }
+        self.atlas.keep_behind(behind);
+        Ok(true)
+    }
+
     /// Press the popup key and wait for the page behind. `None` if nothing happened,
     /// `Some(None)` if something else came of it.
-    fn close(&mut self, stage: &mut dyn Stage, here: Place, behind: u64) -> Result<Option<Option<Place>>, Cancelled> {
+    fn close(&mut self, stage: &mut dyn Stage, here: Place, behind: u64, is_open: bool) -> Result<Option<Option<Place>>, Cancelled> {
         stage.show(&mut self.eye);
         self.eye.begin();
         self.last = None;
@@ -104,8 +122,9 @@ impl Steering {
             stage.show(&mut self.eye);
             if !self.eye.changed().is_empty() {
                 if let Some(place) = self.atlas.find(&self.eye).filter(|p| p.page == behind) {
+                    let is_there = !is_open || self.is_steady(stage, behind)?;
                     self.sent = None;
-                    return Ok(Some(Some(place)));
+                    return Ok(Some(is_there.then_some(place)));
                 }
             }
             if stage.now() >= until {
