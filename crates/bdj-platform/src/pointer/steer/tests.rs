@@ -221,6 +221,24 @@ fn the_bar_below_an_open_page_still_works() {
     }
 }
 
+#[test]
+fn an_open_page_is_left_for_the_bar_and_not_for_what_was_before_it() {
+    let mut sim = Nested::after_languages();
+    let mut steering = Steering::new(WIDTH, HEIGHT);
+    let at = middle(sim.language(0));
+    assert!(matches!(steering.tap(&mut sim, at), Ok(Outcome::Selected(_))));
+    sim.rest();
+    for bar in [1, 1, 2, 2, 3, 0, 0] {
+        let began = sim.now;
+        let at = middle(sim.bar_item(bar));
+        let outcome = steering.tap(&mut sim, at);
+        let took = sim.now - began;
+        assert_eq!(std::mem::take(&mut sim.chosen), [Chosen::Opened(bar)], "{outcome:?}");
+        assert!(took < 500, "{took} ms to {bar}");
+        sim.rest();
+    }
+}
+
 /// Taps an item of the bar, lets `after` milliseconds pass and taps something else before its page
 /// has come up.
 fn tap_ahead(second: impl Fn(&Nested) -> (i32, i32), after: u64) -> Vec<Chosen> {

@@ -185,8 +185,10 @@ impl Page {
     /// Whether the plane still shows the items of this page, apart from the one of a view.
     pub fn is_behind(&self, view: usize, eye: &Eye) -> bool {
         let others = self.regions.iter().enumerate().filter(|(v, _)| *v != view);
-        let mut others = others.filter_map(|(_, r)| r.as_ref()).filter(|r| !r.tiles.is_empty()).peekable();
-        others.peek().is_some() && others.all(|r| r.is_unlit(eye))
+        let others: Vec<&Region> = others.filter_map(|(_, r)| r.as_ref()).filter(|r| !r.tiles.is_empty()).collect();
+        // Items that are part of the film but for their highlight look the same when they are gone.
+        let is_there = others.iter().any(|r| r.looks().any(|(_, normal)| has_edge(normal)));
+        is_there && others.iter().all(|r| r.is_unlit(eye))
     }
 
     /// Whether most views have something drawn in a tile.

@@ -17,6 +17,8 @@ pub enum Chosen {
 /// What is highlighted: an item of the bar, and on the page it opened, if that is there yet.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct At {
+    /// The language highlighted on the page before the bar, while that is there.
+    language: Option<usize>,
     pub bar: usize,
     pub page: Option<usize>,
     is_open: bool,
@@ -32,6 +34,8 @@ pub struct Nested {
     pub silent: bool,
     /// Whether a page is drawn straight onto the film, and little of it.
     pub is_slight: bool,
+    has_backdrop: bool,
+    languages: Layout,
     bar: Layout,
     page: Layout,
     due: Vec<(u64, At)>,
@@ -51,11 +55,13 @@ impl Nested {
         }
         let mut new = Nested {
             now: 1000,
-            at: At { bar: 0, page: None, is_open: false },
+            at: At { language: None, bar: 0, page: None, is_open: false },
             chosen: Vec::new(),
             closes,
             silent: false,
             is_slight: false,
+            has_backdrop: false,
+            languages: Layout::grid(2, 3, (300, 40), (40, 20), Style::Colour),
             bar,
             page,
             due: Vec::new(),
@@ -85,6 +91,19 @@ impl Nested {
         new
     }
 
+    /// The bar comes after a choice of language, which is part of the film but for its highlight.
+    pub fn after_languages() -> Nested {
+        let mut new = Nested::new(true);
+        new.at.language = Some(0);
+        new.has_backdrop = true;
+        new.paint();
+        new
+    }
+
+    pub fn language(&self, n: usize) -> Rect {
+        self.languages.items[n].rect
+    }
+
     pub fn page_items(&self) -> usize {
         self.page.items.len()
     }
@@ -107,6 +126,14 @@ impl Nested {
     fn paint(&mut self) {
         let mut canvas = Canvas { pixels: &mut self.pixels };
         canvas.fill(Rect::new(0, 0, WIDTH, HEIGHT), 0);
+        self.painted = true;
+        if let Some(language) = self.at.language {
+            canvas.fill(self.languages.items[language].rect, GOLD);
+            return;
+        }
+        if self.has_backdrop {
+            canvas.fill(Rect::new(0, 460, WIDTH, HEIGHT), BLUE);
+        }
         let of = |shown: Option<usize>| Shown { selected: shown, top: 0, drawn: DRAWN };
         draw(&self.bar, &of((!self.at.is_open).then_some(self.at.bar)), self.now, &mut canvas);
         if self.at.is_open {
@@ -121,13 +148,20 @@ impl Nested {
                 canvas.text(inner(item.rect), label, if i == selected { GOLD } else { WHITE });
             }
         }
-        self.painted = true;
     }
 
     fn key(&mut self, key: Key) {
         let at = self.due.last().map_or(self.at, |d| d.1);
         let soon = self.now + 5;
         let bar = At { page: None, is_open: false, ..at };
+        if let Some(language) = at.language {
+            match key {
+                Key::Popup => {}
+                Key::Enter => self.due.push((soon, At { language: None, ..at })),
+                _ => self.due.push((soon, At { language: Some(self.languages.step(language, key)), ..at })),
+            }
+            return;
+        }
         match (key, at.page) {
             (Key::Popup, _) if !self.closes => {}
             (Key::Popup, _) => self.due.push((soon, bar)),
