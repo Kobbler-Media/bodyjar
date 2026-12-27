@@ -12,7 +12,7 @@ impl Steering {
     /// arrows beside it move nothing, and take it for the item then. Returns where the highlight is
     /// after that, or `None` if there was nothing to find out.
     pub(super) fn single_out(&mut self, stage: &mut dyn Stage, here: Place, (x, y): (i32, i32)) -> Result<Option<Place>, Cancelled> {
-        let Some(page) = self.atlas.page(here.page).filter(|p| p.views().len() == 1) else { return Ok(None) };
+        let Some(page) = self.atlas.page(here.page).filter(|p| p.is_lone()) else { return Ok(None) };
         if page.views()[here.view].given.is_some() {
             return Ok(None);
         }

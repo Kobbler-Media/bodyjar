@@ -254,7 +254,9 @@ mod tests {
     enum Verdict {
         Hit,
         Miss,
-        /// Something else was selected, or another page is open now.
+        /// Nothing was selected, but another page is open now.
+        Astray,
+        /// Something else was selected.
         Wrong,
     }
 
@@ -277,6 +279,7 @@ mod tests {
             (Some(item), [one]) if (one.room, one.item) == item && is_selected => Verdict::Hit,
             (None, []) if sim.at.room == before.room => Verdict::Hit,
             (Some(_), []) if [before.room, Room::Closed].contains(&sim.at.room) => Verdict::Miss,
+            (_, []) => Verdict::Astray,
             _ => Verdict::Wrong,
         };
         (verdict, outcome)
@@ -311,7 +314,7 @@ mod tests {
             let from = sim.at;
             let (verdict, outcome) = tap(&mut sim, &mut steering, is_on_item.then_some((room, item)), at);
             taps += 1;
-            misses += usize::from(verdict == Verdict::Miss);
+            misses += usize::from([Verdict::Miss, Verdict::Astray].contains(&verdict));
             if verdict != Verdict::Hit && std::env::var_os("STEER_LOG").is_some() {
                 println!("seed {seed} {style:?} {latency} {loads}: {room:?} {item} {is_on_item} from {from:?} to {:?}: {verdict:?} {outcome:?}", sim.at);
             }
@@ -328,7 +331,7 @@ mod tests {
         let (taps, misses) = found.iter().fold((0, 0), |(t, m), f| (t + f.0, m + f.1));
         let wrong: Vec<&str> = found.iter().flat_map(|f| &f.2).map(String::as_str).collect();
         println!("{taps} taps: {misses} misses, {} wrong", wrong.len());
-        assert!(wrong.len() * 1000 <= taps, "{} of {taps} wrong:\n{}", wrong.len(), wrong.join("\n"));
-        assert!(misses * 20 <= taps, "{misses} of {taps} missed");
+        assert!(wrong.is_empty(), "{} of {taps} wrong:\n{}", wrong.len(), wrong.join("\n"));
+        assert!(misses * 100 <= taps, "{misses} of {taps} missed");
     }
 }

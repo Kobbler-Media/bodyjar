@@ -208,6 +208,12 @@ impl Page {
         new > PART.max(2 * gone)
     }
 
+    /// Whether no arrow is known to move the highlight on this page.
+    pub fn is_lone(&self) -> bool {
+        let moves = |s: &Option<Step>| matches!(s, Some(Step::To(to, _)) if to.page == self.id);
+        !self.views.iter().any(|v| v.steps.iter().any(moves))
+    }
+
     /// Whether most views have something drawn in a tile.
     pub fn is_usual(&self, tile: u32) -> bool {
         let shown = (0..self.views.len()).filter(|v| has_edge(self.cell(*v, tile))).count();
