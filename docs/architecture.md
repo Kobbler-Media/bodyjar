@@ -134,4 +134,5 @@ item. The time the menu takes to react is learned too. It decides how long to wa
 
 A swipe becomes arrow keys. A long press or a second finger opens the pop-up menu, and so does a swipe from the left
 edge, because discs have no key for going back. A tap ends early when newer input arrives, and gives
-up after eight seconds.
+up after eight seconds. The newer tap first waits for what the last key did, because the picture is out of date until
+then. It is dropped if the page it was meant for is gone.
