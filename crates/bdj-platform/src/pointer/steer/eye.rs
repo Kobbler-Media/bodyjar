@@ -66,6 +66,16 @@ impl Eye {
         &self.pixels
     }
 
+    pub fn row(&self, y: i32) -> &[i32] {
+        let at = (y * self.width) as usize;
+        &self.pixels[at..at + self.width as usize]
+    }
+
+    /// Whether something is as small as an item rather than a whole page.
+    pub fn is_item(&self, r: Rect) -> bool {
+        r.width() * 2 < self.width && r.height() * 5 < self.height
+    }
+
     pub fn cells(&self) -> &[Cell] {
         &self.cells
     }
@@ -167,7 +177,7 @@ impl Eye {
     pub fn shows_one_item(&self) -> bool {
         let tiles = (0..self.cells.len() as u32).filter(|t| self.is_drawn(tile_rect(*t, self.cols))).collect();
         match group(tiles, self.cols, (APART, APART)).as_slice() {
-            [one] => one.rect.width() * 2 < self.width && one.rect.height() * 5 < self.height,
+            [one] => self.is_item(one.rect),
             _ => false,
         }
     }

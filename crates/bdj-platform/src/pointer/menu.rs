@@ -116,6 +116,11 @@ impl<'a> Menu<'a> {
         }
     }
 
+    /// How many keys the menu had when only ours came since this began.
+    pub fn keys(&self) -> u64 {
+        self.keys
+    }
+
     pub fn is_over(&self) -> bool {
         Instant::now() >= self.end
     }

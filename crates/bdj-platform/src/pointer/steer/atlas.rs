@@ -55,8 +55,17 @@ impl Atlas {
 
     /// Remember a look that was not reached by an arrow.
     pub fn arrive(&mut self, eye: &Eye) -> Place {
+        self.join(eye, |p, view, _| p.is_moved(view, eye))
+    }
+
+    /// The same for one that an arrow led to, which may not have been painted to the end.
+    pub fn turn(&mut self, eye: &Eye) -> Place {
+        self.join(eye, |_, _, misfits| misfits * 10 <= eye.cells().len())
+    }
+
+    fn join(&mut self, eye: &Eye, is_it: impl Fn(&Page, usize, usize) -> bool) -> Place {
         let near = self.pages.iter().position(|p| {
-            p.nearest(eye).is_some_and(|(view, d)| d * 10 <= eye.cells().len() && !p.is_other(view, eye))
+            p.nearest(eye).is_some_and(|(view, misfits)| is_it(p, view, misfits) && !p.is_other(view, eye))
         });
         match near {
             Some(i) => {
@@ -70,7 +79,8 @@ impl Atlas {
     /// Take note that an item led to the page the plane shows, if that opened in front of the item's.
     pub fn note_opening(&mut self, item: Place, page: u64, eye: &Eye) {
         let is_behind = self.page(item.page).is_some_and(|p| p.is_behind(item.view, eye));
-        if item.page != page && is_behind && !self.behind(item.page).any(|p| p.page == page) {
+        let is_new = self.page(item.page).is_some_and(|p| p.is_covered(item.view, eye));
+        if item.page != page && is_behind && is_new && !self.behind(item.page).any(|p| p.page == page) {
             self.openers.insert(page, item);
         }
     }
@@ -155,12 +165,15 @@ impl Atlas {
             .map_or(Rect::default(), |g| g.rect);
         let shift = scroll::detect(before, eye, area, key);
         let replaced = moved.len() * 4 > eye.cells().len() || page.is_replaced(from.view, eye);
+        if shift.is_none() && page.is_uncovered(from.view, eye, &moved) {
+            return (self.arrive(eye), None);
+        }
         if shift.is_none() && !replaced {
             let view = page.add(eye);
             return (Place { page: from.page, view }, None);
         }
         if shift.is_none() {
-            return (self.arrive(eye), None);
+            return (self.turn(eye), None);
         }
         let place = self.open(eye);
         if let Some(shift) = &shift {
@@ -173,9 +186,13 @@ impl Atlas {
     }
 
     fn give(&mut self, place: Place, rect: Rect, list: Rect) {
+        self.give_item(place, Given { rect, is_marker: rect.intersect(list).is_empty() });
+    }
+
+    /// Remember where the highlight of a place is, when it was not found by comparing views.
+    pub fn give_item(&mut self, place: Place, given: Given) {
         if let Some(page) = self.page_mut(place.page) {
-            let is_marker = rect.intersect(list).is_empty();
-            page.give(place.view, Given { rect, is_marker });
+            page.give(place.view, given);
             page.refresh();
         }
     }

@@ -5,7 +5,8 @@ use std::hash::{BuildHasherDefault, Hasher};
 
 use crate::awt2d::geom::Rect;
 
-use super::eye::{has_edge, Cell, Eye};
+use super::boxes::{group, tile_rect, Group, JOIN};
+use super::eye::{has_edge, Cell, Eye, TILE};
 use super::key::{Key, ARROWS};
 use super::kinds::{self, Edges};
 use super::region::{self, Region};
@@ -91,6 +92,8 @@ pub const SPECKS: usize = 6;
 pub const PART: usize = 60;
 /// The same on a page with moving decorations.
 const LIVELY_CONTEXT: usize = 2500;
+/// The least part of the plane a panel covers that comes and goes as a whole.
+const PANEL: usize = 25;
 
 /// One arrangement of a menu with the views seen of it.
 pub struct Page {
@@ -191,6 +194,20 @@ impl Page {
         is_there && others.iter().all(|r| r.is_unlit(eye))
     }
 
+    /// Whether more was drawn than taken away since a view, and not just another text of its item.
+    pub fn is_covered(&self, view: usize, eye: &Eye) -> bool {
+        let Some(own) = self.regions.get(view).map(|r| r.as_ref().map(|r| r.rect)) else { return false };
+        let (mut new, mut gone) = (0, 0);
+        for t in (0..eye.cells().len() as u32).filter(|t| own.is_none_or(|r| !r.contains(tile_rect(*t, self.cols)))) {
+            match (has_edge(self.cell(view, t)), has_edge(eye.cell(t))) {
+                (false, true) => new += 1,
+                (true, false) => gone += 1,
+                _ => {}
+            }
+        }
+        new > PART.max(2 * gone)
+    }
+
     /// Whether most views have something drawn in a tile.
     pub fn is_usual(&self, tile: u32) -> bool {
         let shown = (0..self.views.len()).filter(|v| has_edge(self.cell(*v, tile))).count();
@@ -241,6 +258,53 @@ impl Page {
             .copied()
             .filter(|t| !self.is_restless(view, *t))
             .collect()
+    }
+
+    /// Whether the plane may well be this page with the highlight elsewhere than in a view: nothing
+    /// looks different but the item that lost it and the one that has it now. A page that is merely
+    /// similar differs in more places.
+    pub fn is_moved(&self, view: usize, eye: &Eye) -> bool {
+        let Some(strays) = self.strays(eye) else { return false };
+        let misfits = self.misfits(view, eye, &strays);
+        if misfits.len() * 10 > eye.cells().len() {
+            return false;
+        }
+        // An item with another text makes out of date what is known of the others too.
+        if self.like(view).any(|v| self.novel(v, eye) > SPECKS) {
+            return false;
+        }
+        let own = self.regions[view].as_ref();
+        let is_drawn_anew = |t: &u32| {
+            has_edge(self.cell(view, *t)) != has_edge(eye.cell(*t))
+                && own.is_none_or(|r| !r.rect.contains(tile_rect(*t, self.cols)))
+        };
+        let places = group(misfits.into_iter().filter(is_drawn_anew).collect(), self.cols, (JOIN, JOIN));
+        let places: Vec<Rect> = places.iter().filter(|g| g.tiles.len() > SPECKS).map(|g| g.rect).collect();
+        // Of a frame there may be nothing but its sides.
+        places.iter().copied().reduce(Rect::union).is_none_or(|r| eye.is_item(r))
+            || own.is_none() && places.len() == 2 && places.iter().all(|r| eye.is_item(*r))
+    }
+
+    /// Whether `moved` is a panel that opened on the plane or closed, rather than a highlight going
+    /// from one item to another: much is drawn there now and nothing was before, or the other way round.
+    pub fn is_uncovered(&self, view: usize, eye: &Eye, moved: &[u32]) -> bool {
+        let (mut gone, mut new) = (0, 0);
+        for t in moved {
+            match (has_edge(self.cell(view, *t)), has_edge(eye.cell(*t))) {
+                (true, false) => gone += 1,
+                (false, true) => new += 1,
+                _ => {}
+            }
+        }
+        let is_one_sided = gone.max(new) > PART && gone.min(new) * 4 < gone.max(new);
+        let is_panel = |g: &Group| {
+            let area = (g.rect.width() / TILE * (g.rect.height() / TILE)) as usize;
+            g.tiles.len() * PANEL > self.size() && g.tiles.len() * 10 >= area * 7
+        };
+        // The item of a page behind it changes with it. Two of them are a highlight that moved.
+        let groups = group(moved.to_vec(), self.cols, (JOIN, JOIN));
+        let is_empty = !eye.cells().iter().any(|c| has_edge(*c));
+        is_one_sided && (is_empty || groups.len() <= 2 && groups.iter().any(is_panel))
     }
 
     /// The view most like the plane, and in how many tiles they differ; `None` when this clearly is
@@ -413,15 +477,15 @@ impl Page {
 
     /// Whether the item of a view looks neither as it does with the highlight nor as without.
     fn is_redrawn(&self, view: usize, eye: &Eye) -> bool {
-        self.regions[view].as_ref().is_some_and(|r| {
-            let novel = r
-                .looks()
-                .filter(|(t, normal)| {
-                    let now = eye.cell(*t);
-                    now != self.cell(view, *t) && now != *normal && !self.is_restless(view, *t)
-                })
-                .count();
-            novel * 10 > r.tiles.len() * 3
-        })
+        self.regions[view].as_ref().is_some_and(|r| self.novel(view, eye) * 10 > r.tiles.len() * 3)
+    }
+
+    /// How many tiles of a view's item look neither as they do with the highlight nor as without.
+    fn novel(&self, view: usize, eye: &Eye) -> usize {
+        let is_novel = |(t, normal): &(u32, Cell)| {
+            let now = eye.cell(*t);
+            now != self.cell(view, *t) && now != *normal && !self.is_restless(view, *t)
+        };
+        self.regions[view].iter().flat_map(|r| r.looks()).filter(is_novel).count()
     }
 }

@@ -18,16 +18,16 @@ const STYLES: [Style; 8] = [
     Style::Pulse,
 ];
 
-struct Rng(u32);
+pub struct Rng(pub u32);
 
 impl Rng {
-    fn below(&mut self, n: usize) -> usize {
+    pub fn below(&mut self, n: usize) -> usize {
         self.0 = self.0.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
         (self.0 >> 8) as usize % n
     }
 }
 
-fn in_parallel<T: Send>(n: usize, job: impl Fn(usize) -> T + Sync) -> Vec<T> {
+pub fn in_parallel<T: Send>(n: usize, job: impl Fn(usize) -> T + Sync) -> Vec<T> {
     let next = AtomicUsize::new(0);
     let work = || {
         let mine = std::iter::repeat_with(|| next.fetch_add(1, Ordering::Relaxed)).take_while(|i| *i < n);
@@ -39,7 +39,7 @@ fn in_parallel<T: Send>(n: usize, job: impl Fn(usize) -> T + Sync) -> Vec<T> {
     })
 }
 
-fn middle(r: Rect) -> (i32, i32) {
+pub fn middle(r: Rect) -> (i32, i32) {
     ((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2)
 }
 
@@ -588,7 +588,7 @@ fn a_second_tap_replaces_the_first() {
 }
 
 /// Set `STEER_SEEDS` to try more menus.
-fn seeds() -> usize {
+pub fn seeds() -> usize {
     std::env::var("STEER_SEEDS").ok().and_then(|n| n.parse().ok()).unwrap_or(25)
 }
 

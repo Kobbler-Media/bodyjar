@@ -35,7 +35,8 @@ impl Steering {
         opener: Place,
         at: (i32, i32),
     ) -> Result<Option<(Place, Option<Place>)>, Cancelled> {
-        if self.atlas.stays_open(here.page) || !self.is_behind(here, opener, at) {
+        let is_there = self.atlas.page(opener.page).is_some_and(|p| p.is_behind(opener.view, &self.eye));
+        if !is_there || self.atlas.stays_open(here.page) || !self.is_behind(here, opener, at) {
             return Ok(None);
         }
         // Some discs close all of the menu, and open it at its start when asked again.
@@ -43,7 +44,11 @@ impl Steering {
             let Some(there) = self.close(stage, here, opener.page, is_first)? else { break };
             match there {
                 Some(place) => return Ok(Some((opener, Some(place)))),
-                None if self.eye.is_drawn(self.eye.bounds()) => return Ok(Some((opener, None))),
+                None if self.eye.is_drawn(self.eye.bounds()) => {
+                    // The highlight may be where it was never seen on the page behind.
+                    let place = self.settle(stage)?;
+                    return Ok(Some((opener, Some(place).filter(|p| p.page == opener.page))));
+                }
                 None => {}
             }
         }

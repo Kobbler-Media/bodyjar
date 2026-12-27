@@ -12,15 +12,19 @@ mod atlas;
 mod boxes;
 mod eye;
 mod fill;
+mod glow;
 mod key;
 mod kinds;
 mod leave;
+mod lone;
 mod motion;
 mod page;
 mod pace;
 mod plan;
 mod region;
 mod resume;
+#[cfg(test)]
+mod rooms;
 mod scroll;
 #[cfg(test)]
 mod nested;
@@ -40,6 +44,7 @@ use atlas::Atlas;
 use motion::Motion;
 use pace::{Pace, QUIET};
 use eye::has_edge;
+use glow::Glow;
 use page::{Page, Place, Step, PART, SPECKS};
 use plan::Plan;
 use resume::Sent;
@@ -69,6 +74,8 @@ const TRIES: u32 = 4;
 /// Explorations in a row that may fail to get closer.
 const DETOURS: u32 = 5;
 
+/// How many pages in a row may turn up without what was tapped.
+const LOST: u32 = 2;
 /// How often a tap may come by the same view before it counts as going round in circles.
 const VISITS: u32 = 8;
 
@@ -97,6 +104,7 @@ pub struct Steering {
     eye: Eye,
     atlas: Atlas,
     pace: Pace,
+    glow: Glow,
     last: Option<Last>,
     // Where ENTER was pressed last, until it is known what that led to.
     entered: Option<Place>,
@@ -114,6 +122,7 @@ impl Steering {
             eye: Eye::new(width, height),
             atlas: Atlas::default(),
             pace: Pace::default(),
+            glow: Glow::default(),
             last: None,
             entered: None,
             ignored: None,
@@ -123,12 +132,14 @@ impl Steering {
     }
 
     pub fn tap(&mut self, stage: &mut dyn Stage, at: (i32, i32)) -> Result<Outcome, Cancelled> {
+        let mut relearned = false;
         for _ in 0..TRIES {
             match self.attempt(stage, at)? {
                 // Perhaps because of a look that never was finished. That is worth one more try.
                 Some(o) if !matches!(o, Outcome::Selected(_)) && self.may_have_gaps() => {
                     self.slack = 3 * OPENS;
                 }
+                Some(o) if !matches!(o, Outcome::Selected(_)) && !relearned && self.is_muddled() => relearned = true,
                 Some(outcome) => return Ok(outcome),
                 // A half-painted look was taken for a finished one. Now it is known how long to wait.
                 None => {}
@@ -139,8 +150,23 @@ impl Steering {
         Ok(Outcome::Unsure)
     }
 
+    /// Somebody else pressed keys since the last tap, so what is on the plane did not come of ours.
+    pub fn was_overtaken(&mut self) {
+        self.last = None;
+        self.entered = None;
+        self.ignored = None;
+        self.sent = None;
+    }
+
     fn may_have_gaps(&self) -> bool {
         self.slack == OPENS && self.pace.pause() > QUIET && self.atlas.has_gaps()
+    }
+
+    /// Whether more than one view of the page does not tell what is highlighted, though others do. An
+    /// item may have another text since then, and with it all that is known of the page is out of date.
+    fn is_muddled(&mut self) -> bool {
+        let Some(here) = self.atlas.find(&self.eye) else { return false };
+        self.atlas.page(here.page).is_some_and(|p| p.known() > 1 && p.views().len() > p.known() + 1)
     }
 
     /// When to give up. What a slow machine needs for a step it needs for every step.
@@ -180,9 +206,10 @@ impl Steering {
         }
         let mut here = origin;
         let mut trail = Vec::new();
-        let begun = stage.now();
+        let mut begun = stage.now();
         let surprises = self.pace.surprises();
         let (mut nearest, mut detours, mut dead) = (i32::MAX, 0, 0);
+        let mut lost = 0;
         let mut pages = HashSet::from([origin.page]);
         let mut visits: HashMap<Place, u32> = HashMap::new();
         let outcome = loop {
@@ -201,6 +228,9 @@ impl Steering {
             }
             if self.pace.surprises() > surprises {
                 return Ok(None);
+            }
+            if let Some(to) = self.single_out(stage, here, at)? {
+                here = to;
             }
             let order = self.pace.order();
             let (key, explores) = match plan::next(&self.atlas, &self.eye, here, (origin, at), &order) {
@@ -224,6 +254,12 @@ impl Steering {
                 break Outcome::Unsure;
             }
             let mut to = self.step(stage, here, key)?;
+            if to.page != here.page {
+                (nearest, detours) = (i32::MAX, 0);
+                if pages.len() == 1 && !pages.contains(&to.page) {
+                    begun = stage.now();
+                }
+            }
             // The arrow opened something in front of the tapped item.
             if self.is_in_front(to, here) {
                 if let Some((_, place)) = self.leave_for(stage, to, here, at)? {
@@ -244,6 +280,13 @@ impl Steering {
                 dead += 1;
                 if dead > DEAD {
                     break self.nothing(here);
+                }
+            }
+            if to.page != here.page && !plan::is_there(&self.atlas, origin, at, to) {
+                lost += 1;
+                if lost > LOST {
+                    here = to;
+                    break Outcome::Unsure;
                 }
             }
             here = to;
@@ -280,7 +323,7 @@ impl Steering {
         stage.show(&mut self.eye);
         self.eye.begin();
         stage.press(key, &mut self.eye, &mut |_| true)?;
-        self.sent = None;
+        (self.sent, self.last) = (None, None);
         let until = stage.now() + self.pace.patience();
         while self.eye.changed().is_empty() && stage.now() < until {
             stage.wait(until)?;
@@ -328,7 +371,11 @@ impl Steering {
         }
         let place = match self.atlas.find(&self.eye) {
             Some(place) => place,
-            None => self.correct(start).unwrap_or_else(|| self.atlas.arrive(&self.eye)),
+            None => match self.correct(start) {
+                Some(place) => place,
+                None if self.last.is_some() => self.atlas.turn(&self.eye),
+                None => self.atlas.arrive(&self.eye),
+            },
         };
         self.attribute(start, place);
         if stage.now() < last + quiet {
@@ -494,6 +541,10 @@ impl Steering {
                 self.pace.left_page(key);
             }
             self.atlas.note_opening(here, to.page, &self.eye);
+            let item = |p: Place| self.atlas.page(p.page)?.regions()[p.view].as_ref().map(|r| r.rect);
+            if let (true, Some(from), Some(to)) = (to.page == here.page, item(here), item(to)) {
+                self.glow.learn(&before, &self.eye, from, to);
+            }
         }
         // A page may fade in or slide in; if it really keeps moving, the next key will tell.
         if let Some(m) = motion.as_ref().filter(|_| to.page == here.page) {
@@ -546,7 +597,13 @@ impl Steering {
     /// How long painting must pause before what came of a key counts as finished.
     fn quiet(&self, here: Place, key: Key) -> u64 {
         let least = if self.is_partial(here) {
-            let least = if self.lacks_usual(here) { self.slack } else { PARTIAL };
+            let least = if self.is_closing(here) {
+                self.pace.usual().map_or(2 * OPENS, |t| (2 * REST * t).clamp(PARTIAL, 2 * OPENS))
+            } else if self.lacks_usual(here) {
+                self.slack
+            } else {
+                PARTIAL
+            };
             self.pace.usual().map_or(OPENS, |t| least.max(REST * t))
         } else if self.may_have_left(here) {
             LINGERS
@@ -590,6 +647,12 @@ impl Steering {
             }
         }
         gone > drawn * 2 + SPECKS
+    }
+
+    /// Whether all of a panel is gone, or not drawn again yet.
+    fn is_closing(&self, here: Place) -> bool {
+        let Some(page) = self.atlas.page(here.page) else { return false };
+        page.is_uncovered(here.view, &self.eye, &self.moved(here, page).collect::<Vec<_>>())
     }
 
     /// Whether something is gone that most views of the page show, and not just the one before.
@@ -661,6 +724,9 @@ impl Steering {
         let atlas = &self.atlas;
         self.eye.begin();
         let pressed = stage.press(Key::Enter, &mut self.eye, &mut |eye| atlas.shows(here, eye))?;
+        if pressed {
+            self.last = None;
+        }
         self.entered = pressed.then_some(here);
         self.sent = pressed.then(|| Sent { key: Key::Enter, from: here, at: stage.now(), before: Vec::new() });
         Ok(pressed)

@@ -26,7 +26,13 @@ const PATIENCE: Duration = Duration::from_secs(8);
 pub struct Worker {
     epoch: Instant,
     plane: OnceLock<Arc<Plane>>,
-    steering: Mutex<Option<Steering>>,
+    steering: Mutex<Option<Learned>>,
+}
+
+struct Learned {
+    steering: Steering,
+    /// How many keys the menu had by the end of the last event. More since then are somebody else's.
+    keys: u64,
 }
 
 impl Default for Worker {
@@ -181,16 +187,20 @@ impl Worker {
         let is_current = || !inbox.is_interrupted();
         let mut menu = Menu::new(host, plane, self.epoch.elapsed(), &is_current, end);
         let mut steering = self.steering();
-        let steering = steering.get_or_insert_with(|| {
+        let learned = steering.get_or_insert_with(|| {
             let bounds = plane.bounds();
             plane.watch().start(bounds);
-            Steering::new(bounds.width(), bounds.height())
+            Learned { steering: Steering::new(bounds.width(), bounds.height()), keys: menu.keys() }
         });
-        let ended = job(steering, &mut menu);
+        if learned.keys != menu.keys() {
+            learned.steering.was_overtaken();
+        }
+        let ended = job(&mut learned.steering, &mut menu);
+        learned.keys = menu.keys();
         ended.unwrap_or(if menu.is_over() { Status::TooSlow } else { Status::Cancelled })
     }
 
-    fn steering(&self) -> MutexGuard<'_, Option<Steering>> {
+    fn steering(&self) -> MutexGuard<'_, Option<Learned>> {
         self.steering.lock().unwrap_or_else(|e| e.into_inner())
     }
 
@@ -225,7 +235,7 @@ impl Worker {
         }
         let Ok(mut steering) = self.steering.try_lock() else { return Vec::new() };
         let mut menu = Menu::new(host, plane, self.epoch.elapsed(), &|| true, Instant::now() + PATIENCE);
-        steering.as_mut().map(|s| s.targets(&mut menu)).unwrap_or_default()
+        steering.as_mut().map(|l| l.steering.targets(&mut menu)).unwrap_or_default()
     }
 }
 

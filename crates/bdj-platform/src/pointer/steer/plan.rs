@@ -9,7 +9,7 @@ use super::atlas::Atlas;
 use super::boxes::centre;
 use super::eye::{has_edge, Cell, Eye, TILE};
 use super::key::{Key, ARROWS};
-use super::page::{Page, Place, Step};
+use super::page::{Page, Place, Step, PART};
 use super::region;
 use super::scroll::{Shift, Tap};
 
@@ -72,6 +72,11 @@ fn ways(atlas: &Atlas, here: Place) -> Vec<Way> {
     out
 }
 
+/// Whether what was tapped in `origin` is still there.
+pub fn is_there(atlas: &Atlas, origin: Place, at: (i32, i32), here: Place) -> bool {
+    trace(atlas, origin, at).contains_key(&here)
+}
+
 /// Where the content tapped in `origin` is in each place reached from there.
 fn trace(atlas: &Atlas, origin: Place, at: (i32, i32)) -> HashMap<Place, Tap> {
     let alike = (0..atlas.page(origin.page).map_or(0, |p| p.views().len())).map(|view| Place { view, ..origin });
@@ -126,6 +131,18 @@ fn is_kept(atlas: &Atlas, from: Place, to: Place, at: (i32, i32)) -> bool {
     let looks: Vec<(Cell, Cell)> = around(a, at).map(|t| (a.cell(from.view, t), b.cell(to.view, t))).collect();
     looks.iter().all(|(a, b)| a == b)
         || looks.iter().any(|(a, _)| has_edge(*a)) && looks.iter().all(|(a, b)| has_edge(*a) == has_edge(*b))
+        || is_panel_between(a, from.view, b, to.view) && {
+            // The highlight may be on it in one of them.
+            let count = |f: &dyn Fn(bool, bool) -> bool| looks.iter().filter(|(a, b)| f(has_edge(*a), has_edge(*b))).count();
+            let (both, least) = (count(&|a, b| a && b), count(&|a, _| a).min(count(&|_, b| b)));
+            least > 0 && both * 10 >= least * 9
+        }
+}
+
+/// Whether one of two views shows all that the other does and something in front of it.
+fn is_panel_between(a: &Page, from: usize, b: &Page, to: usize) -> bool {
+    let (new, gone) = b.views()[to].edges.came_and_went(&a.views()[from].edges);
+    new.max(gone) > PART as u32 && new.min(gone) * 4 < new.max(gone)
 }
 
 /// The tiles around a point.
