@@ -8,6 +8,7 @@ mod film;
 mod again;
 mod hurry;
 mod language;
+mod mixed;
 #[path = "../common/screen.rs"]
 mod screen;
 mod scenes;

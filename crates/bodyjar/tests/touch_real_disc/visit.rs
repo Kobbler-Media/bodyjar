@@ -70,7 +70,7 @@ impl Visit {
         println!("[{:7.2}s] {what}", self.begun.elapsed().as_secs_f32());
     }
 
-    fn is_painted(&self) -> bool {
+    pub fn is_painted(&self) -> bool {
         self.host.screen.picture().iter().skip(3).step_by(4).any(|a| *a != 0)
     }
 

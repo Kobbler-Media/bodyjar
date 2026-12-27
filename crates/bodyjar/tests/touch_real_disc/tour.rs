@@ -1,6 +1,7 @@
 //! 200 random taps. What the disc does after each tells which item it took it for.
 
 use std::collections::HashMap;
+use std::ops::Range;
 use std::time::Duration;
 
 use bodyjar::{Event, Key, KeyAction, PointerStatus};
@@ -12,16 +13,18 @@ const TAPS: u32 = 200;
 /// Items that may be missed, as long as nothing else is selected.
 const MISSES: u32 = 4;
 const BAR_Y: u32 = 964;
-const HOME: (u32, u32) = (1510, BAR_Y);
 pub const FILM: u32 = 800;
-const MENU: u32 = 20;
+pub const MENU: u32 = 20;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Page {
     Bar,
     Settings,
     Scenes,
+    Bookmarks,
     Extras,
+    /// Nothing is drawn.
+    Gone,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -33,13 +36,23 @@ pub enum Item {
     Tab(u32),
     Chapter(u32),
     Extra(u32),
+    Bookmarks,
+    /// Back from the bookmarks to the scenes.
+    Return,
+    /// Over the film only.
+    Pause,
+    Home,
     Nothing,
 }
 
-struct Rng(u32);
+pub struct Rng(u32);
 
 impl Rng {
-    fn below(&mut self, n: u32) -> u32 {
+    pub fn new(seed: u32) -> Rng {
+        Rng(seed)
+    }
+
+    pub fn below(&mut self, n: u32) -> u32 {
         self.0 = self.0.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
         (self.0 >> 8) % n
     }
@@ -70,7 +83,9 @@ pub fn place(item: Item) -> (u32, u32) {
         Item::Play => (381, BAR_Y),
         Item::Open(Page::Settings) => (745, BAR_Y),
         Item::Open(Page::Scenes) => (1139, BAR_Y),
-        Item::Open(_) => (1510, BAR_Y),
+        Item::Open(_) | Item::Home => (1510, BAR_Y),
+        Item::Pause => (422, BAR_Y),
+        Item::Bookmarks | Item::Return => (1660, 636),
         Item::Audio(n) => (300, 314 + n * 38),
         Item::Subtitle(n) => subtitle_at(n),
         Item::Tab(n) => ([205, 315, 440][n as usize], 630),
@@ -99,16 +114,26 @@ impl Tour {
         if self.is_painted(300, 400) {
             Page::Settings
         } else if self.is_painted(300, 700) {
-            Page::Scenes
+            // The words that lead back begin further to the left than those that lead there.
+            if self.is_light(1504..1580, 624..648) { Page::Bookmarks } else { Page::Scenes }
         } else if self.is_painted(1700, 700) {
             Page::Extras
-        } else {
+        } else if self.is_painted(960, 1000) {
             Page::Bar
+        } else {
+            Page::Gone
         }
     }
 
+    /// Whether something light is in front of the red of the menu.
+    fn is_light(&self, xs: Range<u32>, ys: Range<u32>) -> bool {
+        let picture = self.visit.host.screen.picture();
+        let green = |x: u32, y: u32| picture[((y * WIDTH + x) * 4 + 1) as usize];
+        ys.flat_map(|y| xs.clone().map(move |x| (x, y))).filter(|(x, y)| green(*x, *y) > 150).count() > 40
+    }
+
     /// Whether the paw is in front of a language.
-    fn is_ticked(&self, (left, y): (u32, u32)) -> bool {
+    pub fn is_ticked(&self, (left, y): (u32, u32)) -> bool {
         let picture = self.visit.host.screen.picture();
         let white = |x: u32, y: u32| picture[((y * WIDTH + x) * 4) as usize..][..3].iter().all(|c| *c > 190);
         (y - 14..y + 14).flat_map(|y| (left..left + 24).map(move |x| (x, y))).filter(|(x, y)| white(*x, *y)).count() > 40
@@ -137,12 +162,13 @@ impl Tour {
             return Item::Nothing;
         }
         match page {
-            Page::Bar => bar(self.rng.below(4)),
+            Page::Bar | Page::Gone => bar(self.rng.below(4)),
             _ if self.rng.below(4) == 0 => bar(self.rng.below(4)),
             Page::Settings if self.rng.below(2) == 0 => Item::Audio(self.rng.below(15)),
             Page::Settings => Item::Subtitle(self.rng.below(17)),
             Page::Scenes if self.rng.below(2) == 0 => Item::Tab(self.rng.below(3)),
             Page::Scenes => Item::Chapter(self.tab * 5 + 1 + self.rng.below(if self.tab == 2 { 2 } else { 5 })),
+            Page::Bookmarks => Item::Return,
             Page::Extras => Item::Extra(self.rng.below(5)),
         }
     }
@@ -183,7 +209,7 @@ impl Tour {
 
     fn verify(&mut self, item: Item, about: &str) {
         match item {
-            Item::Nothing => panic!("{about}"),
+            Item::Nothing | Item::Pause | Item::Home => panic!("{about}"),
             Item::Play => self.leave_film(None, about),
             Item::Chapter(n) => self.leave_film(Some(n), about),
             Item::Extra(n) => {
@@ -194,6 +220,11 @@ impl Tour {
                 let same = self.extras.values().filter(|p| **p == first).count();
                 assert_eq!(same, 1, "{about}: {:?}", self.extras);
                 self.rest();
+            }
+            Item::Bookmarks | Item::Return => {
+                self.rest();
+                let page = if matches!(item, Item::Return) { Page::Scenes } else { Page::Bookmarks };
+                assert_eq!(self.page(), page, "{about}");
             }
             Item::Open(page) => {
                 self.rest();
@@ -269,7 +300,8 @@ impl Tour {
         self.visit.host.player.key(Key::POPUP, KeyAction::Click).expect("key");
         self.rest();
         self.taps += 1;
-        let status = self.visit.tap(HOME.0, HOME.1);
+        let (x, y) = place(Item::Home);
+        let status = self.visit.tap(x, y);
         assert!(matches!(status, PointerStatus::Selected(_)), "{about}: no way back, {status:?}");
         self.play_until(|p| p == MENU);
         self.rest();
