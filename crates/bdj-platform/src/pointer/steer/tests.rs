@@ -5,7 +5,7 @@ use crate::awt2d::geom::Rect;
 use super::nested::{Chosen, Nested};
 use super::slides::{self, Slides, EACH, SCENES, TABS};
 use super::sim::{EXPLANATION, Item, Layout, Motion, Sim, Style, HEIGHT, WIDTH};
-use super::{Cancelled, Key, Outcome, Steering};
+use super::{Cancelled, Key, Outcome, Stage, Steering};
 
 const STYLES: [Style; 8] = [
     Style::Colour,
@@ -142,6 +142,7 @@ fn a_known_bar_is_quick() {
         assert_eq!(sim.activated.pop(), Some(item), "{outcome:?}");
         let took = sim.now - began;
         assert!(took < if n == 0 { 1000 } else { 300 }, "{took} ms to {item}");
+        sim.rest();
     }
 }
 
@@ -217,6 +218,42 @@ fn the_bar_below_an_open_page_still_works() {
             assert_eq!(std::mem::take(&mut sim.chosen), [Chosen::Item(bar, item)], "{n} {menu}: {outcome:?}");
             sim.rest();
         }
+    }
+}
+
+/// Taps an item of the bar, lets `after` milliseconds pass and taps something else before its page
+/// has come up.
+fn tap_ahead(second: impl Fn(&Nested) -> (i32, i32), after: u64) -> Vec<Chosen> {
+    let mut sim = Nested::new(true);
+    let mut steering = Steering::new(WIDTH, HEIGHT);
+    for bar in [1, 2] {
+        let at = middle(sim.bar_item(bar));
+        assert!(matches!(steering.tap(&mut sim, at), Ok(Outcome::Selected(_))));
+        if bar == 1 {
+            sim.rest();
+            sim.chosen.clear();
+        }
+    }
+    let until = sim.now + after;
+    while sim.now < until {
+        let _ = sim.wait(until);
+    }
+    let at = second(&sim);
+    let _ = steering.tap(&mut sim, at);
+    sim.rest();
+    sim.chosen
+}
+
+#[test]
+fn a_tap_ahead_of_a_page_is_not_for_that_page() {
+    let first = Chosen::Opened(2);
+    for after in [0, 2, 50, 200, 290] {
+        let again = tap_ahead(|sim| middle(sim.bar_item(2)), after);
+        assert_eq!(again, [first], "the same item after {after}");
+        let elsewhere = tap_ahead(|sim| middle(sim.bar_item(3)), after);
+        assert_eq!(elsewhere, [first, Chosen::Opened(3)], "another after {after}");
+        let on_page = tap_ahead(|sim| middle(sim.page_item(5)), after);
+        assert_eq!(on_page, [first], "where the page will be after {after}");
     }
 }
 
@@ -390,6 +427,58 @@ fn a_cancelled_tap_selects_nothing() {
         assert_eq!(Steering::new(WIDTH, HEIGHT).tap(&mut sim, at), Err(Cancelled));
         assert!(sim.activated.is_empty());
     }
+}
+
+/// Taps two items, the second while the first is still being steered to. Returns the second and
+/// what was selected.
+fn tap_twice(layout: Layout, latency: u64, after: u64, learned: usize) -> (usize, Vec<usize>, Result<Outcome, Cancelled>) {
+    let mut sim = Sim::new(Layout { latency, ..layout }, 0);
+    let mut steering = Steering::new(WIDTH, HEIGHT);
+    let last = sim.layout.items.len() - 1;
+    for n in 0..learned {
+        let at = middle(sim.layout.items[[last, 0][n % 2]].rect);
+        let _ = steering.tap(&mut sim, at);
+        sim.activated.clear();
+        sim.rest();
+    }
+    let second = if sim.selected == 0 { 1 } else { 0 };
+    let first = if sim.selected == 0 { last } else { 1 };
+    sim.cancel_at = Some(sim.now + after);
+    let at = middle(sim.layout.items[first].rect);
+    let is_done = steering.tap(&mut sim, at) != Err(Cancelled);
+    sim.cancel_at = None;
+    if is_done {
+        sim.activated.clear();
+        sim.rest();
+    }
+    let at = middle(sim.layout.items[second].rect);
+    let outcome = steering.tap(&mut sim, at);
+    sim.rest();
+    (second, sim.activated.clone(), outcome)
+}
+
+#[test]
+fn a_second_tap_replaces_the_first() {
+    let mut cases = Vec::new();
+    for style in [Style::Colour, Style::Bar, Style::Frame] {
+        for layout in [bar(style), list(6, style)] {
+            for latency in [5, 40, 120, 300] {
+                for learned in [0, 2] {
+                    cases.extend((2..900).step_by(67).map(|after| (layout.clone(), latency, after, learned)));
+                }
+            }
+        }
+    }
+    let wrong: Vec<String> = in_parallel(cases.len(), |n| {
+        let (layout, latency, after, learned) = cases[n].clone();
+        let about = format!("{:?} of {}, latency {latency}, after {after}, learned {learned}", layout.style, layout.items.len());
+        let (second, chosen, outcome) = tap_twice(layout, latency, after, learned);
+        (chosen != [second]).then(|| format!("{about}: {chosen:?} for {second}, {outcome:?}"))
+    })
+    .into_iter()
+    .flatten()
+    .collect();
+    assert!(wrong.is_empty(), "{} of {} wrong:\n{}", wrong.len(), cases.len(), wrong.join("\n"));
 }
 
 /// Set `STEER_SEEDS` to try more menus.

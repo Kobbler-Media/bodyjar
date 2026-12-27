@@ -6,10 +6,11 @@ use crate::awt2d::geom::Rect;
 
 use super::eye::{has_edge, TILE};
 use super::page::Place;
+use super::resume::Sent;
 use super::{Cancelled, Key, Stage, Steering, OPENS};
 
 /// How far around the tapped point the plane must look as it does without the page.
-const AROUND: i32 = 12;
+pub(super) const AROUND: i32 = 12;
 
 impl Steering {
     /// If a point belongs to what the page at `here` was opened from, close the page. Returns the
@@ -39,7 +40,7 @@ impl Steering {
         }
         // Some discs close all of the menu, and open it at its start when asked again.
         for _ in 0..2 {
-            let Some(there) = self.close(stage, opener.page)? else { break };
+            let Some(there) = self.close(stage, here, opener.page)? else { break };
             match there {
                 Some(place) => return Ok(Some((opener, Some(place)))),
                 None if self.eye.is_drawn(self.eye.bounds()) => return Ok(Some((opener, None))),
@@ -92,20 +93,23 @@ impl Steering {
 
     /// Press the popup key and wait for the page behind. `None` if nothing happened,
     /// `Some(None)` if something else came of it.
-    fn close(&mut self, stage: &mut dyn Stage, behind: u64) -> Result<Option<Option<Place>>, Cancelled> {
+    fn close(&mut self, stage: &mut dyn Stage, here: Place, behind: u64) -> Result<Option<Option<Place>>, Cancelled> {
         stage.show(&mut self.eye);
         self.eye.begin();
         self.last = None;
         stage.press(Key::Popup, &mut self.eye, &mut |_| true)?;
+        self.sent = Some(Sent { key: Key::Popup, from: here, at: stage.now(), before: Vec::new() });
         let until = stage.now() + OPENS;
         loop {
             stage.show(&mut self.eye);
             if !self.eye.changed().is_empty() {
                 if let Some(place) = self.atlas.find(&self.eye).filter(|p| p.page == behind) {
+                    self.sent = None;
                     return Ok(Some(Some(place)));
                 }
             }
             if stage.now() >= until {
+                self.sent = None;
                 return Ok((!self.eye.changed().is_empty()).then_some(None));
             }
             stage.wait(until)?;

@@ -20,6 +20,7 @@ mod page;
 mod pace;
 mod plan;
 mod region;
+mod resume;
 mod scroll;
 #[cfg(test)]
 mod nested;
@@ -41,6 +42,7 @@ use pace::{Pace, QUIET};
 use eye::has_edge;
 use page::{Page, Place, Step, PART, SPECKS};
 use plan::Plan;
+use resume::Sent;
 
 /// How long a tap may take on a quick machine, and in how many typical steps on a slow one.
 const DEADLINE: u64 = 3000;
@@ -100,6 +102,8 @@ pub struct Steering {
     entered: Option<Place>,
     // When the arrow before was pressed, if it seemed to do nothing.
     ignored: Option<u64>,
+    // The key before, until it is known what came of it.
+    sent: Option<Sent>,
     // How long to wait for something most views show.
     slack: u64,
 }
@@ -113,6 +117,7 @@ impl Steering {
             last: None,
             entered: None,
             ignored: None,
+            sent: None,
             slack: OPENS,
         }
     }
@@ -129,6 +134,7 @@ impl Steering {
                 None => {}
             }
             self.atlas = Atlas::default();
+            self.sent = None;
         }
         Ok(Outcome::Unsure)
     }
@@ -145,6 +151,7 @@ impl Steering {
     /// Do it with what is known; `None` if that turned out to be wrong.
     fn attempt(&mut self, stage: &mut dyn Stage, at: (i32, i32)) -> Result<Option<Outcome>, Cancelled> {
         stage.show(&mut self.eye);
+        self.catch_up(stage, at)?;
         let around = Rect::new(at.0 - aim::REACH, at.1 - aim::REACH, at.0 + aim::REACH, at.1 + aim::REACH);
         if !self.eye.is_drawn(around) {
             // The menu may be about to draw itself, or in the middle of it.
@@ -271,6 +278,7 @@ impl Steering {
         stage.show(&mut self.eye);
         self.eye.begin();
         stage.press(key, &mut self.eye, &mut |_| true)?;
+        self.sent = None;
         let until = stage.now() + self.pace.patience();
         while self.eye.changed().is_empty() && stage.now() < until {
             stage.wait(until)?;
@@ -387,13 +395,19 @@ impl Steering {
     ) -> Result<Place, Cancelled> {
         stage.show(&mut self.eye);
         let before = self.eye.pixels().to_vec();
+        self.eye.begin();
+        stage.press(key, &mut self.eye, &mut |_| true)?;
+        self.sent = Some(Sent { key, from: here, at: stage.now(), before });
+        self.watch(stage)
+    }
+
+    /// See what comes of the arrow pressed last.
+    fn watch(&mut self, stage: &mut dyn Stage) -> Result<Place, Cancelled> {
+        let Some(&Sent { key, from: here, at: pressed, .. }) = self.sent.as_ref() else { return self.settle(stage) };
         let known = self
             .atlas
             .page(here.page)
             .and_then(|p| p.views()[here.view].steps[key.index()]);
-        self.eye.begin();
-        stage.press(key, &mut self.eye, &mut |_| true)?;
-        let pressed = stage.now();
         let is_lively = self.atlas.page(here.page).is_some_and(|p| p.lively);
         let unruly = self.atlas.page(here.page).is_some_and(|p| p.crossed || p.pulses(here.view));
         let patience = if self.is_untried(here, key) { self.pace.patience().max(OPENS) } else { self.pace.patience() };
@@ -406,6 +420,7 @@ impl Steering {
             if let Some(Step::To(to, _)) = known {
                 if first.is_some() && self.atlas.shows(to, &self.eye) && !self.is_missing(to) {
                     self.last = None;
+                    self.sent = None;
                     return Ok(to);
                 }
             }
@@ -439,6 +454,7 @@ impl Steering {
                 last = last.max(at);
             }
         };
+        let before = self.sent.take().map(|s| s.before).unwrap_or_default();
         let page = self.atlas.page(here.page);
         let pulsed = |t: u32| page.is_some_and(|p| p.views()[here.view].pulse.contains(&t));
         let motion = (!rested).then(|| motion::sort(&self.eye, stage.now(), &pulsed));
@@ -637,8 +653,10 @@ impl Steering {
             }
         }
         let atlas = &self.atlas;
+        self.eye.begin();
         let pressed = stage.press(Key::Enter, &mut self.eye, &mut |eye| atlas.shows(here, eye))?;
         self.entered = pressed.then_some(here);
+        self.sent = pressed.then(|| Sent { key: Key::Enter, from: here, at: stage.now(), before: Vec::new() });
         Ok(pressed)
     }
 
