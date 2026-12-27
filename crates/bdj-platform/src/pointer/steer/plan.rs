@@ -26,6 +26,8 @@ const PER_KEY: i32 = 60;
 const SIDEWAYS: i32 = 400;
 const AWAY: i32 = 800;
 const ACROSS: i32 = 900;
+const ASIDE: i32 = 10;
+const ELSEWHERE: i32 = 600;
 struct Way {
     place: Place,
     first: Option<Key>,
@@ -171,7 +173,9 @@ pub fn next(
         let tap = taps.get(&w.place).filter(|t| !t.hidden)?;
         let hit = aim::hit(eye, region, side, tap.at)?;
         // Away from here the plane is not what would be between the point and the item.
+        let is_close = matches!(hit, Hit::Beside(d) if d <= aim::CLOSE) && !region.is_marker;
         let sure = matches!(hit, Hit::On(_))
+            || w.place.page == here.page && is_close
             || w.place.page == here.page
                 && aim::is_surrounded(page, w.place.view, region.rect, tap.at)
                 && (side.is_some() || is_nearest(page, region.rect, tap.at));
@@ -181,7 +185,7 @@ pub fn next(
     if let Some((_, _, rect, first, true)) = hits.min_by_key(|h| (h.0, h.1)) {
         return first.map_or(Plan::Select(rect), |k| Plan::Press(k, false));
     }
-    explore(atlas, &ways, &taps, order)
+    explore(atlas, &ways, &taps, origin.page, order)
 }
 
 fn is_nearest(page: &Page, rect: Rect, at: (i32, i32)) -> bool {
@@ -189,7 +193,7 @@ fn is_nearest(page: &Page, rect: Rect, at: (i32, i32)) -> bool {
     page.regions().iter().flatten().all(|r| aim::distance(at, r.rect) >= d)
 }
 
-fn explore(atlas: &Atlas, ways: &[Way], taps: &HashMap<Place, Tap>, order: &[Key; 4]) -> Plan {
+fn explore(atlas: &Atlas, ways: &[Way], taps: &HashMap<Place, Tap>, tapped: u64, order: &[Key; 4]) -> Plan {
     let mut best: Option<(i32, Key, bool)> = None;
     for w in ways {
         let Some(page) = atlas.page(w.place.page) else { continue };
@@ -214,19 +218,28 @@ fn explore(atlas: &Atlas, ways: &[Way], taps: &HashMap<Place, Tap>, order: &[Key
         let is_back = |key: Key| {
             region.is_none() && atlas.opener(w.place.page).is_some_and(|r| aim::points_at(Rect::xywh(tap.at.0, tap.at.1, 1, 1), key.direction(), centre(r)) && key.is_vertical())
         };
+        // A point just above the items of a row is on it all the same.
+        let slack = if page.is_row() { aim::CLOSE } else { 0 };
         let guess = region.map_or_else(|| region::guess(page, w.place.view), |r| Some((r, None)));
         for (rank, key) in order.iter().enumerate() {
             if page.views()[w.place.view].steps[key.index()].is_some() {
                 continue;
             }
             // While it is unknown where the highlight is, any key tells more.
-            let far = guess.map_or(0, |(r, _)| match aim::distance(tap.at, r) {
-                0 => 0,
-                d => d + detour(r, *key, tap.at),
+            let far = guess.map_or(0, |(r, came)| {
+                let r = Rect::new(r.x0, r.y0 - slack, r.x1, r.y1 + slack);
+                match aim::distance(tap.at, r) {
+                    // In a row, up and down more likely open something.
+                    0 if key.is_vertical() && came.is_some_and(|k| !k.is_vertical()) => ASIDE,
+                    0 => 0,
+                    d => d + detour(r, *key, tap.at),
+                }
             });
             // Going on the same way may leave the page.
             let is_ahead = guess.is_some_and(|(_, came)| came == Some(*key) && key.is_vertical());
-            let cost = w.depth * PER_KEY + far + rank as i32 + if is_ahead { 4 } else { 0 } + if is_back(*key) { AWAY } else { 0 };
+            // Where the highlight is on another page is no better known than here.
+            let elsewhere = if w.place.page != tapped && guess.is_none() { ELSEWHERE } else { 0 };
+            let cost = w.depth * PER_KEY + far + elsewhere + rank as i32 + if is_ahead { 4 } else { 0 } + if is_back(*key) { AWAY } else { 0 };
             if best.is_none_or(|b| cost < b.0) {
                 best = Some((cost, w.first.unwrap_or(*key), w.first.is_none()));
             }

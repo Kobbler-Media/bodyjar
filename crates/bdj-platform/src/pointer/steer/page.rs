@@ -214,6 +214,15 @@ impl Page {
         !self.views.iter().any(|v| v.steps.iter().any(moves))
     }
 
+    /// Whether arrows are known to move the highlight sideways only.
+    pub fn is_row(&self) -> bool {
+        let moves = |k: &Key| {
+            self.views.iter().any(|v| matches!(v.steps[k.index()], Some(Step::To(to, _)) if to.page == self.id))
+        };
+        let (up_or_down, sideways): (Vec<Key>, Vec<Key>) = ARROWS.iter().partition(|k| k.is_vertical());
+        sideways.iter().any(moves) && !up_or_down.iter().any(moves)
+    }
+
     /// Whether most views have something drawn in a tile.
     pub fn is_usual(&self, tile: u32) -> bool {
         let shown = (0..self.views.len()).filter(|v| has_edge(self.cell(*v, tile))).count();

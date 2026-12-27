@@ -66,11 +66,6 @@ impl Eye {
         &self.pixels
     }
 
-    pub fn row(&self, y: i32) -> &[i32] {
-        let at = (y * self.width) as usize;
-        &self.pixels[at..at + self.width as usize]
-    }
-
     /// Whether something is as small as an item rather than a whole page.
     pub fn is_item(&self, r: Rect) -> bool {
         r.width() * 2 < self.width && r.height() * 5 < self.height

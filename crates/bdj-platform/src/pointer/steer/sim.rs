@@ -35,6 +35,8 @@ pub enum Style {
     Grow,
     /// The bar keeps changing its brightness.
     Pulse,
+    /// A bar that lets the film through, which is all there is: the items are part of the film.
+    Film,
 }
 
 /// What moves without anyone pressing a key.
@@ -175,6 +177,7 @@ pub struct Sim {
     pub activated: Vec<usize>,
     pub keys: usize,
     pub cancel_at: Option<u64>,
+    pub late_at: Option<u64>,
     seed: u32,
 }
 
@@ -194,6 +197,7 @@ impl Sim {
             activated: Vec::new(),
             keys: 0,
             cancel_at: None,
+            late_at: None,
             seed: 1,
         };
         sim.paint();
@@ -290,6 +294,10 @@ impl Sim {
 impl Stage for Sim {
     fn now(&self) -> u64 {
         self.now
+    }
+
+    fn is_late(&self) -> bool {
+        self.late_at.is_some_and(|t| self.now >= t)
     }
 
     fn wait(&mut self, until: u64) -> Result<(), Cancelled> {
@@ -412,6 +420,8 @@ pub fn draw(layout: &Layout, shown: &Shown, now: u64, c: &mut Canvas) {
                 }
                 c.text(inner, i, plain);
             }
+            Style::Film if lit => c.fill(r, 0x90F0_F0F0),
+            Style::Film => {}
             Style::Marker => {
                 if lit {
                     c.text(Rect::xywh(r.x0 - 22, inner.y0, 16, inner.height()), 77, GOLD);

@@ -108,6 +108,10 @@ fn agreement(old: &Lines, new: &Lines, most: u32, d: i32) -> u32 {
 
 /// How far the content of `area` moved along the axis of `key`, if it scrolled.
 pub fn detect(before: &[i32], eye: &Eye, area: Rect, key: Key) -> Option<Shift> {
+    // That is the highlight itself, coming round at the other end.
+    if eye.shows_one_item() {
+        return None;
+    }
     let vertical = key.is_vertical();
     let width = eye.bounds().width();
     let old = Lines::read(before, width, area, vertical);

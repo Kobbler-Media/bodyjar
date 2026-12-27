@@ -32,7 +32,12 @@ Menus that only know the arrow keys are steered by looking at the picture. That 
 - A highlight that pulses can confuse it while the machine stalls, as a pause then looks like the end of a movement.
 - A menu of two items that never says which one is highlighted cannot be told apart. The tap is reported as unsure.
 - A page with a single item shows no arrow where its highlight is. It is found by the colour of the highlight, which has
-  to be learned on another page first. Until then a tap on it can end on the page behind.
+  to be learned on another page first. Until then a tap on it can end on the page behind. The first tap also waits to
+  see that an arrow moves nothing, which takes seconds on a slow device.
+- Where the items are part of the film, only their highlight can be seen. A tap on nothing there moves the highlight
+  about for a second or two before it is back where it was. A tap further than 12 pixels beside an item selects nothing.
+- When a page is closed for the first time by a tap on the bar below it, it is watched for 0.7 to 1.4 seconds whether the
+  bar stays.
 - The first tap on a page can take seconds on a slow device, because the page is learned with it. It takes longest where
   a list turns to its next page, slowly, when an arrow leaves the row.
 

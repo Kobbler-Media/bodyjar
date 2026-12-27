@@ -13,7 +13,7 @@ use super::eye::{Eye, TILE};
 /// How many pixels of a colour an item has at least when it is part of the highlight.
 const ENOUGH: usize = 24;
 /// How far a highlight may reach beyond the box of its item.
-const RIM: i32 = 8;
+pub const RIM: i32 = 8;
 
 #[derive(Default)]
 pub struct Glow {
@@ -34,13 +34,23 @@ impl Glow {
 
     /// The one thing on the plane that has such a colour.
     pub fn only(&self, eye: &Eye) -> Option<Rect> {
+        self.only_in(eye.pixels(), eye)
+    }
+
+    /// The two items a highlight left and came to, if nothing else had such a colour before and has now.
+    pub fn moved(&self, before: &[i32], eye: &Eye) -> Option<(Rect, Rect)> {
+        let (from, to) = (self.only_in(before, eye)?, self.only(eye)?);
+        from.intersect(to).is_empty().then_some((from, to))
+    }
+
+    fn only_in(&self, pixels: &[i32], eye: &Eye) -> Option<Rect> {
         if self.colours.is_empty() {
             return None;
         }
         let mut lit = HashSet::new();
-        for y in 0..eye.bounds().height() {
+        for (y, row) in (0..).zip(pixels.chunks(eye.bounds().width() as usize)) {
             let mut from = 0;
-            for run in eye.row(y).chunk_by(|a, b| a == b) {
+            for run in row.chunk_by(|a, b| a == b) {
                 let x = from;
                 from += run.len();
                 // Lines and the frame of a page may have the same colour.

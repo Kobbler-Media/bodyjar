@@ -19,6 +19,8 @@ const ALL_EDGES: i32 = 0b111 << 29;
 
 /// How often the machine's threads are looked at while waiting.
 const SLICE: Duration = Duration::from_millis(4);
+/// What it may take to put the highlight back where it was.
+const RETURN: Duration = Duration::from_millis(2500);
 /// How much slower time passes while the menu is still working on something.
 const DRAG: u32 = 4;
 
@@ -153,6 +155,10 @@ fn look(plane: &Plane, eye: &mut Eye, now: u64) {
 impl Stage for Menu<'_> {
     fn now(&self) -> u64 {
         self.time.as_millis() as u64
+    }
+
+    fn is_late(&self) -> bool {
+        Instant::now() + RETURN >= self.end
     }
 
     fn wait(&mut self, until: u64) -> Result<(), Cancelled> {

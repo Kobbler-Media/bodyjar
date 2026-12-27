@@ -11,6 +11,11 @@ pub trait Stage {
     /// Milliseconds on a clock that never goes back.
     fn now(&self) -> u64;
 
+    /// Whether there is only time left to put the highlight back.
+    fn is_late(&self) -> bool {
+        false
+    }
+
     /// Wait until something was painted or the time has come.
     fn wait(&mut self, until: u64) -> Result<(), Cancelled>;
 

@@ -15,9 +15,12 @@ mod fill;
 mod glow;
 mod key;
 mod kinds;
+#[cfg(test)]
+mod languages;
 mod leave;
 mod lone;
 mod motion;
+mod names;
 mod page;
 mod pace;
 mod plan;
@@ -73,6 +76,8 @@ const OPENS: u64 = 700;
 const TRIES: u32 = 4;
 /// Explorations in a row that may fail to get closer.
 const DETOURS: u32 = 5;
+/// The same where only the highlight is drawn, once all arrows around the point are known.
+const UNSEEN: u32 = 2;
 
 /// How many pages in a row may turn up without what was tapped.
 const LOST: u32 = 2;
@@ -135,6 +140,7 @@ impl Steering {
         let mut relearned = false;
         for _ in 0..TRIES {
             match self.attempt(stage, at)? {
+                Some(o) if stage.is_late() => return Ok(o),
                 // Perhaps because of a look that never was finished. That is worth one more try.
                 Some(o) if !matches!(o, Outcome::Selected(_)) && self.may_have_gaps() => {
                     self.slack = 3 * OPENS;
@@ -213,7 +219,7 @@ impl Steering {
         let mut pages = HashSet::from([origin.page]);
         let mut visits: HashMap<Place, u32> = HashMap::new();
         let outcome = loop {
-            if stage.now() >= begun + self.limit() {
+            if stage.is_late() || stage.now() >= begun + self.limit() {
                 break Outcome::TooSlow;
             }
             stage.show(&mut self.eye);
@@ -245,6 +251,7 @@ impl Steering {
                 Plan::Select(rect) if self.select(stage, here)? => return Ok(Some(Outcome::Selected(rect))),
                 Plan::Select(_) => continue,
                 Plan::Press(_, true) if here.page == origin.page && self.is_bare(here, at) => break self.nothing(here),
+                Plan::Press(_, true) if detours >= UNSEEN && self.is_unseen(here, at) => break self.nothing(here),
                 Plan::Press(key, explores) => (key, explores),
                 Plan::GiveUp => break self.nothing(here),
             };
@@ -330,6 +337,10 @@ impl Steering {
             stage.show(&mut self.eye);
         }
         Ok(!self.eye.changed().is_empty())
+    }
+
+    fn is_unseen(&self, here: Place, at: (i32, i32)) -> bool {
+        self.eye.shows_one_item() && self.atlas.page(here.page).is_some_and(|p| aim::is_encircled(p, at))
     }
 
     fn is_understood(&self, here: Place) -> bool {
@@ -542,8 +553,11 @@ impl Steering {
             }
             self.atlas.note_opening(here, to.page, &self.eye);
             let item = |p: Place| self.atlas.page(p.page)?.regions()[p.view].as_ref().map(|r| r.rect);
-            if let (true, Some(from), Some(to)) = (to.page == here.page, item(here), item(to)) {
-                self.glow.learn(&before, &self.eye, from, to);
+            let (from, came) = (item(here), item(to));
+            if let (true, Some(from), Some(came)) = (to.page == here.page, from, came) {
+                self.glow.learn(&before, &self.eye, from, came);
+            } else if to.page == here.page {
+                self.name_items(&before, (here, from), (to, came));
             }
         }
         // A page may fade in or slide in; if it really keeps moving, the next key will tell.
@@ -713,8 +727,10 @@ impl Steering {
 
     /// Press ENTER if the highlight is where it is thought to be.
     fn select(&mut self, stage: &mut dyn Stage, here: Place) -> Result<bool, Cancelled> {
-        // A key that seemed to do nothing may still be waiting, and ENTER would come after it.
-        while let Some(until) = self.ignored.map(|at| at + 2 * self.pace.patience()).filter(|t| stage.now() < *t) {
+        // A key that seemed to do nothing may still be waiting, and ENTER would come after it. Where
+        // there is one item only, it has nowhere to go.
+        let is_lone = self.atlas.page(here.page).is_some_and(|p| p.is_lone() && p.views()[here.view].given.is_some());
+        while let Some(until) = self.ignored.filter(|_| !is_lone).map(|at| at + 2 * self.pace.patience()).filter(|t| stage.now() < *t) {
             stage.wait(until)?;
             stage.show(&mut self.eye);
             if !self.atlas.shows(here, &self.eye) {

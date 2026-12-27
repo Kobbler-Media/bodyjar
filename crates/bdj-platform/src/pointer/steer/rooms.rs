@@ -41,6 +41,8 @@ pub struct Rooms {
     pub at: At,
     /// What ENTER was pressed on.
     pub chosen: Vec<At>,
+    /// How often an arrow led to another page.
+    turns: usize,
     style: Style,
     latency: u64,
     loads: u64,
@@ -78,7 +80,7 @@ fn items(at: At, room: Room) -> Vec<(Rect, usize)> {
 impl Rooms {
     pub fn new(style: Style, latency: u64, loads: u64) -> Rooms {
         let at = At { is_film: false, room: Room::Bar, item: 0, opener: 0, is_paused: false };
-        let mut new = Rooms { now: 1000, at, chosen: Vec::new(), style, latency, loads, due: Vec::new(), pixels: vec![0; (WIDTH * HEIGHT) as usize], painted: true };
+        let mut new = Rooms { now: 1000, at, chosen: Vec::new(), turns: 0, style, latency, loads, due: Vec::new(), pixels: vec![0; (WIDTH * HEIGHT) as usize], painted: true };
         new.paint();
         new
     }
@@ -94,7 +96,7 @@ impl Rooms {
     }
 
     pub fn rest(&mut self) {
-        let until = self.now + 700;
+        let until = self.due.last().map_or(0, |d| d.0).max(self.now) + 700;
         while self.now < until {
             let _ = self.wait(until);
         }
@@ -186,11 +188,17 @@ impl Rooms {
         let to = match key {
             Key::Popup if at.is_film && at.room == Room::Closed => At { room: Room::Bar, item: 0, ..at },
             Key::Popup if at.is_film => {
-                if at.room != Room::Bar {
-                    self.due.push((soon, At { room: Room::Bar, item: at.opener, ..at }));
-                    soon += BAR_STAYS;
+                let bar = At { room: Room::Bar, item: at.opener, ..at };
+                match at.room {
+                    // This page closes by itself, the others with all of the menu.
+                    Room::Settings => bar,
+                    Room::Bar => At { room: Room::Closed, ..at },
+                    _ => {
+                        self.due.push((soon, bar));
+                        soon += BAR_STAYS;
+                        At { room: Room::Closed, ..at }
+                    }
                 }
-                At { room: Room::Closed, ..at }
             }
             Key::Popup if at.room != Room::Bar => At { room: Room::Bar, item: at.opener, ..at },
             Key::Popup => at,
@@ -200,7 +208,11 @@ impl Rooms {
                 }
                 Rooms::enter(at)
             }
-            _ => Rooms::arrow(at, key),
+            _ => {
+                let to = Rooms::arrow(at, key);
+                self.turns += usize::from(to.room != at.room);
+                to
+            }
         };
         if to != at {
             let loads = if to.room != at.room && ![Room::Bar, Room::Closed].contains(&to.room) { self.loads } else { 0 };
@@ -283,6 +295,70 @@ mod tests {
             _ => Verdict::Wrong,
         };
         (verdict, outcome)
+    }
+
+    const STYLES: [Style; 3] = [Style::Colour, Style::Bar, Style::Frame];
+    const PACES: [(u64, u64); 5] = [(2, 0), (40, 60), (120, 300), (250, 600), (40, 650)];
+
+    enum Act {
+        Keys(&'static [Key]),
+        Tap(Room, usize),
+    }
+
+    fn play(acts: &[Act], start: impl Fn(&mut Rooms)) {
+        for style in STYLES {
+            for (latency, loads) in PACES {
+                let mut sim = Rooms::new(style, latency, loads);
+                let mut steering = Steering::new(WIDTH, HEIGHT);
+                start(&mut sim);
+                for (n, act) in acts.iter().enumerate() {
+                    match *act {
+                        Act::Keys(keys) => remote(&mut sim, &mut steering, keys),
+                        Act::Tap(room, item) => {
+                            let (from, began) = (sim.at, sim.now);
+                            // Up was of use on the page before.
+                            (0..20).for_each(|_| steering.pace.reacted(Key::Up, 5));
+                            sim.turns = 0;
+                            let r = sim.place(room, item);
+                            let at = (r.x0 + r.width() * 3 / 10, r.y0 - 4);
+                            let found = tap(&mut sim, &mut steering, Some((room, item)), at);
+                            let about = format!("{style:?} {latency} {loads}, {n}: {room:?} {item} from {from:?} to {:?}", sim.at);
+                            assert_eq!(found.0, Verdict::Hit, "{about} in {} ms: {:?}", sim.now - began, found.1);
+                            assert!(from.room != Room::Bar || sim.turns == 0, "{about}: {} pages on the way", sim.turns);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_item_lit_since_a_key_closed_its_page_opens_it_again() {
+        let acts = [
+            Act::Keys(&[Key::Right, Key::Right, Key::Enter]),
+            Act::Tap(Room::Scenes, MORE),
+            Act::Keys(&[Key::Down]),
+            Act::Tap(Room::Bar, 2),
+            Act::Keys(&[Key::Down, Key::Right]),
+            Act::Tap(Room::Bar, 2),
+        ];
+        play(&acts, |_| ());
+    }
+
+    #[test]
+    fn a_page_that_closes_alone_says_nothing_about_the_others() {
+        let acts = [
+            Act::Keys(&[Key::Popup]),
+            Act::Tap(Room::Bar, 1),
+            Act::Tap(Room::Bar, 2),
+            Act::Tap(Room::Bar, HOME),
+            Act::Keys(&[Key::Enter, Key::Popup]),
+            Act::Tap(Room::Bar, 2),
+            Act::Tap(Room::Bar, 1),
+            Act::Tap(Room::Bar, 2),
+            Act::Tap(Room::Bar, HOME),
+        ];
+        play(&acts, |sim| sim.at = At { is_film: true, room: Room::Closed, ..sim.at });
     }
 
     fn walk(seed: usize) -> (usize, usize, Vec<String>) {
