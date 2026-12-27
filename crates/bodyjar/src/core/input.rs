@@ -31,8 +31,9 @@ impl Core {
         if let Some((operation, from)) = key.operation(self.menu.visible && self.menu.popup_available) {
             self.check(operation, from)?;
         }
+        let (x, y) = self.pointed;
         Ok(self.menu_input(|hdmv| match key {
-            Key::POINTER_ACTIVATE => hdmv.key(bdj_hdmv::Key::Enter),
+            Key::POINTER_ACTIVATE => hdmv.activate_at(x, y),
             _ => key.for_menu().is_some_and(|key| hdmv.key(key)),
         }))
     }
@@ -44,6 +45,7 @@ impl Core {
         if self.kind == TitleKind::Bdj {
             return self.point_java(Kind::Move, x, y).is_some();
         }
+        self.pointed = (x, y);
         self.menu_input(|hdmv| hdmv.select_at(x, y))
     }
 

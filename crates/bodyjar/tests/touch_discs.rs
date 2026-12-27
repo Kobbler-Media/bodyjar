@@ -4,7 +4,7 @@ mod common;
 
 use std::time::Duration;
 
-use bodyjar::{Player, PointerKind, PointerStatus};
+use bodyjar::{Key, KeyAction, Player, PointerKind, PointerStatus};
 use common::{disc_image, Host};
 
 const NOTHING: &[&str] = &[];
@@ -123,4 +123,27 @@ fn a_menu_that_listens_to_the_mouse_is_clicked() {
     );
     visit.host.run(Duration::from_secs(2));
     assert!(is_open(&visit), "the setup page is not there");
+}
+
+#[test]
+#[ignore = "needs the built test discs"]
+fn a_click_beside_the_buttons_of_an_hdmv_menu_does_nothing() {
+    let mut host = Host::open(&disc_image("hdmv-pages"), Duration::from_millis(80));
+    host.player.play().expect("play");
+    host.run(Duration::from_secs(4));
+    let main: Vec<u16> = host.player.buttons().iter().map(|b| b.id).collect();
+    assert_eq!(main, [1, 2, 3, 4]);
+    host.take_events();
+    // As the C interface does it.
+    let mut click = |x: u32, y: u32| {
+        host.player.pointer_move(x, y);
+        let is_used = host.player.key(Key::POINTER_ACTIVATE, KeyAction::Click).expect("key");
+        host.run(Duration::from_millis(1500));
+        (is_used, host.player.buttons().iter().map(|b| b.id).collect::<Vec<_>>())
+    };
+    for (x, y) in [(755, 410), (420, 464), (1500, 900)] {
+        assert_eq!(click(x, y), (false, main.clone()), "{x},{y}");
+    }
+    let (is_used, setup) = click(420, 615);
+    assert!(is_used && setup != main, "{setup:?}");
 }
