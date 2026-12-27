@@ -53,7 +53,9 @@ cargo test --release -p bodyjar --test touch_real_disc -- --ignored --nocapture 
 ```
 
 The `bdj-player` test also needs libbluray with its headers, a C compiler and ffmpeg. Many expected numbers belong to
-that disc, so with another image some of these fail. `touch_real_disc` taps at random places of the menus and checks that the wrong item is never selected.
+that disc, so with another image some of these fail. `touch_real_disc` taps at random places of the menus and checks that the wrong item is never selected. Its
+`mixed` test presses random keys of a remote between taps on every item, over the main menu and the film, and counts
+hits, misses and wrong picks by what the disc did.
 
 ## Comparison with libbluray
 

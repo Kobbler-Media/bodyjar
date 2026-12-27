@@ -5,7 +5,7 @@ use crate::awt2d::geom::Rect;
 use super::boxes::{centre, gap};
 use super::eye::{Eye, TILE};
 use super::key::ARROWS;
-use super::page::Page;
+use super::page::{Page, Step};
 use super::region::Region;
 
 /// How far beside an item a tap still counts, in pixels.
@@ -107,10 +107,15 @@ fn has_edges(eye: &Eye, area: Rect) -> bool {
         .any(|y| (area.x0..area.x1).step_by(TILE as usize).any(|x| eye.edge_at(x, y)))
 }
 
-/// Whether every arrow from a view towards a point was tried, so that a nearer item would be known.
+/// Whether it is known which item every arrow from a view towards a point leads to, so that a nearer
+/// one would be known.
 pub fn is_surrounded(page: &Page, view: usize, rect: Rect, at: (i32, i32)) -> bool {
     ARROWS.iter().all(|k| {
-        page.views()[view].steps[k.index()].is_some() || !points_at(rect, k.direction(), at)
+        let is_known = match page.views()[view].steps[k.index()] {
+            Some(Step::To(to, _)) => page.lively || to.page != page.id || page.regions()[to.view].is_some(),
+            step => step.is_some(),
+        };
+        is_known || !points_at(rect, k.direction(), at)
     })
 }
 

@@ -166,7 +166,7 @@ impl Steering {
     /// item may have another text since then, and with it all that is known of the page is out of date.
     fn is_muddled(&mut self) -> bool {
         let Some(here) = self.atlas.find(&self.eye) else { return false };
-        self.atlas.page(here.page).is_some_and(|p| p.known() > 1 && p.views().len() > p.known() + 1)
+        self.atlas.page(here.page).is_some_and(|p| !p.lively && p.known() > 1 && p.views().len() > p.known() + 1)
     }
 
     /// When to give up. What a slow machine needs for a step it needs for every step.

@@ -132,6 +132,11 @@ highlight is, it puts the highlight back and presses nothing.
 The pages and what each arrow does there are remembered while the disc is open, so later taps go straight to their
 item. The time the menu takes to react is learned too. It decides how long to wait for the next change.
 
+The keys of a remote may come in between. They can open, close and leave pages unseen, so what the last tap expected is
+dropped then, and the picture alone tells where the highlight is. It counts as a known page only if nothing but the
+highlight differs. A page that is just similar is learned anew. The popup key closes a page only if the page it was
+opened from is still drawn behind it. If keys make the menu ask for another title, the tap ends.
+
 A swipe becomes arrow keys. A long press or a second finger opens the pop-up menu, and so does a swipe from the left
 edge, because discs have no key for going back. A tap ends early when newer input arrives, and gives
 up after eight seconds. The newer tap first waits for what the last key did, because the picture is out of date until

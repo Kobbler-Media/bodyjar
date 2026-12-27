@@ -31,6 +31,8 @@ Menus that only know the arrow keys are steered by looking at the picture. That 
 - An item that grows when highlighted and then overlaps its neighbours is sometimes not found by a tap.
 - A highlight that pulses can confuse it while the machine stalls, as a pause then looks like the end of a movement.
 - A menu of two items that never says which one is highlighted cannot be told apart. The tap is reported as unsure.
+- A page with a single item shows no arrow where its highlight is. It is found by the colour of the highlight, which has
+  to be learned on another page first. Until then a tap on it can end on the page behind.
 - The first tap on a page can take seconds on a slow device, because the page is learned with it. It takes longest where
   a list turns to its next page, slowly, when an arrow leaves the row.
 
