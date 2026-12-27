@@ -61,7 +61,10 @@ def build(disc):
         bdj.sign(disc, "00000")
     disc.simple_playlist("00000", disc.clip("00000", Recipe(12)), chapters=(0, 2, 6))
     disc.simple_playlist("00001", disc.clip("00001", Recipe(3, "smptehdbars")))
-    titles = ["00000"] * (3 if folder == "titles" else 1)
+    titles = ["00000"]
     disc.bdjo("00000", applications)
+    if folder == "titles":
+        titles = ["00000", "00001", "00000"]
+        disc.bdjo("00001", applications, menu_call_masked=True)
     disc.identity()
     bdj.navigate(disc, *titles)

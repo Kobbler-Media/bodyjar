@@ -34,9 +34,9 @@ class Application:
 
 
 def bdjo(applications, playlists=None, autostart_playlist=False, jars=("00000",), font=None,
-         key_interest=0, version=b"0200"):
+         key_interest=0, menu_call_masked=False, version=b"0200"):
     """`playlists=None` leaves every playlist accessible."""
-    terminal = (font or "*****").encode() + struct.pack(">BI", 1 << 4, 0)
+    terminal = (font or "*****").encode() + struct.pack(">BI", 1 << 4 | menu_call_masked << 3, 0)
     cache = struct.pack(">BB", len(jars), 0)
     cache += b"".join(struct.pack(">B5s3s3x", 1, jar.encode(), b"*.*") for jar in jars)
     names = playlists or []

@@ -878,6 +878,7 @@ covers = [
     "TitleContext",
     "ServiceContext",
     "top menu title",
+    "menu call mask of a title",
     "registers kept across titles",
     "xlet teardown and restart",
 ]
