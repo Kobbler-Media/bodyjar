@@ -222,12 +222,26 @@ fn the_bar_below_an_open_page_still_works() {
 }
 
 #[test]
+fn items_that_are_part_of_the_film_are_found() {
+    for language in 0..6 {
+        let mut sim = Nested::after_languages();
+        let mut steering = Steering::new(WIDTH, HEIGHT);
+        let nowhere = steering.tap(&mut sim, (900, 60));
+        assert!(!matches!(nowhere, Ok(Outcome::Selected(_))) && sim.chosen.is_empty(), "{nowhere:?}");
+        let at = middle(sim.language(language));
+        let outcome = steering.tap(&mut sim, at);
+        assert_eq!(std::mem::take(&mut sim.chosen), [Chosen::Language(language)], "{outcome:?}");
+    }
+}
+
+#[test]
 fn an_open_page_is_left_for_the_bar_and_not_for_what_was_before_it() {
     let mut sim = Nested::after_languages();
     let mut steering = Steering::new(WIDTH, HEIGHT);
     let at = middle(sim.language(0));
     assert!(matches!(steering.tap(&mut sim, at), Ok(Outcome::Selected(_))));
     sim.rest();
+    sim.chosen.clear();
     for bar in [1, 1, 2, 2, 3, 0, 0] {
         let began = sim.now;
         let at = middle(sim.bar_item(bar));

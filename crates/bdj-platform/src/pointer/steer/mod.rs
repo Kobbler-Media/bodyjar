@@ -163,7 +163,7 @@ impl Steering {
             if self.eye.is_drawn(self.eye.bounds()) {
                 self.settle(stage)?;
             }
-            if !self.eye.is_drawn(around) {
+            if !self.eye.is_drawn(around) && !self.eye.shows_one_item() {
                 return Ok(Some(Outcome::Nothing));
             }
         }

@@ -10,6 +10,7 @@ const LOADS: u64 = 300;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Chosen {
+    Language(usize),
     Opened(usize),
     Item(usize, usize),
 }
@@ -157,7 +158,10 @@ impl Nested {
         if let Some(language) = at.language {
             match key {
                 Key::Popup => {}
-                Key::Enter => self.due.push((soon, At { language: None, ..at })),
+                Key::Enter => {
+                    self.chosen.push(Chosen::Language(language));
+                    self.due.push((soon, At { language: None, ..at }));
+                }
                 _ => self.due.push((soon, At { language: Some(self.languages.step(language, key)), ..at })),
             }
             return;

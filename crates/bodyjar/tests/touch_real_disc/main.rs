@@ -6,6 +6,7 @@
 mod disc_image;
 mod again;
 mod hurry;
+mod language;
 #[path = "../common/screen.rs"]
 mod screen;
 mod scenes;

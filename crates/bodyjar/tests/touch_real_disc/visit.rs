@@ -116,11 +116,17 @@ pub fn tapped_menu() -> Visit {
     menu_after(|visit| assert!(matches!(visit.tap(745, 508), PointerStatus::Selected(_))))
 }
 
-fn menu_after(choose_english: impl FnOnce(&mut Visit)) -> Visit {
+/// The disc has just started, and asks for a language.
+pub fn language_page() -> Visit {
     let mut visit = Visit { host: Host::open(), begun: Instant::now() };
     visit.host.player.play().expect("play");
     visit.settle(Duration::from_secs(2));
     visit.save("language");
+    visit
+}
+
+fn menu_after(choose_english: impl FnOnce(&mut Visit)) -> Visit {
+    let mut visit = language_page();
     choose_english(&mut visit);
     let deadline = Instant::now() + Duration::from_secs(60);
     while visit.is_painted() {

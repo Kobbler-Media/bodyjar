@@ -2,12 +2,17 @@
 
 use crate::awt2d::geom::Rect;
 
+use super::boxes::{group, tile_rect};
+
 /// The tile size in pixels: fine enough to keep two list rows apart.
 pub const TILE: i32 = 4;
 
 /// The luminance or alpha step between two pixels that counts as an edge of something drawn,
 /// rather than of a background texture.
 pub const CONTRAST: i32 = 48;
+
+/// Letters and words of one item are this close to each other at least.
+const APART: i32 = 16;
 
 /// What one tile shows: a hash of its pixels, whose lowest bit tells whether it holds an edge.
 pub type Cell = u32;
@@ -155,6 +160,16 @@ impl Eye {
             let at = (y * self.width) as usize;
             self.pixels[at + a.x0 as usize..at + a.x1 as usize].iter().any(|p| (*p as u32) >> 24 != 0)
         })
+    }
+
+    /// Whether nothing but one thing of an item's size is drawn. That may be the highlight of a menu
+    /// that is part of the film otherwise.
+    pub fn shows_one_item(&self) -> bool {
+        let tiles = (0..self.cells.len() as u32).filter(|t| self.is_drawn(tile_rect(*t, self.cols))).collect();
+        match group(tiles, self.cols, (APART, APART)).as_slice() {
+            [one] => one.rect.width() * 2 < self.width && one.rect.height() * 5 < self.height,
+            _ => false,
+        }
     }
 
     pub fn tile_at(&self, x: i32, y: i32) -> Option<u32> {
