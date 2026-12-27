@@ -213,6 +213,7 @@ impl Steering {
                 }
                 Plan::Select(rect) if self.select(stage, here)? => return Ok(Some(Outcome::Selected(rect))),
                 Plan::Select(_) => continue,
+                Plan::Press(_, true) if self.is_bare(here, at) => break self.nothing(here),
                 Plan::Press(key, explores) => (key, explores),
                 Plan::GiveUp => break self.nothing(here),
             };
@@ -289,6 +290,10 @@ impl Steering {
 
     fn is_understood(&self, here: Place) -> bool {
         self.atlas.page(here.page).is_some_and(|p| p.known() > 1 || p.views()[here.view].given.is_some())
+    }
+
+    fn is_bare(&self, here: Place, at: (i32, i32)) -> bool {
+        self.atlas.page(here.page).is_some_and(|p| aim::is_bare(&self.eye, p, at))
     }
 
     fn nothing(&self, here: Place) -> Outcome {

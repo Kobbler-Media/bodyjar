@@ -29,6 +29,8 @@ pub struct Nested {
     pub now: u64,
     pub at: At,
     pub chosen: Vec<Chosen>,
+    /// How many keys were pressed.
+    pub keys: usize,
     /// Whether the popup key closes a page.
     pub closes: bool,
     /// Whether UP opens a page without a sign that it will.
@@ -58,6 +60,7 @@ impl Nested {
             now: 1000,
             at: At { language: None, bar: 0, page: None, is_open: false },
             chosen: Vec::new(),
+            keys: 0,
             closes,
             silent: false,
             is_slight: false,
@@ -229,6 +232,7 @@ impl Stage for Nested {
             return Ok(false);
         }
         self.now += 1;
+        self.keys += 1;
         self.key(key);
         Ok(true)
     }

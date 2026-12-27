@@ -188,7 +188,7 @@ fn what_explains_an_item_is_not_the_item() {
         let layout = Layout { explains: true, wraps: true, ..Layout::grid(3, 8, (200, 24), (80, 6), style) };
         let mut sim = Sim::new(layout, 0);
         let mut steering = Steering::new(WIDTH, HEIGHT);
-        for item in [0, 7, 0, 23, 2, 0] {
+        for item in [0, 7, 0, 14, 2, 0] {
             let at = middle(sim.layout.items[item].rect);
             let outcome = steering.tap(&mut sim, at);
             assert_eq!(std::mem::take(&mut sim.activated), [item], "{style:?}: {outcome:?}");
@@ -332,10 +332,13 @@ fn a_tap_beside_everything_leaves_the_page_open() {
     steering.tap(&mut sim, second).expect("not cancelled");
     sim.rest();
     let at = sim.at;
-    for point in [(700, 200), (640, 120), (900, 300)] {
+    sim.keys = 0;
+    for (point, most) in [((700, 200), 8), ((640, 120), 13), ((900, 300), 8)] {
         assert_eq!(steering.tap(&mut sim, point), Ok(Outcome::Nothing), "{point:?}");
         sim.rest();
         assert_eq!(sim.at, at, "{point:?}");
+        let keys = std::mem::take(&mut sim.keys);
+        assert!(keys <= most, "{point:?}: {keys} keys");
     }
 }
 

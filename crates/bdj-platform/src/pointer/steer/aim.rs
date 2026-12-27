@@ -114,6 +114,14 @@ pub fn is_surrounded(page: &Page, view: usize, rect: Rect, at: (i32, i32)) -> bo
     })
 }
 
+/// Whether a point is further from anything drawn than any part of an item of this page is.
+pub fn is_bare(eye: &Eye, page: &Page, (x, y): (i32, i32)) -> bool {
+    let is_far = |x: i32, y: i32| !has_edges(eye, Rect::new(x - REACH, y - REACH, x + REACH, y + REACH));
+    let items: Vec<Rect> = page.regions().iter().flatten().filter(|r| !r.tiles.is_empty()).map(|r| r.rect).collect();
+    let is_full = |r: &Rect| (r.x0..r.x1).step_by(REACH as usize).all(|x| !is_far(x, centre(*r).1));
+    items.len() > 1 && is_far(x, y) && items.iter().all(is_full)
+}
+
 pub fn points_at(rect: Rect, (kx, ky): (i32, i32), (x, y): (i32, i32)) -> bool {
     (kx > 0 && x >= rect.x1)
         || (kx < 0 && x < rect.x0)
