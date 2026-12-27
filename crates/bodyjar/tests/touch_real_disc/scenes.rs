@@ -22,10 +22,7 @@ const STARTS: [&[Key]; 6] = [
 
 /// Opens the page anew and highlights something on it.
 fn begin(tour: &mut Tour, keys: &[Key]) {
-    if tour.page() != Page::Bar {
-        tour.visit.host.player.key(Key::POPUP, KeyAction::Click).expect("key");
-        tour.rest();
-    }
+    tour.close();
     tour.tap_on(Item::Open(Page::Scenes));
     for key in keys {
         tour.visit.host.player.key(*key, KeyAction::Click).expect("key");

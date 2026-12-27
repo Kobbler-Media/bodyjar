@@ -4,6 +4,8 @@
 
 #[path = "../../../../tests/disc_image.rs"]
 mod disc_image;
+mod again;
+mod hurry;
 #[path = "../common/screen.rs"]
 mod screen;
 mod scenes;

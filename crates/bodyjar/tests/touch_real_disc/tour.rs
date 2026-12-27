@@ -65,7 +65,7 @@ fn subtitle_at(n: u32) -> (u32, u32) {
     }
 }
 
-fn place(item: Item) -> (u32, u32) {
+pub fn place(item: Item) -> (u32, u32) {
     match item {
         Item::Play => (381, BAR_Y),
         Item::Open(Page::Settings) => (745, BAR_Y),
@@ -112,6 +112,14 @@ impl Tour {
         let picture = self.visit.host.screen.picture();
         let white = |x: u32, y: u32| picture[((y * WIDTH + x) * 4) as usize..][..3].iter().all(|c| *c > 190);
         (y - 14..y + 14).flat_map(|y| (left..left + 24).map(move |x| (x, y))).filter(|(x, y)| white(*x, *y)).count() > 40
+    }
+
+    /// Leaves whatever page is open.
+    pub fn close(&mut self) {
+        if self.page() != Page::Bar {
+            self.visit.host.player.key(Key::POPUP, KeyAction::Click).expect("key");
+            self.rest();
+        }
     }
 
     pub fn rest(&mut self) {
