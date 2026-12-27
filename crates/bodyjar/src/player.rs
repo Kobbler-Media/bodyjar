@@ -236,8 +236,9 @@ impl Player {
         self.core().expect_positions();
     }
 
-    /// Tells the player that the user paused, so that a picture standing still
-    /// is not taken for the last one.
+    /// Tells the disc that playback paused or goes on, also after `Event::Pause`.
+    /// A picture standing still is then not taken for the last one, and a
+    /// BD-J menu can show what is true.
     pub fn set_paused(&self, paused: bool) {
         self.core().set_paused(paused);
     }

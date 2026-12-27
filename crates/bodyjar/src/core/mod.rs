@@ -35,6 +35,9 @@ use crate::uo::{Restriction, UserOperations};
 
 pub(crate) use read::Step;
 
+/// 90000 is normal speed, as in libbluray.
+const NORMAL_RATE: i32 = 90_000;
+
 /// Time registers change with every packet; discs need not hear of each one.
 const TIME_STEP: u32 = 45_000 / 50;
 
@@ -316,7 +319,9 @@ impl Core {
     }
 
     pub fn set_paused(&mut self, paused: bool) {
-        self.clock.paused = paused;
+        if std::mem::replace(&mut self.clock.paused, paused) != paused {
+            self.tell_java(BdjEvent::Rate, if paused { 0 } else { NORMAL_RATE });
+        }
     }
 
     /// Shows the rest of the epoch on screen, then turns to the next one.

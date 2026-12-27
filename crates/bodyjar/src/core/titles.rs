@@ -253,7 +253,7 @@ impl Core {
         }
         self.title_operations = UserOperations::default();
         self.set_video_window(VideoWindow::default());
-        self.tell(Event::Pause(false));
+        self.pause(false);
         self.tell(Event::KeyInterest(0));
     }
 

@@ -96,10 +96,14 @@ impl Core {
         if mode == RATE_START {
             self.prepared = false;
         }
-        let paused = rate < SLOWEST_PLAY;
-        self.set_paused(paused);
-        self.tell(Event::Pause(paused));
+        self.pause(rate < SLOWEST_PLAY);
         true
+    }
+
+    /// The disc pauses or goes on.
+    pub(super) fn pause(&mut self, paused: bool) {
+        self.clock.paused = paused;
+        self.tell(Event::Pause(paused));
     }
 
     pub fn java_show_video(&mut self, source: [f32; 4], destination: [f32; 4]) {

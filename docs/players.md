@@ -11,9 +11,11 @@ to read, as in a still picture or before a Java program starts a film, wait a li
 reading also moves menus on. `Player::tick` does so without reading.
 
 **Report the time.** Call `Player::set_position` (`bd_set_scr`) with the timestamp on screen, unchanged from the stream, a
-few times a second and also while paused. Menus, subtitles and marks follow it. Call `Player::set_paused`
-(`bd_set_rate`) when the user pauses. From Rust, call `expect_positions` before the first picture, so that nothing
-runs ahead of a slow start.
+few times a second and also while paused. Menus, subtitles and marks follow it. From Rust, call `expect_positions`
+before the first picture, so that nothing runs ahead of a slow start.
+
+**Report pauses.** Call `Player::set_paused` (`bd_set_rate`) when playback pauses or goes on, whoever asked: a BD-J
+menu shows which. Keep taking events while paused (`next_event`, `bd_get_event`), as the disc may go on by itself.
 
 **Follow the events.** These matter most:
 
@@ -22,7 +24,7 @@ runs ahead of a slow start.
 | `PlaylistStop`, `Seek` | Drop what is buffered |
 | `Timestamps`, `Discontinuity` | The timestamps start over. Flush the demuxer and decoders if `reset` is set |
 | `StillTime` | Hold the last picture. After the given seconds call `skip_still`; with 0 the disc goes on by itself |
-| `Pause` | The disc pauses or continues playback |
+| `Pause` | The disc pauses or continues playback: do so, and report it like a pause of the user's |
 | `AudioStream`, `SubtitleStream` | Switch to this stream |
 | `SoundEffect` | Play the disc's sound with this number |
 | `Menu` | A menu is on screen or gone. Send the arrow keys to the disc while there is one |
