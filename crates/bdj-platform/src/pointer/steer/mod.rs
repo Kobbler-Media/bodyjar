@@ -214,7 +214,7 @@ impl Steering {
                 }
                 Plan::Select(rect) if self.select(stage, here)? => return Ok(Some(Outcome::Selected(rect))),
                 Plan::Select(_) => continue,
-                Plan::Press(_, true) if self.is_bare(here, at) => break self.nothing(here),
+                Plan::Press(_, true) if here.page == origin.page && self.is_bare(here, at) => break self.nothing(here),
                 Plan::Press(key, explores) => (key, explores),
                 Plan::GiveUp => break self.nothing(here),
             };

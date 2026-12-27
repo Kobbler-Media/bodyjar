@@ -425,6 +425,20 @@ fn the_bar_works_after_pages_that_came_from_tabs_or_arrows() {
     }
 }
 
+#[test]
+fn an_arrow_that_leaves_the_page_does_not_end_the_search_there() {
+    use slides::At::{Bar, Tab};
+    let mut sim = Slides::new(Bar(0), 300);
+    let mut steering = Steering::new(WIDTH, HEIGHT);
+    for item in [Bar(1), Bar(3), Bar(2), Tab(2)] {
+        (0..20).for_each(|_| steering.pace.reacted(Key::Down, 5));
+        let at = middle(sim.place(item));
+        let outcome = steering.tap(&mut sim, at);
+        assert_eq!(std::mem::take(&mut sim.chosen), [item], "{outcome:?}");
+        sim.rest();
+    }
+}
+
 const SCENE_TAPS: usize = 4;
 /// Ways to the first, second and last five scenes, and onto a tab.
 const REOPENED: [&[Key]; 5] = [
