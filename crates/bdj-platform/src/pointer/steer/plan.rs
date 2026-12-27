@@ -193,6 +193,10 @@ fn explore(atlas: &Atlas, ways: &[Way], taps: &HashMap<Place, Tap>, order: &[Key
             continue;
         };
         let region = page.regions()[w.place.view].as_ref().map(|r| r.rect);
+        // It is not known where the highlight is, but that way it may leave the page.
+        let is_back = |key: Key| {
+            region.is_none() && atlas.opener(w.place.page).is_some_and(|r| aim::points_at(Rect::xywh(tap.at.0, tap.at.1, 1, 1), key.direction(), centre(r)) && key.is_vertical())
+        };
         let guess = region.map_or_else(|| region::guess(page, w.place.view), |r| Some((r, None)));
         for (rank, key) in order.iter().enumerate() {
             if page.views()[w.place.view].steps[key.index()].is_some() {
@@ -205,7 +209,7 @@ fn explore(atlas: &Atlas, ways: &[Way], taps: &HashMap<Place, Tap>, order: &[Key
             });
             // Going on the same way may leave the page.
             let is_ahead = guess.is_some_and(|(_, came)| came == Some(*key) && key.is_vertical());
-            let cost = w.depth * PER_KEY + far + rank as i32 + if is_ahead { 4 } else { 0 };
+            let cost = w.depth * PER_KEY + far + rank as i32 + if is_ahead { 4 } else { 0 } + if is_back(*key) { AWAY } else { 0 };
             if best.is_none_or(|b| cost < b.0) {
                 best = Some((cost, w.first.unwrap_or(*key), w.first.is_none()));
             }

@@ -439,6 +439,25 @@ fn an_arrow_that_leaves_the_page_does_not_end_the_search_there() {
     }
 }
 
+#[test]
+fn a_page_is_not_explored_towards_the_bar_it_came_from() {
+    use slides::At::{Bar, Scene, Tab};
+    for item in [Scene(0), Scene(1), Scene(3), Tab(0), Tab(2)] {
+        let mut sim = Slides::new(Bar(0), 300);
+        let mut steering = Steering::new(WIDTH, HEIGHT);
+        for item in [Bar(1), Bar(3), Bar(2), item] {
+            // Another page came before, where this arrow was of use.
+            (0..20).for_each(|_| steering.pace.reacted(Key::Down, 5));
+            sim.closed = 0;
+            let at = middle(sim.place(item));
+            let outcome = steering.tap(&mut sim, at);
+            assert_eq!(std::mem::take(&mut sim.chosen), [item], "{outcome:?}");
+            sim.rest();
+        }
+        assert_eq!(sim.closed, 0, "{item:?}");
+    }
+}
+
 const SCENE_TAPS: usize = 4;
 /// Ways to the first, second and last five scenes, and onto a tab.
 const REOPENED: [&[Key]; 5] = [

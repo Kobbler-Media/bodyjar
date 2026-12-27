@@ -97,6 +97,12 @@ impl Atlas {
         std::iter::successors(self.openers.get(&page), |p| self.openers.get(&p.page)).copied()
     }
 
+    /// Where the item is that a page was opened with.
+    pub fn opener(&self, page: u64) -> Option<Rect> {
+        let item = self.openers.get(&page)?;
+        self.page(item.page)?.regions()[item.view].as_ref().map(|r| r.rect)
+    }
+
     /// The item with which it all began, on a page that was not opened from another.
     pub fn root(&self, page: u64) -> Option<Place> {
         self.behind(page).last().filter(|p| self.page(p.page).is_some())

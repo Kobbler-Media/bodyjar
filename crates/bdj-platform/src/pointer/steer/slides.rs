@@ -26,6 +26,8 @@ pub struct Slides {
     pub now: u64,
     pub at: At,
     pub chosen: Vec<At>,
+    /// How often an arrow closed the page.
+    pub closed: usize,
     /// The scenes that are shown.
     pub shown: usize,
     takes: u64,
@@ -45,6 +47,7 @@ impl Slides {
             now: 1000,
             at,
             chosen: Vec::new(),
+            closed: 0,
             shown,
             takes,
             slide: None,
@@ -138,6 +141,7 @@ impl Slides {
         if key == Key::Enter {
             self.chosen.push(self.at);
         }
+        self.closed += usize::from(key == Key::Down && matches!(self.at, At::Scene(_)));
         match (self.at, key) {
             (At::Bar(2), Key::Enter | Key::Up) => (self.at, self.shown) = (At::Scene(0), 0),
             (At::Bar(n), Key::Left | Key::Right) => self.at = At::Bar((n + if key == Key::Left { 3 } else { 1 }) % 4),
