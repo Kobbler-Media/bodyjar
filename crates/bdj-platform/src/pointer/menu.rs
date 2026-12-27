@@ -1,5 +1,6 @@
 //! The running menu, as steering sees it.
 
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -76,6 +77,9 @@ pub struct Menu<'a> {
     // The keys the menu had when nobody but us was pressing any.
     keys: u64,
     threads: Option<Threads>,
+    // Keys that make the menu ask for another title are not followed by more.
+    asked: Arc<AtomicU64>,
+    asked_before: u64,
     // Being held up does not count: however long a slice takes, only a slice has passed.
     time: Duration,
     counted: Instant,
@@ -93,9 +97,23 @@ impl<'a> Menu<'a> {
         is_current: &'a dyn Fn() -> bool,
         end: Instant,
     ) -> Menu<'a> {
-        let mut threads = None;
-        host.with(&mut |machine, _| threads = Some(Threads::of(machine)));
-        Menu { host, plane: Arc::clone(plane), keys: plane.watch().keys(), threads, time: epoch, counted: Instant::now(), is_current, end }
+        let (mut threads, mut asked) = (None, Arc::default());
+        host.with(&mut |machine, session| {
+            threads = Some(Threads::of(machine));
+            asked = session.titles_asked();
+        });
+        Menu {
+            host,
+            plane: Arc::clone(plane),
+            keys: plane.watch().keys(),
+            threads,
+            asked_before: asked.load(Ordering::Relaxed),
+            asked,
+            time: epoch,
+            counted: Instant::now(),
+            is_current,
+            end,
+        }
     }
 
     pub fn is_over(&self) -> bool {
@@ -111,8 +129,9 @@ impl<'a> Menu<'a> {
     }
 
     fn check(&self) -> Result<(), Cancelled> {
-        let undisturbed = !self.is_over() && (self.is_current)() && self.plane.watch().keys() == self.keys;
-        undisturbed.then_some(()).ok_or(Cancelled)
+        let is_same_title = self.asked.load(Ordering::Relaxed) == self.asked_before;
+        let undisturbed = (self.is_current)() && self.plane.watch().keys() == self.keys;
+        (is_same_title && undisturbed && !self.is_over()).then_some(()).ok_or(Cancelled)
     }
 }
 

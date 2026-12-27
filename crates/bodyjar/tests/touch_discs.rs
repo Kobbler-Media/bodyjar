@@ -127,6 +127,21 @@ fn a_menu_that_listens_to_the_mouse_is_clicked() {
 
 #[test]
 #[ignore = "needs the built test discs"]
+fn a_tap_whose_keys_change_the_title_stops() {
+    let mut visit = Visit::new("bdj-titles", Duration::from_secs(3));
+    for at in [(300, 300), (960, 540), (150, 120), (150, 120)] {
+        visit.printed();
+        let status = visit.send(PointerKind::Tap, at);
+        assert!(!is_selected(status), "{at:?}");
+        visit.host.run(Duration::from_secs(2));
+        let printed = visit.printed();
+        let changes = printed.iter().filter(|l| l.starts_with("go")).count();
+        assert!(changes <= 1, "{at:?}: {printed:?}");
+    }
+}
+
+#[test]
+#[ignore = "needs the built test discs"]
 fn a_click_beside_the_buttons_of_an_hdmv_menu_does_nothing() {
     let mut host = Host::open(&disc_image("hdmv-pages"), Duration::from_millis(80));
     host.player.play().expect("play");

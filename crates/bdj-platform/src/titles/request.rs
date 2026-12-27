@@ -1,7 +1,8 @@
 //! The title requests apps and the host queue for the manager.
 
 use std::collections::VecDeque;
-use std::sync::MutexGuard;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, MutexGuard};
 
 use crate::session::Session;
 
@@ -28,6 +29,7 @@ pub struct TitleRequests {
     title_count: Option<i32>,
     queue: VecDeque<TitleRequest>,
     superseded: usize,
+    asked: Arc<AtomicU64>,
 }
 
 impl Session {
@@ -64,7 +66,13 @@ impl Session {
             requests.superseded += 1;
         }
         requests.queue.push_back(TitleRequest::Start { title, restart });
+        requests.asked.fetch_add(1, Ordering::Relaxed);
         true
+    }
+
+    /// How many titles were asked for so far.
+    pub(crate) fn titles_asked(&self) -> Arc<AtomicU64> {
+        Arc::clone(&self.title_requests().asked)
     }
 
     pub fn request_title_stop(&self, destroy: bool) {
