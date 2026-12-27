@@ -9,6 +9,7 @@ mod again;
 mod hurry;
 mod language;
 mod mixed;
+mod orders;
 #[path = "../common/screen.rs"]
 mod screen;
 mod scenes;

@@ -9,7 +9,8 @@ use std::time::{Duration, Instant};
 use bodyjar::{Event, Key, KeyAction, PointerStatus};
 
 use super::tour::{place, Item, Page, Rng, Tour, FILM, MENU};
-use super::visit::{menu, tapped_menu};
+use super::language::{tap_nowhere, NOWHERE};
+use super::visit::{menu, menu_after, tapped_menu, REAL_TIME};
 
 const SEEDS: u32 = 32;
 const STEPS: u32 = 24;
@@ -17,8 +18,10 @@ const AT_ONCE: u32 = 6;
 /// Of a hundred taps on items. A wrong pick is worse than a miss, as the keys of the remote are left.
 const MISSES: u32 = 10;
 const WRONG: u32 = 1;
-/// About as fast as a film plays: its menu goes away by the time of the film.
-const FILM_PACE: Duration = Duration::from_millis(18);
+const QUICK: Duration = Duration::from_millis(1);
+/// How long a rest between reads of the menu is, and how many reads there are at once: as fast as it
+/// goes, as a player plays it, and as one does that fills its buffers now and then.
+const PACES: [(Duration, u32); 3] = [(QUICK, 1), (REAL_TIME, 1), (REAL_TIME, 40)];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Verdict {
@@ -63,6 +66,8 @@ struct Walk {
     /// The scenes pages, found with keys only.
     scenes: Vec<Vec<u8>>,
     subtitle: Option<u32>,
+    pace: (Duration, u32),
+    languages: Count,
     menu: Count,
     film: Count,
     report: Vec<String>,
@@ -77,7 +82,27 @@ struct Seen {
 
 impl Walk {
     fn new(seed: u32) -> Walk {
-        let visit = if seed.is_multiple_of(2) { menu() } else { tapped_menu() };
+        let pace = PACES[seed as usize / 2 % PACES.len()];
+        let (mut languages, mut report) = (Count::default(), Vec::new());
+        let visit = match seed % 4 {
+            0 | 2 => menu(),
+            1 => tapped_menu(),
+            _ => menu_after(|visit| {
+                (visit.host.rests, visit.host.burst) = pace;
+                for n in 0..3 {
+                    languages.taps += 1;
+                    match tap_nowhere(visit, NOWHERE[(seed as usize / 4 + n * 2) % NOWHERE.len()]) {
+                        Ok(took) => languages.took.push(took),
+                        Err(e) => {
+                            languages.wrong += 1;
+                            report.push(e);
+                        }
+                    }
+                }
+                assert!(matches!(visit.tap(745, 508), PointerStatus::Selected(_)));
+                (visit.host.rests, visit.host.burst) = PACES[0];
+            }),
+        };
         let mut walk = Walk {
             tour: Tour::new(visit, Default::default()),
             rng: Rng::new(seed * 7919 + 1),
@@ -85,9 +110,11 @@ impl Walk {
             playing: MENU,
             scenes: Vec::new(),
             subtitle: None,
+            pace,
+            languages,
             menu: Count::default(),
             film: Count::default(),
-            report: Vec::new(),
+            report,
         };
         for key in [Key::RIGHT, Key::RIGHT, Key::ENTER] {
             walk.key(key);
@@ -114,7 +141,11 @@ impl Walk {
         while last.elapsed() < Duration::from_millis(700) || ![FILM, MENU].contains(&self.playing) {
             assert!(Instant::now() < until, "{} plays on", self.playing);
             let host = &mut self.tour.visit.host;
-            host.rests = if self.playing == FILM { FILM_PACE } else { Duration::from_millis(1) };
+            (host.rests, host.burst) = match self.playing {
+                FILM => (REAL_TIME, self.pace.1),
+                MENU => self.pace,
+                _ => PACES[0],
+            };
             host.run(Duration::from_millis(40));
             let events = host.take_events();
             for event in &events {
@@ -146,7 +177,7 @@ impl Walk {
         if self.rng.below(12) == 0 {
             return Item::Nothing;
         }
-        if seen.page == Page::Bar || self.rng.below(4) == 0 {
+        if seen.page == Page::Bar || self.rng.below(3) == 0 {
             if !is_film && self.prefers_film && self.rng.below(2) == 0 {
                 return Item::Play;
             }
@@ -291,36 +322,37 @@ fn over_film(item: Item) -> (u32, u32) {
     }
 }
 
-fn walk(seed: u32) -> (Count, Count, Vec<String>) {
+fn walk(seed: u32) -> ([Count; 3], Vec<String>) {
     let mut walk = Walk::new(seed);
     for _ in 0..STEPS {
         walk.step();
         walk.check_subtitle();
     }
-    (walk.menu, walk.film, walk.report)
+    ([walk.languages, walk.menu, walk.film], walk.report)
 }
 
 #[test]
 #[ignore = "needs a real disc in BODYJAR_DISC_ISO; takes minutes"]
 fn taps_work_between_the_keys_of_a_remote() {
     let next = AtomicU32::new(0);
-    let (mut menu, mut film) = (Count::default(), Count::default());
+    let mut counts: [Count; 3] = Default::default();
     std::thread::scope(|scope| {
         let work = || {
             let seeds = std::iter::repeat_with(|| next.fetch_add(1, Ordering::Relaxed)).take_while(|n| *n < SEEDS);
             seeds.map(|seed| (seed, walk(seed))).collect::<Vec<_>>()
         };
         let threads: Vec<_> = (0..AT_ONCE).map(|_| scope.spawn(work)).collect();
-        for (seed, (m, f, report)) in threads.into_iter().flat_map(|t| t.join().expect("walk")) {
-            if m.wrong + f.wrong + m.misses + f.misses > 0 {
+        for (seed, (found, report)) in threads.into_iter().flat_map(|t| t.join().expect("walk")) {
+            if found.iter().any(|c| c.wrong + c.misses > 0) {
                 println!("--- seed {seed}\n{}", report.join("\n"));
             }
-            menu.add(m);
-            film.add(f);
+            counts.iter_mut().zip(found).for_each(|(all, c)| all.add(c));
         }
     });
-    println!("menu: {menu}\nfilm: {film}");
-    for count in [menu, film] {
+    for (name, count) in ["nowhere", "menu", "film"].iter().zip(&counts) {
+        println!("{name}: {count}");
+    }
+    for count in counts {
         assert!(count.wrong * 100 <= count.taps * WRONG, "{count}");
         assert!(count.misses * 100 <= count.taps * MISSES, "{count}");
     }

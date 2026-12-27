@@ -20,6 +20,9 @@ pub struct Host {
     pub screen: Screen,
     /// How long to wait between reads.
     pub rests: Duration,
+    /// How much a player with buffers reads at once before it rests for as long as that lasts.
+    pub burst: u32,
+    reads: u32,
     events: Vec<Event>,
 }
 
@@ -37,7 +40,7 @@ impl Host {
         };
         let player = Player::open_path(&disc_image(), options).expect("open");
         player.write_register(MENU_LANGUAGE, ENGLISH, u32::MAX);
-        Host { player, screen, rests: Duration::from_millis(1), events: Vec::new() }
+        Host { player, screen, rests: Duration::from_millis(1), burst: 1, reads: 0, events: Vec::new() }
     }
 
     pub fn run(&mut self, time: Duration) {
@@ -46,7 +49,12 @@ impl Host {
         while Instant::now() < end {
             match self.player.read(&mut buf).expect("read") {
                 Read::Event(event) => self.events.push(event),
-                Read::Data(_) => std::thread::sleep(self.rests),
+                Read::Data(_) => {
+                    self.reads += 1;
+                    if self.reads.is_multiple_of(self.burst) {
+                        std::thread::sleep(self.rests * self.burst);
+                    }
+                }
                 Read::Idle => std::thread::sleep(Duration::from_millis(2)),
             }
             if let Some(Event::EndOfTitle | Event::StillTime(_)) = self.events.last() {
@@ -59,6 +67,9 @@ impl Host {
         std::mem::take(&mut self.events)
     }
 }
+
+/// The rest between reads with which a film takes about as long as it should. Menus go by that time too.
+pub const REAL_TIME: Duration = Duration::from_millis(18);
 
 pub struct Visit {
     pub host: Host,
@@ -127,7 +138,8 @@ pub fn language_page() -> Visit {
     visit
 }
 
-fn menu_after(choose_english: impl FnOnce(&mut Visit)) -> Visit {
+/// The main menu, after `choose_english` left the page that asks for a language.
+pub fn menu_after(choose_english: impl FnOnce(&mut Visit)) -> Visit {
     let mut visit = language_page();
     choose_english(&mut visit);
     let deadline = Instant::now() + Duration::from_secs(60);

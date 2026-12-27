@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 use bodyjar::{Event, Key, KeyAction, PointerStatus};
 
 use super::tour::{place, Item, FILM};
-use super::visit::{tapped_menu, Visit};
+use super::visit::{tapped_menu, Visit, REAL_TIME};
 
 /// Items that may be missed of a hundred, as long as nothing else is selected.
 const MISSES: usize = 5;
@@ -35,7 +35,7 @@ fn scenes_are_chosen_over_the_film() {
         visit.host.run(Duration::from_millis(100));
     }
     // About as fast as it plays: the menu goes away by the time of the film.
-    visit.host.rests = Duration::from_millis(18);
+    visit.host.rests = REAL_TIME;
     let mut misses = Vec::new();
     let mut taps = 0;
     for n in [4, 2, 5, 1, 3, 3, 1, 5] {
