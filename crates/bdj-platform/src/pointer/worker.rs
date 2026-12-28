@@ -168,6 +168,7 @@ impl Worker {
             widgets::Hit::NoWidgets => self.steer(host, inbox, end, |steering, menu| {
                 Ok(match steering.tap(menu, at)? {
                     Outcome::Selected(rect) => Status::Selected(rect),
+                    Outcome::Turned => Status::Handled,
                     Outcome::Nothing => Status::Nothing,
                     Outcome::Unsure => Status::Unsure,
                     Outcome::TooSlow => Status::TooSlow,

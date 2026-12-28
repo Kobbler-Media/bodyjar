@@ -6,7 +6,7 @@
 use super::page::Page;
 
 /// What part of the plane may be drawn anew when a highlight moves between small items.
-const SMALL: usize = 300;
+pub const SMALL: usize = 300;
 
 /// Where a view has edges, one bit per tile.
 pub struct Edges(Vec<u64>);

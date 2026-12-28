@@ -127,7 +127,8 @@ BD-J menus are pictures. Most only know the arrow keys. `bdj-platform/src/pointe
 Steering is a loop. It presses an arrow and compares the plane before and after, in tiles of 4x4 pixels. What looks
 one way in one view and another way in all others is the highlighted item. This repeats until the item at the tapped
 point has the highlight. Only then does ENTER follow. If there is nothing to select, or it cannot tell where the
-highlight is, it puts the highlight back and presses nothing.
+highlight is, it puts the highlight back and presses nothing. The head of an arrow drawn at the end of a row is an
+exception: if the arrow key towards it turns the row to its next items, that is what a tap on it does.
 
 The pages and what each arrow does there are remembered while the disc is open, so later taps go straight to their
 item. The time the menu takes to react is learned too. It decides how long to wait for the next change.

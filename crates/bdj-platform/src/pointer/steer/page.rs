@@ -416,6 +416,13 @@ impl Page {
         self.views[view].steps[key.index()] = Some(step);
     }
 
+    /// Forget which keys led to other pages.
+    pub fn stay(&mut self) {
+        let id = self.id;
+        let leaves = |s: &Step| matches!(s, Step::To(to, _) if to.page != id);
+        self.views.iter_mut().flat_map(|v| &mut v.steps).filter(|s| s.as_ref().is_some_and(leaves)).for_each(|s| *s = None);
+    }
+
     /// Remember whether a view's item is what it seemed to be. If not its tiles say nothing.
     pub fn prove(&mut self, view: usize, proven: bool) {
         self.views[view].proven = proven;

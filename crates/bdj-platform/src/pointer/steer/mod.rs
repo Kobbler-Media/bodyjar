@@ -13,6 +13,8 @@ mod boxes;
 mod eye;
 mod fill;
 mod glow;
+#[cfg(test)]
+mod heads;
 mod key;
 mod kinds;
 #[cfg(test)]
@@ -38,6 +40,7 @@ mod slides;
 mod stage;
 #[cfg(test)]
 mod tests;
+mod turn;
 
 pub use eye::Eye;
 pub use key::Key;
@@ -81,6 +84,8 @@ const UNSEEN: u32 = 2;
 
 /// How many pages in a row may turn up without what was tapped.
 const LOST: u32 = 2;
+/// How often the page may turn while what was tapped stays, without anything lighting it.
+const TURNS: u32 = 4;
 /// How often a tap may come by the same view before it counts as going round in circles.
 const VISITS: u32 = 8;
 
@@ -88,6 +93,8 @@ const VISITS: u32 = 8;
 pub enum Outcome {
     /// The item in this rectangle was selected.
     Selected(Rect),
+    /// The row that ends at the point was turned to its next items.
+    Turned,
     /// There is no item at that point.
     Nothing,
     /// The menu reacts to arrows in no way that tells where its highlight is.
@@ -140,20 +147,24 @@ impl Steering {
         let mut relearned = false;
         for _ in 0..TRIES {
             match self.attempt(stage, at)? {
+                Some(o @ (Outcome::Selected(_) | Outcome::Turned)) => return Ok(o),
                 Some(o) if stage.is_late() => return Ok(o),
                 // Perhaps because of a look that never was finished. That is worth one more try.
-                Some(o) if !matches!(o, Outcome::Selected(_)) && self.may_have_gaps() => {
-                    self.slack = 3 * OPENS;
-                }
-                Some(o) if !matches!(o, Outcome::Selected(_)) && !relearned && self.is_muddled() => relearned = true,
+                Some(_) if self.may_have_gaps() => self.slack = 3 * OPENS,
+                Some(_) if !relearned && self.is_muddled() => relearned = true,
                 Some(outcome) => return Ok(outcome),
                 // A half-painted look was taken for a finished one. Now it is known how long to wait.
                 None => {}
             }
-            self.atlas = Atlas::default();
-            self.sent = None;
+            self.learn_anew();
         }
         Ok(Outcome::Unsure)
+    }
+
+    /// Something learned is wrong. What the page was opened from came of other keys, and stays known.
+    fn learn_anew(&mut self) {
+        self.atlas = std::mem::take(&mut self.atlas).behind_only(&self.eye);
+        self.sent = None;
     }
 
     /// Somebody else pressed keys since the last tap, so what is on the plane did not come of ours.
@@ -215,7 +226,7 @@ impl Steering {
         let mut begun = stage.now();
         let surprises = self.pace.surprises();
         let (mut nearest, mut detours, mut dead) = (i32::MAX, 0, 0);
-        let mut lost = 0;
+        let (mut lost, mut turned) = (0, 0);
         let mut pages = HashSet::from([origin.page]);
         let mut visits: HashMap<Place, u32> = HashMap::new();
         let outcome = loop {
@@ -239,7 +250,8 @@ impl Steering {
                 here = to;
             }
             let order = self.pace.order();
-            let (key, explores) = match plan::next(&self.atlas, &self.eye, here, (origin, at), &order) {
+            let walk = if turned > 0 { self.along((origin, at), here) } else { None };
+            let (key, explores) = match plan::next(&self.atlas, &self.eye, here, (origin, at), &order, walk) {
                 Plan::Select(_) if !self.is_proven(here) => {
                     let page = self.atlas.page(here.page);
                     let Some((_, key)) = page.and_then(|p| p.neighbours(here.view).first().copied()) else {
@@ -252,6 +264,12 @@ impl Steering {
                 Plan::Select(_) => continue,
                 Plan::Press(_, true) if here.page == origin.page && self.is_bare(here, at) => break self.nothing(here),
                 Plan::Press(_, true) if detours >= UNSEEN && self.is_unseen(here, at) => break self.nothing(here),
+                Plan::Turn(key) => {
+                    if self.step(stage, here, key)? != here {
+                        return Ok(Some(Outcome::Turned));
+                    }
+                    break self.nothing(here);
+                }
                 Plan::Press(key, explores) => (key, explores),
                 Plan::GiveUp => break self.nothing(here),
             };
@@ -260,11 +278,23 @@ impl Steering {
             if *visits > VISITS {
                 break Outcome::Unsure;
             }
+            let lit = self.lit(here);
             let mut to = self.step(stage, here, key)?;
             if to.page != here.page {
                 (nearest, detours) = (i32::MAX, 0);
                 if pages.len() == 1 && !pages.contains(&to.page) {
                     begun = stage.now();
+                }
+            }
+            if turn::is_turn(&self.atlas, (origin, at), (here, lit), key, (to, self.lit(to))) {
+                return Ok(Some(Outcome::Turned));
+            }
+            if plan::stays_in_turn(&self.atlas, (origin, at), here, to) {
+                turned += 1;
+                if turned > TURNS {
+                    here = to;
+                    trail.push(key);
+                    break self.nothing(here);
                 }
             }
             // The arrow opened something in front of the tapped item.
@@ -302,7 +332,10 @@ impl Steering {
                 detours = if remaining < nearest { 0 } else { detours + 1 };
                 nearest = nearest.min(remaining);
                 if detours > DETOURS && self.is_understood(here) || detours > 3 * DETOURS {
-                    break self.nothing(here);
+                    if self.along((origin, at), here).is_none() {
+                        break self.nothing(here);
+                    }
+                    turned = turned.max(1);
                 }
             }
         };
@@ -337,6 +370,19 @@ impl Steering {
             stage.show(&mut self.eye);
         }
         Ok(!self.eye.changed().is_empty())
+    }
+
+    fn item(&self, place: Place) -> Option<Rect> {
+        self.atlas.page(place.page)?.regions()[place.view].as_ref().map(|r| r.rect)
+    }
+
+    fn along(&self, tapped: (Place, (i32, i32)), here: Place) -> Option<Key> {
+        turn::along(&self.atlas, tapped, here, self.lit(here))
+    }
+
+    /// What has the colour of the highlight, where the page does not tell which item it is on.
+    fn lit(&self, here: Place) -> Option<Rect> {
+        if self.item(here).is_some() { None } else { self.glow.only(&self.eye) }
     }
 
     fn is_unseen(&self, here: Place, at: (i32, i32)) -> bool {
@@ -490,7 +536,8 @@ impl Steering {
             }
             let now = stage.now();
             // A highlight that pulses never leaves for good.
-            let is_opening = first.is_none_or(|f| now < f + OPENS) && self.only_left(here);
+            let is_due = first.is_some() && now >= last + self.quiet(here, key);
+            let is_opening = first.is_none_or(|f| now < f + OPENS) && (self.only_left(here) || is_due && self.is_unlit(here));
             let quiet = if is_opening { OPENS.max(self.pace.quiet()) } else { self.quiet(here, key) };
             let restless = self.restless(is_lively).max(quiet * 3);
             if first.is_some() && !is_opening {
@@ -552,12 +599,14 @@ impl Steering {
                 self.pace.left_page(key);
             }
             self.atlas.note_opening(here, to.page, &self.eye);
-            let item = |p: Place| self.atlas.page(p.page)?.regions()[p.view].as_ref().map(|r| r.rect);
-            let (from, came) = (item(here), item(to));
+            let (from, came) = (self.item(here), self.item(to));
             if let (true, Some(from), Some(came)) = (to.page == here.page, from, came) {
                 self.glow.learn(&before, &self.eye, from, came);
             } else if to.page == here.page {
                 self.name_items(&before, (here, from), (to, came));
+            }
+            if let (Some(from), None, false) = (from, self.item(to), plan::is_same(&self.atlas, here, to)) {
+                self.name_turned(&before, from, to);
             }
         }
         // A page may fade in or slide in; if it really keeps moving, the next key will tell.
@@ -694,6 +743,12 @@ impl Steering {
         let Some(rect) = rect else { return false };
         let mut moved = self.moved(here, page).peekable();
         moved.peek().is_some() && moved.all(|t| rect.contains(boxes::tile_rect(t, self.eye.cols())))
+    }
+
+    /// Whether nothing has the colour of the highlight any more since the key before.
+    fn is_unlit(&self, here: Place) -> bool {
+        let is_crossed = self.atlas.page(here.page).is_some_and(|p| p.crossed);
+        !is_crossed && self.sent.as_ref().is_some_and(|s| !s.before.is_empty() && self.glow.is_gone(&s.before, &self.eye))
     }
 
     /// Whether only one thing changed, which may be the highlight that left or the one that came: it is

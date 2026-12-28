@@ -22,6 +22,14 @@ impl Steering {
         }
     }
 
+    /// The same where a row turned, and more changed than two items: its colour marked the item before.
+    pub(super) fn name_turned(&mut self, before: &[i32], from: Rect, to: Place) {
+        let Some((left, came)) = self.glow.both(before, &self.eye) else { return };
+        if !left.intersect(from).is_empty() {
+            self.atlas.give_item(to, Given { rect: came, is_marker: false });
+        }
+    }
+
     /// Whether nothing changed but two items.
     fn only_moved(&self, here: Place, a: Rect, b: Rect) -> bool {
         let is_beside = |t: &u32| {

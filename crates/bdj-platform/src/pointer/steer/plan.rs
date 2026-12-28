@@ -9,15 +9,19 @@ use super::atlas::Atlas;
 use super::boxes::centre;
 use super::eye::{has_edge, Cell, Eye, TILE};
 use super::key::{Key, ARROWS};
+use super::kinds::SMALL;
 use super::page::{Page, Place, Step, PART};
 use super::region;
 use super::scroll::{Shift, Tap};
+use super::turn;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Plan {
     Select(Rect),
     /// Press an arrow; the flag tells whether it is not known what it does.
     Press(Key, bool),
+    /// Press the arrow that turns a row to its next items.
+    Turn(Key),
     GiveUp,
 }
 
@@ -28,6 +32,8 @@ const AWAY: i32 = 800;
 const ACROSS: i32 = 900;
 const ASIDE: i32 = 10;
 const ELSEWHERE: i32 = 600;
+/// What going on along the row at most costs that ends at something drawn.
+const ALONG: i32 = 300;
 struct Way {
     place: Place,
     first: Option<Key>,
@@ -79,6 +85,32 @@ pub fn is_there(atlas: &Atlas, origin: Place, at: (i32, i32), here: Place) -> bo
     trace(atlas, origin, at).contains_key(&here)
 }
 
+/// Whether something is drawn around a point.
+pub fn is_drawn(page: &Page, view: usize, at: (i32, i32)) -> bool {
+    around(page, at).any(|t| has_edge(page.cell(view, t)))
+}
+
+/// The same for what was tapped, unless it may be a decoration that crosses the menu.
+pub fn is_shown(atlas: &Atlas, origin: Place, at: (i32, i32)) -> bool {
+    atlas.page(origin.page).is_some_and(|p| !p.crossed && is_drawn(p, origin.view, at))
+}
+
+/// Whether what was tapped in `origin` is drawn and stays where it is while the rest of a page turns.
+pub fn stays_in_turn(atlas: &Atlas, (origin, at): (Place, (i32, i32)), from: Place, to: Place) -> bool {
+    let (Some(a), Some(b)) = (atlas.page(from.page), atlas.page(to.page)) else { return false };
+    let is_row = match (&a.regions()[from.view], &b.regions()[to.view]) {
+        (Some(a), Some(b)) => turn::is_in_row(a.rect, b.rect),
+        _ => !is_panel_between(a, from.view, b, to.view),
+    };
+    is_row && stays(atlas, (origin, at), from, to)
+}
+
+/// The same where the highlight is known to have stayed in its row.
+pub fn stays(atlas: &Atlas, (origin, at): (Place, (i32, i32)), from: Place, to: Place) -> bool {
+    let is_there = || trace(atlas, origin, at).get(&to).is_some_and(|t| t.at == at && !t.hidden);
+    is_shown(atlas, origin, at) && !is_alike(atlas, from, to) && is_there()
+}
+
 /// Where the content tapped in `origin` is in each place reached from there.
 fn trace(atlas: &Atlas, origin: Place, at: (i32, i32)) -> HashMap<Place, Tap> {
     let alike = (0..atlas.page(origin.page).map_or(0, |p| p.views().len())).map(|view| Place { view, ..origin });
@@ -86,10 +118,8 @@ fn trace(atlas: &Atlas, origin: Place, at: (i32, i32)) -> HashMap<Place, Tap> {
     let mut out: HashMap<Place, Tap> = queue.iter().map(|p| (*p, Tap { at, hidden: false })).collect();
     follow(atlas, &mut out, &mut queue);
     // The way there may have led through another page, or be unknown.
-    let is_drawn = |page: &Page| around(page, at).any(|t| has_edge(page.cell(origin.view, t)));
-    if atlas.page(origin.page).is_some_and(is_drawn) {
-        let places = atlas.pages().flat_map(|p| (0..p.views().len()).map(|view| Place { page: p.id, view }));
-        for place in places.filter(|p| is_kept(atlas, origin, *p, at)) {
+    if atlas.page(origin.page).is_some_and(|p| is_drawn(p, origin.view, at)) {
+        for place in places(atlas).filter(|p| is_kept(atlas, origin, *p, at)) {
             out.entry(place).or_insert_with(|| {
                 queue.push_back(place);
                 Tap { at, hidden: false }
@@ -118,8 +148,28 @@ fn follow(atlas: &Atlas, out: &mut HashMap<Place, Tap>, queue: &mut VecDeque<Pla
     }
 }
 
+/// Every place that was seen.
+pub fn places(atlas: &Atlas) -> impl Iterator<Item = Place> + '_ {
+    atlas.pages().flat_map(|p| (0..p.views().len()).map(|view| Place { page: p.id, view }))
+}
+
+pub fn is_untried(atlas: &Atlas, place: Place, key: Key) -> bool {
+    atlas.page(place.page).is_some_and(|p| p.views()[place.view].steps[key.index()].is_none())
+}
+
+/// The same as [`is_same`], also where one look was taken for two pages or the page is still new.
+pub fn is_alike(atlas: &Atlas, a: Place, b: Place) -> bool {
+    let (Some(p), Some(q)) = (atlas.page(a.page), atlas.page(b.page)) else { return false };
+    if a.page == b.page && p.views().len() > 2 {
+        return is_same(atlas, a, b);
+    }
+    let (new, gone) = q.views()[b.view].edges.came_and_went(&p.views()[a.view].edges);
+    let redrawn = if a.page == b.page { new.min(gone) } else { new.max(gone) };
+    redrawn as usize <= p.size() / SMALL
+}
+
 /// Whether two places show the same apart from the highlight.
-fn is_same(atlas: &Atlas, a: Place, b: Place) -> bool {
+pub fn is_same(atlas: &Atlas, a: Place, b: Place) -> bool {
     a.page == b.page && atlas.page(a.page).is_some_and(|p| p.kinds()[a.view] == p.kinds()[b.view])
 }
 
@@ -156,13 +206,15 @@ fn around(page: &Page, (x, y): (i32, i32)) -> impl Iterator<Item = u32> + '_ {
         .filter(|t| page.has(*t))
 }
 
-/// How to get the item tapped at a point of `origin` under the highlight.
+/// How to get the item tapped at a point of `origin` under the highlight. `walk` is what to try before
+/// anything else that is new.
 pub fn next(
     atlas: &Atlas,
     eye: &Eye,
     here: Place,
     (origin, at): (Place, (i32, i32)),
     order: &[Key; 4],
+    walk: Option<Key>,
 ) -> Plan {
     let ways = ways(atlas, here);
     let taps = trace(atlas, origin, at);
@@ -185,7 +237,15 @@ pub fn next(
     if let Some((_, _, rect, first, true)) = hits.min_by_key(|h| (h.0, h.1)) {
         return first.map_or(Plan::Select(rect), |k| Plan::Press(k, false));
     }
-    explore(atlas, &ways, &taps, origin.page, order)
+    for w in &ways {
+        if let Some(key) = turn::turns(atlas, (origin, at), w.place) {
+            return w.first.map_or(Plan::Turn(key), |k| Plan::Press(k, false));
+        }
+    }
+    if let Some(key) = walk {
+        return Plan::Press(key, true);
+    }
+    explore(atlas, &ways, &taps, (origin, at), order)
 }
 
 fn is_nearest(page: &Page, rect: Rect, at: (i32, i32)) -> bool {
@@ -193,7 +253,9 @@ fn is_nearest(page: &Page, rect: Rect, at: (i32, i32)) -> bool {
     page.regions().iter().flatten().all(|r| aim::distance(at, r.rect) >= d)
 }
 
-fn explore(atlas: &Atlas, ways: &[Way], taps: &HashMap<Place, Tap>, tapped: u64, order: &[Key; 4]) -> Plan {
+fn explore(atlas: &Atlas, ways: &[Way], taps: &HashMap<Place, Tap>, (origin, at): (Place, (i32, i32)), order: &[Key; 4]) -> Plan {
+    let is_shown = is_shown(atlas, origin, at);
+    let is_along = |key: Key, place: Place| is_shown && is_alike(atlas, origin, place) && turn::towards(atlas, place, at) == Some(key);
     let mut best: Option<(i32, Key, bool)> = None;
     for w in ways {
         let Some(page) = atlas.page(w.place.page) else { continue };
@@ -232,13 +294,14 @@ fn explore(atlas: &Atlas, ways: &[Way], taps: &HashMap<Place, Tap>, tapped: u64,
                     // In a row, up and down more likely open something.
                     0 if key.is_vertical() && came.is_some_and(|k| !k.is_vertical()) => ASIDE,
                     0 => 0,
+                    d if is_along(*key, w.place) => d.min(ALONG + d / 100),
                     d => d + detour(r, *key, tap.at),
                 }
             });
             // Going on the same way may leave the page.
             let is_ahead = guess.is_some_and(|(_, came)| came == Some(*key) && key.is_vertical());
             // Where the highlight is on another page is no better known than here.
-            let elsewhere = if w.place.page != tapped && guess.is_none() { ELSEWHERE } else { 0 };
+            let elsewhere = if w.place.page != origin.page && guess.is_none() { ELSEWHERE } else { 0 };
             let cost = w.depth * PER_KEY + far + elsewhere + rank as i32 + if is_ahead { 4 } else { 0 } + if is_back(*key) { AWAY } else { 0 };
             if best.is_none_or(|b| cost < b.0) {
                 best = Some((cost, w.first.unwrap_or(*key), w.first.is_none()));

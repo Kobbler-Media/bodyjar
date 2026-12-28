@@ -37,6 +37,7 @@ pub struct Slides {
     pixels: Vec<i32>,
     painted: bool,
     drawn_at: u64,
+    has_heads: bool,
 }
 
 impl Slides {
@@ -55,9 +56,22 @@ impl Slides {
             pixels: vec![0; (WIDTH * HEIGHT) as usize],
             painted: true,
             drawn_at: 0,
+            has_heads: false,
         };
         new.paint();
         new
+    }
+
+    /// The same with the head of an arrow at either end of the pictures.
+    pub fn with_heads(mut self) -> Slides {
+        self.has_heads = true;
+        self.paint();
+        self
+    }
+
+    /// Where the head of an arrow is. It is part of the picture, and no item.
+    pub fn head(key: Key) -> Rect {
+        Rect::xywh(if key == Key::Left { 64 } else { 884 }, 316, 12, 24)
     }
 
     pub fn place(&self, item: At) -> Rect {
@@ -118,6 +132,14 @@ impl Slides {
                     scenes(&mut canvas, self.shown, way * (STRIP.width() - by), None);
                 }
                 None => scenes(&mut canvas, self.shown, 0, if let At::Scene(n) = self.at { Some(n) } else { None }),
+            }
+            for key in [Key::Left, Key::Right].into_iter().filter(|_| self.has_heads) {
+                let head = Slides::head(key);
+                for y in head.y0..head.y1 {
+                    let wide = (y - head.y0).min(head.y1 - 1 - y) + 1;
+                    let x = if key == Key::Left { head.x1 - wide } else { head.x0 };
+                    Canvas { pixels: &mut self.pixels }.fill(Rect::xywh(x, y, wide, 1), WHITE);
+                }
             }
             for n in 0..TABS {
                 let is_current = n == slid.map_or(self.shown, |(_, from, _)| from);

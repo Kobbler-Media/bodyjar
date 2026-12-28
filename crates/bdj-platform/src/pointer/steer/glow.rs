@@ -39,13 +39,28 @@ impl Glow {
 
     /// The two items a highlight left and came to, if nothing else had such a colour before and has now.
     pub fn moved(&self, before: &[i32], eye: &Eye) -> Option<(Rect, Rect)> {
-        let (from, to) = (self.only_in(before, eye)?, self.only(eye)?);
-        from.intersect(to).is_empty().then_some((from, to))
+        self.both(before, eye).filter(|(from, to)| from.intersect(*to).is_empty())
+    }
+
+    /// The one thing that had such a colour before, and the one that has it now.
+    pub fn both(&self, before: &[i32], eye: &Eye) -> Option<(Rect, Rect)> {
+        Some((self.only_in(before, eye)?, self.only(eye)?))
+    }
+
+    /// Whether one thing had such a colour before, and nothing has now.
+    pub fn is_gone(&self, before: &[i32], eye: &Eye) -> bool {
+        self.lit(eye.pixels(), eye).is_empty() && self.only_in(before, eye).is_some()
     }
 
     fn only_in(&self, pixels: &[i32], eye: &Eye) -> Option<Rect> {
+        // The words of a text may be far apart.
+        self.lit(pixels, eye).into_iter().reduce(Rect::union).filter(|r| eye.is_item(*r))
+    }
+
+    /// Everything that has such a colour and is no larger than an item.
+    fn lit(&self, pixels: &[i32], eye: &Eye) -> Vec<Rect> {
         if self.colours.is_empty() {
-            return None;
+            return Vec::new();
         }
         let mut lit = HashSet::new();
         for (y, row) in (0..).zip(pixels.chunks(eye.bounds().width() as usize)) {
@@ -60,9 +75,7 @@ impl Glow {
             }
         }
         let small = group(lit.into_iter().collect(), eye.cols(), (0, 0)).into_iter().filter(|g| eye.is_item(g.rect));
-        let parts = group(small.flat_map(|g| g.tiles).collect(), eye.cols(), (JOIN, JOIN));
-        // The words of a text may be far apart.
-        parts.iter().map(|g| g.rect).reduce(Rect::union).filter(|r| eye.is_item(*r))
+        group(small.flat_map(|g| g.tiles).collect(), eye.cols(), (JOIN, JOIN)).into_iter().map(|g| g.rect).collect()
     }
 }
 

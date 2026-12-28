@@ -143,6 +143,20 @@ impl Atlas {
         self.stubborn.contains(&page)
     }
 
+    /// Forget all but the page that what is shown was opened from, which is known by other means.
+    pub fn behind_only(mut self, eye: &Eye) -> Atlas {
+        let root = self.find(eye).and_then(|here| Some((here.page, self.root(here.page)?)));
+        let mut rest = Atlas { next_id: self.next_id, ..Atlas::default() };
+        if let Some((page, item)) = root {
+            self.pages.retain(|p| p.id == item.page);
+            self.pages.iter_mut().for_each(Page::stay);
+            rest.pages = self.pages;
+            rest.openers.insert(page, item);
+            rest.steady = self.steady;
+        }
+        rest
+    }
+
     /// Drop a look that was only on the way to another page.
     pub fn forget(&mut self, place: Place) {
         if let Some(page) = self.page_mut(place.page) {
