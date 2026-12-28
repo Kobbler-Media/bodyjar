@@ -369,11 +369,12 @@ fn two_pass_finalization() {
             m.thread_accounting().live, 2,
             "round {round}: main + the Finalizer daemon"
         );
-        assert_eq!(
-            m.memory().pending_finalization(),
-            0,
-            "round {round}: no block may stay held after finalization"
-        );
+        // The last object is let go only after its `finalize()` has returned.
+        let deadline = Instant::now() + WATCHDOG;
+        while m.memory().pending_finalization() > 0 {
+            assert!(Instant::now() < deadline, "round {round}: no block may stay held after finalization");
+            common::pause(&mut m);
+        }
         assert_eq!(*printed.lock().unwrap(), "");
         m.stop_finalizer();
     }
