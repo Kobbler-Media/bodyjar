@@ -41,8 +41,8 @@ fn keys(visit: &Visit) -> usize {
 const TAPS: usize = 12;
 /// More than this for a tap in a menu of twelve items is going round in circles.
 const KEYS: usize = 14;
-/// When a tap is given up, whatever is known by then.
-const PATIENCE: Duration = Duration::from_secs(8);
+/// The soonest that a tap is given up: its 8 s, less those kept for putting the highlight back.
+const PATIENCE: Duration = Duration::from_millis(5500);
 
 #[test]
 fn menus_that_only_know_keys_are_steered() {
