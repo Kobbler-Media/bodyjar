@@ -76,3 +76,38 @@ fn home_is_found_from_the_scenes_over_the_film() {
         }
     }
 }
+
+/// Tap the head of an arrow and tell what the first scene looks like then.
+fn turn(tour: &mut Tour, is_next: bool) -> Vec<u8> {
+    let (x, y) = place(Item::Head(is_next));
+    let begun = Instant::now();
+    let status = tour.visit.tap(x, y);
+    let took = begun.elapsed();
+    tour.rest();
+    assert_eq!((status, tour.page()), (PointerStatus::Handled, Page::Scenes), "{x},{y}");
+    assert!(took < Duration::from_secs(5), "{took:?}");
+    tour.first_scene()
+}
+
+#[test]
+#[ignore = "needs a real disc in BODYJAR_DISC_ISO; takes minutes"]
+fn the_arrow_heads_beside_the_scenes_turn_them() {
+    for (burst, tabs) in [(1, &[][..]), (40, &[]), (1, &[1]), (40, &[2, 0])] {
+        let mut tour = begin(burst);
+        tap(&mut tour, (1185, 968), Page::Scenes);
+        for tab in tabs {
+            tap(&mut tour, place(Item::Tab(*tab)), Page::Scenes);
+        }
+        let mut pages = vec![tour.first_scene()];
+        (0..2).for_each(|_| pages.push(turn(&mut tour, true)));
+        assert!(pages[0] != pages[1] && pages[1] != pages[2] && pages[0] != pages[2]);
+        for (n, is_next) in [(0, true), (2, false), (1, false), (0, false)] {
+            assert!(turn(&mut tour, is_next) == pages[n], "{n}");
+        }
+        tap(&mut tour, (698, 983), Page::Settings);
+        tap(&mut tour, (1185, 968), Page::Scenes);
+        // It opens with the first five again.
+        assert!(turn(&mut tour, false) == pages[2 - *tabs.last().unwrap_or(&0) as usize]);
+        tap(&mut tour, (1643, 630), Page::Bookmarks);
+    }
+}

@@ -34,6 +34,8 @@ pub enum Item {
     Audio(u32),
     Subtitle(u32),
     Tab(u32),
+    /// Of the arrow beside the scenes that shows the next five, or those before. No key lights it.
+    Head(bool),
     Chapter(u32),
     Extra(u32),
     Bookmarks,
@@ -89,6 +91,7 @@ pub fn place(item: Item) -> (u32, u32) {
         Item::Audio(n) => (300, 314 + n * 38),
         Item::Subtitle(n) => subtitle_at(n),
         Item::Tab(n) => ([205, 315, 440][n as usize], 630),
+        Item::Head(is_next) => (if is_next { 1772 } else { 153 }, 739),
         Item::Chapter(n) => (325 + (n - 1) % 5 * 314, 760),
         Item::Extra(n) => (1650, 672 + n * 43),
         Item::Nothing => (960, 120),
@@ -209,7 +212,7 @@ impl Tour {
 
     fn verify(&mut self, item: Item, about: &str) {
         match item {
-            Item::Nothing | Item::Pause | Item::Home => panic!("{about}"),
+            Item::Nothing | Item::Pause | Item::Home | Item::Head(_) => panic!("{about}"),
             Item::Play => self.leave_film(None, about),
             Item::Chapter(n) => self.leave_film(Some(n), about),
             Item::Extra(n) => {

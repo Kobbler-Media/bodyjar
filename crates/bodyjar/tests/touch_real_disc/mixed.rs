@@ -70,6 +70,7 @@ struct Walk {
     languages: Count,
     menu: Count,
     film: Count,
+    heads: Count,
     report: Vec<String>,
 }
 
@@ -114,6 +115,7 @@ impl Walk {
             languages,
             menu: Count::default(),
             film: Count::default(),
+            heads: Count::default(),
             report,
         };
         for key in [Key::RIGHT, Key::RIGHT, Key::ENTER] {
@@ -195,6 +197,7 @@ impl Walk {
             Page::Settings if self.rng.below(2) == 0 => Item::Audio(self.rng.below(15)),
             Page::Settings => Item::Subtitle(self.rng.below(17)),
             Page::Bookmarks => Item::Return,
+            Page::Scenes if self.rng.below(4) == 0 => Item::Head(self.rng.below(2) == 0),
             Page::Scenes if self.rng.below(2) == 0 => Item::Bookmarks,
             Page::Scenes if self.rng.below(2) == 0 => Item::Tab(self.rng.below(3)),
             Page::Scenes => {
@@ -252,7 +255,11 @@ impl Walk {
                 return;
             }
         }
-        let count = if before.playing == FILM { &mut self.film } else { &mut self.menu };
+        let count = match item {
+            Item::Head(_) => &mut self.heads,
+            _ if before.playing == FILM => &mut self.film,
+            _ => &mut self.menu,
+        };
         count.taps += 1;
         match verdict {
             Verdict::Hit => count.took.push(took),
@@ -276,6 +283,10 @@ impl Walk {
         };
         let is_done = match item {
             Item::Nothing => !is_selected && started.is_empty() && after.page == before.page,
+            Item::Head(is_next) => {
+                let next = before.tab.map(|t| (t + if is_next { 1 } else { 2 }) % 3);
+                !is_selected && started.is_empty() && after.page == before.page && after.tab == next
+            }
             Item::Play => is_on && started.contains(&FILM),
             Item::Home => is_on && started.contains(&MENU),
             Item::Pause => is_on && started.is_empty() && matches!(after.page, Page::Bar | Page::Gone),
@@ -291,7 +302,8 @@ impl Walk {
                 is_on && after.page != before.page
             }
         };
-        let is_untouched = !is_selected && started.is_empty() && (after.page == before.page || after.page == Page::Gone);
+        let is_turned = matches!(item, Item::Head(_)) && after.tab != before.tab;
+        let is_untouched = !is_selected && !is_turned && started.is_empty() && (after.page == before.page || after.page == Page::Gone);
         match (is_done, is_untouched) {
             (true, _) => Verdict::Hit,
             (_, true) if !matches!(item, Item::Nothing) => Verdict::Miss,
@@ -322,20 +334,20 @@ fn over_film(item: Item) -> (u32, u32) {
     }
 }
 
-fn walk(seed: u32) -> ([Count; 3], Vec<String>) {
+fn walk(seed: u32) -> ([Count; 4], Vec<String>) {
     let mut walk = Walk::new(seed);
     for _ in 0..STEPS {
         walk.step();
         walk.check_subtitle();
     }
-    ([walk.languages, walk.menu, walk.film], walk.report)
+    ([walk.languages, walk.menu, walk.film, walk.heads], walk.report)
 }
 
 #[test]
 #[ignore = "needs a real disc in BODYJAR_DISC_ISO; takes minutes"]
 fn taps_work_between_the_keys_of_a_remote() {
     let next = AtomicU32::new(0);
-    let mut counts: [Count; 3] = Default::default();
+    let mut counts: [Count; 4] = Default::default();
     std::thread::scope(|scope| {
         let work = || {
             let seeds = std::iter::repeat_with(|| next.fetch_add(1, Ordering::Relaxed)).take_while(|n| *n < SEEDS);
@@ -349,7 +361,7 @@ fn taps_work_between_the_keys_of_a_remote() {
             counts.iter_mut().zip(found).for_each(|(all, c)| all.add(c));
         }
     });
-    for (name, count) in ["nowhere", "menu", "film"].iter().zip(&counts) {
+    for (name, count) in ["nowhere", "menu", "film", "arrow heads"].iter().zip(&counts) {
         println!("{name}: {count}");
     }
     for count in counts {
