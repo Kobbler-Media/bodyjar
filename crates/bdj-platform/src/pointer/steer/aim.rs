@@ -13,7 +13,7 @@ pub const REACH: i32 = 40;
 /// So close to an item that none can be in between, seen or not.
 pub const CLOSE: i32 = 12;
 /// Slack around an item's exact box.
-const EDGE: i32 = 4;
+pub const EDGE: i32 = 4;
 
 /// How a view's item relates to a point.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

@@ -235,7 +235,14 @@ impl Walk {
         }
         let item = self.choose(&before);
         let (x, y) = if before.playing == FILM { over_film(item) } else { place(item) };
-        let (dx, dy) = (self.rng.below(17) as i32 - 8, self.rng.below(9) as i32 - 4);
+        let (dx, dy) = match item {
+            // A finger misses something so small.
+            Item::Head(is_next) => {
+                let inwards = self.rng.below(33) as i32 - 8;
+                (if is_next { -inwards } else { inwards }, self.rng.below(49) as i32 - 24)
+            }
+            _ => (self.rng.below(17) as i32 - 8, self.rng.below(9) as i32 - 4),
+        };
         let (x, y) = (x.saturating_add_signed(dx), y.saturating_add_signed(dy));
         let begun = Instant::now();
         let status = self.tour.visit.tap(x, y);

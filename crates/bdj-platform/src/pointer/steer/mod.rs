@@ -12,6 +12,7 @@ mod atlas;
 mod boxes;
 mod eye;
 mod fill;
+mod finger;
 mod glow;
 #[cfg(test)]
 mod heads;
@@ -211,6 +212,7 @@ impl Steering {
             }
         }
         let mut origin = self.settle(stage)?;
+        let at = finger::meant(&self.eye, at);
         if let Some(item) = self.entered.take() {
             self.atlas.note_opening(item, origin.page, &self.eye);
         }

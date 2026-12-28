@@ -38,6 +38,8 @@ Menus that only know the arrow keys are steered by looking at the picture. That 
   about for a second or two before it is back where it was. A tap further than 12 pixels beside an item selects nothing.
 - The head of an arrow at the end of a row, which no key lights, is not told from other things drawn there. A tap on it
   goes along the row and presses the arrow that turns it. That takes up to four seconds where the pictures slide slowly.
+  A tap up to 40 pixels beside a head counts as on it if it is on nothing else. Only heads that get evenly narrower to
+  a tip are known.
 - When a page is closed for the first time by a tap on the bar below it, it is watched for 0.7 to 1.4 seconds whether the
   bar stays.
 - The first tap on a page can take seconds on a slow device, because the page is learned with it. It takes longest where

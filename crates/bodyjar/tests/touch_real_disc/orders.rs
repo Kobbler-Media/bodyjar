@@ -77,9 +77,13 @@ fn home_is_found_from_the_scenes_over_the_film() {
     }
 }
 
-/// Tap the head of an arrow and tell what the first scene looks like then.
-fn turn(tour: &mut Tour, is_next: bool) -> Vec<u8> {
+/// Where fingers landed that meant the head of an arrow: so far towards the scenes, and down.
+const FINGERS: [(i32, i32); 4] = [(0, 0), (21, 27), (25, 3), (23, -23)];
+
+/// Tap the head of an arrow, or beside it, and tell what the first scene looks like then.
+fn turn(tour: &mut Tour, is_next: bool, (dx, dy): (i32, i32)) -> Vec<u8> {
     let (x, y) = place(Item::Head(is_next));
+    let (x, y) = (x.saturating_add_signed(if is_next { -dx } else { dx }), y.saturating_add_signed(dy));
     let begun = Instant::now();
     let status = tour.visit.tap(x, y);
     let took = begun.elapsed();
@@ -92,22 +96,23 @@ fn turn(tour: &mut Tour, is_next: bool) -> Vec<u8> {
 #[test]
 #[ignore = "needs a real disc in BODYJAR_DISC_ISO; takes minutes"]
 fn the_arrow_heads_beside_the_scenes_turn_them() {
-    for (burst, tabs) in [(1, &[][..]), (40, &[]), (1, &[1]), (40, &[2, 0])] {
+    let orders = [(1, &[][..]), (40, &[]), (1, &[1]), (40, &[2, 0])];
+    for (finger, (burst, tabs)) in FINGERS.into_iter().flat_map(|f| orders.map(|o| (f, o))) {
         let mut tour = begin(burst);
         tap(&mut tour, (1185, 968), Page::Scenes);
         for tab in tabs {
             tap(&mut tour, place(Item::Tab(*tab)), Page::Scenes);
         }
         let mut pages = vec![tour.first_scene()];
-        (0..2).for_each(|_| pages.push(turn(&mut tour, true)));
+        (0..2).for_each(|_| pages.push(turn(&mut tour, true, finger)));
         assert!(pages[0] != pages[1] && pages[1] != pages[2] && pages[0] != pages[2]);
         for (n, is_next) in [(0, true), (2, false), (1, false), (0, false)] {
-            assert!(turn(&mut tour, is_next) == pages[n], "{n}");
+            assert!(turn(&mut tour, is_next, finger) == pages[n], "{n}, {finger:?}");
         }
         tap(&mut tour, (698, 983), Page::Settings);
         tap(&mut tour, (1185, 968), Page::Scenes);
         // It opens with the first five again.
-        assert!(turn(&mut tour, false) == pages[2 - *tabs.last().unwrap_or(&0) as usize]);
+        assert!(turn(&mut tour, false, finger) == pages[2 - *tabs.last().unwrap_or(&0) as usize]);
         tap(&mut tour, (1643, 630), Page::Bookmarks);
     }
 }

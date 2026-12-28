@@ -128,7 +128,8 @@ Steering is a loop. It presses an arrow and compares the plane before and after,
 one way in one view and another way in all others is the highlighted item. This repeats until the item at the tapped
 point has the highlight. Only then does ENTER follow. If there is nothing to select, or it cannot tell where the
 highlight is, it puts the highlight back and presses nothing. The head of an arrow drawn at the end of a row is an
-exception: if the arrow key towards it turns the row to its next items, that is what a tap on it does.
+exception: if the arrow key towards it turns the row to its next items, that is what a tap on it does. Heads are small,
+so a tap on nothing right beside one is taken for a tap on it (`steer/finger.rs`).
 
 The pages and what each arrow does there are remembered while the disc is open, so later taps go straight to their
 item. The time the menu takes to react is learned too. It decides how long to wait for the next change.
