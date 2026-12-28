@@ -26,7 +26,7 @@ fn straight(r: Rect, at: (i32, i32)) -> Option<Key> {
 }
 
 /// The key from the item lit in a place straight towards a point.
-pub fn towards(atlas: &Atlas, place: Place, at: (i32, i32)) -> Option<Key> {
+fn towards(atlas: &Atlas, place: Place, at: (i32, i32)) -> Option<Key> {
     straight(item(atlas, place)?, at)
 }
 
@@ -53,7 +53,7 @@ pub fn along(atlas: &Atlas, (origin, at): (Place, (i32, i32)), here: Place, lit:
     let key_at = |p: Place| towards(atlas, p, at).or_else(|| straight(lit.filter(|_| p == here)?, at));
     let untried = places.filter_map(|p| Some((p, key_at(p)?))).filter(|(p, k)| plan::is_untried(atlas, *p, *k));
     let nearest = |p: Place| item(atlas, p).map(|r| aim::distance(at, r));
-    let ways = untried.filter_map(|(p, key)| Some((nearest(p), if p == here { key } else { plan::towards(atlas, here, p)? })));
+    let ways = untried.filter_map(|(p, key)| Some((nearest(p), if p == here { key } else { plan::towards_or_back(atlas, here, p)? })));
     ways.min_by_key(|(d, _)| *d).map(|(_, key)| key)
 }
 

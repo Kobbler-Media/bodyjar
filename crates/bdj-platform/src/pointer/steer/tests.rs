@@ -237,20 +237,23 @@ fn items_that_are_part_of_the_film_are_found() {
 
 #[test]
 fn an_open_page_is_left_for_the_bar_and_not_for_what_was_before_it() {
-    let mut sim = Nested::after_languages();
-    let mut steering = Steering::new(WIDTH, HEIGHT);
-    let at = middle(sim.language(0));
-    assert!(matches!(steering.tap(&mut sim, at), Ok(Outcome::Selected(_))));
-    sim.rest();
-    sim.chosen.clear();
-    for bar in [1, 1, 2, 2, 3, 0, 0] {
-        let began = sim.now;
-        let at = middle(sim.bar_item(bar));
-        let outcome = steering.tap(&mut sim, at);
-        let took = sim.now - began;
-        assert_eq!(std::mem::take(&mut sim.chosen), [Chosen::Opened(bar)], "{outcome:?}");
-        assert!(took < 900, "{took} ms to {bar}");
+    // Finding another language than the first teaches the colour of the highlight.
+    for language in [0, 3] {
+        let mut sim = Nested::after_languages();
+        let mut steering = Steering::new(WIDTH, HEIGHT);
+        let at = middle(sim.language(language));
+        assert!(matches!(steering.tap(&mut sim, at), Ok(Outcome::Selected(_))));
         sim.rest();
+        sim.chosen.clear();
+        for bar in [1, 1, 2, 2, 3, 0, 0] {
+            let (began, keys) = (sim.now, sim.keys);
+            let at = middle(sim.bar_item(bar));
+            let outcome = steering.tap(&mut sim, at);
+            let took = sim.now - began;
+            assert_eq!(std::mem::take(&mut sim.chosen), [Chosen::Opened(bar)], "{outcome:?}");
+            assert!(took < 900 && sim.keys - keys < 6, "after {language}: {took} ms, {} keys to {bar}", sim.keys - keys);
+            sim.rest();
+        }
     }
 }
 

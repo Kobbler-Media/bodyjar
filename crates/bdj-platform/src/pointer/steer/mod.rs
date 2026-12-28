@@ -286,7 +286,8 @@ impl Steering {
                     begun = stage.now();
                 }
             }
-            if turn::is_turn(&self.atlas, (origin, at), (here, lit), key, (to, self.lit(to))) {
+            let now = self.lit(to);
+            if turn::is_turn(&self.atlas, (origin, at), (here, lit), key, (to, now)) {
                 return Ok(Some(Outcome::Turned));
             }
             if plan::stays_in_turn(&self.atlas, (origin, at), here, to) {
@@ -298,7 +299,9 @@ impl Steering {
                 }
             }
             // The arrow opened something in front of the tapped item.
-            if self.is_in_front(to, here) {
+            let (was, is) = (self.item(here).or(lit), self.item(to).or(now));
+            let is_same_row = was.zip(is).is_some_and(|(was, is)| turn::is_in_row(was, is));
+            if !is_same_row && self.is_in_front(to, here) {
                 if let Some((_, place)) = self.leave_for(stage, to, here, at)? {
                     // As a way to anything on this page it is a dead end.
                     self.atlas.learn(here, key, Step::Stuck);

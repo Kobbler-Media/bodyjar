@@ -188,10 +188,19 @@ impl Page {
     /// Whether the plane still shows the items of this page, apart from the one of a view.
     pub fn is_behind(&self, view: usize, eye: &Eye) -> bool {
         let others = self.regions.iter().enumerate().filter(|(v, _)| *v != view);
-        let others: Vec<&Region> = others.filter_map(|(_, r)| r.as_ref()).filter(|r| !r.tiles.is_empty()).collect();
+        let (told, named): (Vec<&Region>, Vec<&Region>) = others.filter_map(|(_, r)| r.as_ref()).partition(|r| !r.tiles.is_empty());
         // Items that are part of the film but for their highlight look the same when they are gone.
-        let is_there = others.iter().any(|r| r.looks().any(|(_, normal)| has_edge(normal)));
-        is_there && others.iter().all(|r| r.is_unlit(eye))
+        if told.iter().any(|r| r.looks().any(|(_, normal)| has_edge(normal))) {
+            return told.iter().all(|r| r.is_unlit(eye));
+        }
+        // Of an item named by its colour only its place is known, and how it looks in this view.
+        let tiles: Vec<u32> = named.iter().flat_map(|r| self.tiles_in(r.rect)).filter(|t| !self.is_restless(view, *t)).collect();
+        tiles.iter().any(|t| has_edge(self.cell(view, *t))) && tiles.iter().all(|t| self.cell(view, *t) == eye.cell(*t))
+    }
+
+    fn tiles_in(&self, r: Rect) -> impl Iterator<Item = u32> + '_ {
+        let rows = r.y0 / TILE..r.y1 / TILE;
+        rows.flat_map(move |y| (r.x0 / TILE..r.x1 / TILE).map(move |x| (y * self.cols + x) as u32)).filter(|t| self.has(*t))
     }
 
     /// Whether more was drawn than taken away since a view, and not just another text of its item.

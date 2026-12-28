@@ -32,8 +32,9 @@ const AWAY: i32 = 800;
 const ACROSS: i32 = 900;
 const ASIDE: i32 = 10;
 const ELSEWHERE: i32 = 600;
-/// What going on along the row at most costs that ends at something drawn.
-const ALONG: i32 = 300;
+/// How many tiles around a point tell whether what is there stays.
+const NEAR: i32 = 5;
+
 struct Way {
     place: Place,
     first: Option<Key>,
@@ -87,12 +88,14 @@ pub fn is_there(atlas: &Atlas, origin: Place, at: (i32, i32), here: Place) -> bo
 
 /// Whether something is drawn around a point.
 pub fn is_drawn(page: &Page, view: usize, at: (i32, i32)) -> bool {
-    around(page, at).any(|t| has_edge(page.cell(view, t)))
+    around(page, at, NEAR).any(|t| has_edge(page.cell(view, t)))
 }
 
 /// The same for what was tapped, unless it may be a decoration that crosses the menu.
 pub fn is_shown(atlas: &Atlas, origin: Place, at: (i32, i32)) -> bool {
-    atlas.page(origin.page).is_some_and(|p| !p.crossed && is_drawn(p, origin.view, at))
+    atlas.page(origin.page).is_some_and(|p| {
+        !p.crossed && around(p, at, aim::REACH / TILE).any(|t| has_edge(p.cell(origin.view, t)))
+    })
 }
 
 /// Whether what was tapped in `origin` is drawn and stays where it is while the rest of a page turns.
@@ -180,7 +183,7 @@ fn is_kept(atlas: &Atlas, from: Place, to: Place, at: (i32, i32)) -> bool {
         return true;
     }
     let (Some(a), Some(b)) = (atlas.page(from.page), atlas.page(to.page)) else { return false };
-    let looks: Vec<(Cell, Cell)> = around(a, at).map(|t| (a.cell(from.view, t), b.cell(to.view, t))).collect();
+    let looks: Vec<(Cell, Cell)> = around(a, at, NEAR).map(|t| (a.cell(from.view, t), b.cell(to.view, t))).collect();
     looks.iter().all(|(a, b)| a == b)
         || looks.iter().any(|(a, _)| has_edge(*a)) && looks.iter().all(|(a, b)| has_edge(*a) == has_edge(*b))
         || is_panel_between(a, from.view, b, to.view) && {
@@ -197,12 +200,12 @@ fn is_panel_between(a: &Page, from: usize, b: &Page, to: usize) -> bool {
     new.max(gone) > PART as u32 && new.min(gone) * 4 < new.max(gone)
 }
 
-/// The tiles around a point.
-fn around(page: &Page, (x, y): (i32, i32)) -> impl Iterator<Item = u32> + '_ {
+/// The tiles up to so many away from a point.
+fn around(page: &Page, (x, y): (i32, i32), by: i32) -> impl Iterator<Item = u32> + '_ {
     let cols = page.cols();
     let (tx, ty) = (x / TILE, y / TILE);
-    ((ty - 5).max(0)..=ty + 5)
-        .flat_map(move |y| ((tx - 5).max(0)..=(tx + 5).min(cols - 1)).map(move |x| (y * cols + x) as u32))
+    ((ty - by).max(0)..=ty + by)
+        .flat_map(move |y| ((tx - by).max(0)..=(tx + by).min(cols - 1)).map(move |x| (y * cols + x) as u32))
         .filter(|t| page.has(*t))
 }
 
@@ -245,7 +248,7 @@ pub fn next(
     if let Some(key) = walk {
         return Plan::Press(key, true);
     }
-    explore(atlas, &ways, &taps, (origin, at), order)
+    explore(atlas, &ways, &taps, origin.page, order)
 }
 
 fn is_nearest(page: &Page, rect: Rect, at: (i32, i32)) -> bool {
@@ -253,9 +256,7 @@ fn is_nearest(page: &Page, rect: Rect, at: (i32, i32)) -> bool {
     page.regions().iter().flatten().all(|r| aim::distance(at, r.rect) >= d)
 }
 
-fn explore(atlas: &Atlas, ways: &[Way], taps: &HashMap<Place, Tap>, (origin, at): (Place, (i32, i32)), order: &[Key; 4]) -> Plan {
-    let is_shown = is_shown(atlas, origin, at);
-    let is_along = |key: Key, place: Place| is_shown && is_alike(atlas, origin, place) && turn::towards(atlas, place, at) == Some(key);
+fn explore(atlas: &Atlas, ways: &[Way], taps: &HashMap<Place, Tap>, tapped: u64, order: &[Key; 4]) -> Plan {
     let mut best: Option<(i32, Key, bool)> = None;
     for w in ways {
         let Some(page) = atlas.page(w.place.page) else { continue };
@@ -294,14 +295,13 @@ fn explore(atlas: &Atlas, ways: &[Way], taps: &HashMap<Place, Tap>, (origin, at)
                     // In a row, up and down more likely open something.
                     0 if key.is_vertical() && came.is_some_and(|k| !k.is_vertical()) => ASIDE,
                     0 => 0,
-                    d if is_along(*key, w.place) => d.min(ALONG + d / 100),
                     d => d + detour(r, *key, tap.at),
                 }
             });
             // Going on the same way may leave the page.
             let is_ahead = guess.is_some_and(|(_, came)| came == Some(*key) && key.is_vertical());
             // Where the highlight is on another page is no better known than here.
-            let elsewhere = if w.place.page != origin.page && guess.is_none() { ELSEWHERE } else { 0 };
+            let elsewhere = if w.place.page != tapped && guess.is_none() { ELSEWHERE } else { 0 };
             let cost = w.depth * PER_KEY + far + elsewhere + rank as i32 + if is_ahead { 4 } else { 0 } + if is_back(*key) { AWAY } else { 0 };
             if best.is_none_or(|b| cost < b.0) {
                 best = Some((cost, w.first.unwrap_or(*key), w.first.is_none()));
@@ -331,4 +331,13 @@ fn detour(from: Rect, key: Key, tap: (i32, i32)) -> i32 {
 /// The first key of the known way between two places.
 pub fn towards(atlas: &Atlas, here: Place, to: Place) -> Option<Key> {
     ways(atlas, here).into_iter().find(|w| w.place == to)?.first
+}
+
+/// The same, or an untried key that likely leads back to where that way is known.
+pub fn towards_or_back(atlas: &Atlas, here: Place, to: Place) -> Option<Key> {
+    let leads_back = |k: &Key| {
+        let mut before = steps_into(atlas, here, k.reverse());
+        is_untried(atlas, here, *k) && before.any(|from| from == to || towards(atlas, from, to).is_some())
+    };
+    towards(atlas, here, to).or_else(|| ARROWS.into_iter().find(leads_back))
 }
