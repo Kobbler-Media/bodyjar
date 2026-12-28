@@ -61,13 +61,14 @@ fn menus_that_only_know_keys_are_steered() {
             let (took, keys) = (begun.elapsed(), keys(&visit));
             let about = format!("{mode}: tap {tap} on {n}: {got:?}, {keys} keys, {took:?}");
             println!("{about}");
-            assert!(keys <= KEYS, "{about}");
             if got == Status::TooSlow && took >= PATIENCE {
-                // Only an overloaded machine gets here, and it must not select anything then.
+                // Only an overloaded machine gets here. The way back takes keys too, and must not select anything.
+                assert!(keys <= 2 * KEYS, "{about}");
                 assert!(selections(&visit).is_empty(), "{about}");
                 given_up += 1;
                 continue;
             }
+            assert!(keys <= KEYS, "{about}");
             assert!(if item.enabled { is_selected(got) } else { got == Status::Nothing }, "{about}");
             if item.enabled {
                 visit.expect(&format!("selected {n}"));
