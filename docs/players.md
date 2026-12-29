@@ -65,14 +65,14 @@ Any thread may call, but C programs must not use a handle after `bd_close` start
 ## VLC: kobvlc and kobapp
 
 [kobvlc](https://github.com/Kobbler-Media/kobvlc) builds libVLC for kobapp on Linux, Android and iOS, with VLC's own
-Blu-ray plugin linked to bodyjar as a static library.
+Blu-ray plugin linked to bodyjar: as a static library, except on Android.
 
-1. `bodyjar/build.sh <target> <prefix>` in kobvlc builds the library for a target. It puts the headers, `libbluray.a`
-   and a `libbluray.pc` into the prefix.
+1. `bodyjar/build.sh <target> <prefix>` in kobvlc puts the headers, the library and a `libbluray.pc` into the prefix.
+   For Android it takes the shared library from bodyjar's AAR (below), for the other targets it builds `libbluray.a`.
 2. The Android and iOS builds pass that folder to VLC as `BLURAY_PREFIX`. A patch makes VLC's build take libbluray from
    there. The Linux build uses the `.pc` file.
-3. `BODYJAR_COMMIT` in `versions.env` says which commit of bodyjar is built. `BODYJAR_DIR` or `BODYJAR_SRC` point to
-   another checkout or tree.
+3. `BODYJAR_VERSION` in `versions.env` says which release of bodyjar is used. `BODYJAR_SRC` points to a checkout
+   instead.
 
 kobvlc's README explains its patches. Some fix faults in VLC that only menus show, such as a display that
 does not redraw a changed subpicture. One flags the current title as a menu while a menu is on screen, which is how
@@ -101,11 +101,18 @@ cargo rustc --release -p bodyjar-bluray --lib --crate-type staticlib --target aa
 | `aarch64-apple-ios`, `aarch64-apple-ios-sim` | Static only without a Mac; a shared library needs Xcode |
 | Windows | Not tried. Disc image files cannot be opened there: `LocalDiscSource` needs Unix |
 
-A shared library for Android needs the NDK and `cargo-ndk`, with `ANDROID_NDK_HOME` set:
+### The Android package
 
 ```sh
-cargo ndk -t arm64-v8a -P 21 build --release -p bodyjar-bluray
+android/build.sh             # every ABI, into target/android/maven
+android/build.sh arm64       # just that one
+android/publish.sh           # → the GitHub release v<VERSION>, with the AAR
 ```
+
+`dev.kobbler.bodyjar:bodyjar-android` holds one `libbodyjar.so` per ABI. kobvlc and [kobmpv](https://github.com/Kobbler-Media/kobmpv)
+link to it and depend on it, so an app with both players carries it once. The players then share what bodyjar keeps per
+process: the hooks of `bd_register_file` and `bd_register_dir`, and the log's handler and mask. A hook must pass on paths
+that are not its own. Bump `VERSION` in `android/version.env` for each release; the build needs the NDK it names.
 
 `--profile ship` instead of `--release` gives a library a tenth smaller and takes twice as long to build. kobvlc uses it.
 

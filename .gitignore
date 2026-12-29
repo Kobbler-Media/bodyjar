@@ -1,4 +1,5 @@
 target/
+/local.env
 
 # Raw frame dumps
 *.argb
